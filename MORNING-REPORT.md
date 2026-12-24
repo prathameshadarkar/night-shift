@@ -55,14 +55,14 @@ Final `npm run verify`, from a clean install (`report/verify-output.txt`):
 
 ```
 ok    1/7 Type check  [3.2s]
-ok    2/7 Lint  [3.4s]
-ok    3/7 Unit tests (591 passed, 0 failed, 0 skipped)  [37.5s]
-ok    4/7 Simulated conversations (282 passed, 0 failed, 0 skipped)  [50.9s]
-ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [70.2s]
-ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [50.5s]
-ok    7/7 Production build  [10.5s]
+ok    2/7 Lint  [4.0s]
+ok    3/7 Unit tests (593 passed, 0 failed, 0 skipped)  [48.4s]
+ok    4/7 Simulated conversations (296 passed, 0 failed, 0 skipped)  [47.8s]
+ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [77.3s]
+ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [58.1s]
+ok    7/7 Production build  [6.0s]
 
-Total time: 226s
+Total time: 245s
 verify exit code: 0
 ```
 
