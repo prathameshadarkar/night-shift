@@ -14,11 +14,11 @@
     "test:e2e": "node scripts/run.mjs playwright test --project=flow --forbid-only",
     "test:a11y": "node scripts/run.mjs playwright test --project=a11y --forbid-only",
     "browsers": "node scripts/run.mjs playwright install chromium",
-    "seed": "node scripts/run.mjs tsx scripts/seed.ts",
     "screens": "node scripts/run.mjs playwright test --project=screens",
     "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@electric-sql/pglite": "^0.6.4",
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "next": "^16.5.3",
