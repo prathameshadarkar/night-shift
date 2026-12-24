@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { resetExample } from './helpers';
+import { resetExample, settle } from './helpers';
 
 const OUT = path.join(process.cwd(), 'report', 'screens');
 
@@ -38,7 +38,10 @@ test('the Deadlines screen: the list, a find with questions, and a find ready to
   await page.locator('main.screen').screenshot({ path: path.join(OUT, '13-deadlines-ready.png') });
 
   await page.setViewportSize({ width: 360, height: 780 });
+
+  await settle(page);
   await page.screenshot({ path: path.join(OUT, '360', '13-deadlines.png'), fullPage: true });
   await page.setViewportSize({ width: 1280, height: 900 });
+  await settle(page);
   await page.screenshot({ path: path.join(OUT, 'laptop', '13-deadlines.png'), fullPage: true });
 });

@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { advanceTo, MOMENTS, resetExample } from './helpers';
+import { advanceTo, MOMENTS, resetExample, settle } from './helpers';
 
 const OUT = path.join(process.cwd(), 'report', 'screens');
 const GOAL = 'Ask the registrar if I can submit my final transcript on Monday. My college releases it on Saturday.';
@@ -16,16 +16,20 @@ const shots: Shot[] = [];
 
 async function capture(page: Page, file: string, design: string | null, title: string, height: number): Promise<void> {
   await page.setViewportSize({ width: 390, height });
+  await settle(page);
   await page.evaluate(() => document.fonts.ready);
   const screen = page.locator('main.screen').first();
   await screen.screenshot({ path: path.join(OUT, `${file}.png`) });
   shots.push({ file, design, title });
   // The same screen on a 360px phone and on a laptop, whole page.
   await page.setViewportSize({ width: 360, height: 780 });
+  await settle(page);
   await page.screenshot({ path: path.join(OUT, '360', `${file}.png`), fullPage: true });
   await page.setViewportSize({ width: 1280, height: 900 });
+  await settle(page);
   await page.screenshot({ path: path.join(OUT, 'laptop', `${file}.png`), fullPage: true });
   await page.setViewportSize({ width: 390, height });
+  await settle(page);
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -109,6 +113,7 @@ test('screenshots of every screen, in the states the designs show', async ({ pag
     fs.writeFileSync(linkFile, linkPath);
     // The design shows question 3 of 6 with "After 11 PM" picked.
     await page.setViewportSize({ width: 390, height: 980 });
+    await settle(page);
     await page.goto(linkPath);
     await page.getByLabel('Your first name').fill('Priya');
     await page.getByRole('button', { name: 'Start' }).click();

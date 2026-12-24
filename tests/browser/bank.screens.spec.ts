@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { advanceTo, MOMENTS, resetExample } from './helpers';
+import { advanceTo, MOMENTS, resetExample, settle } from './helpers';
 
 const dir = path.join(process.cwd(), 'report', 'screens');
 const screen = 'main[data-screen="banks"]';
@@ -29,9 +29,11 @@ test('bank finder: after the branch answered (the designed state), before it, an
 
 test('bank finder: at 360px and on a laptop', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
+  await settle(page);
   await page.goto('/banks');
   await page.screenshot({ path: path.join(dir, '11-bank-finder-360px.png'), fullPage: true });
   await page.setViewportSize({ width: 1280, height: 900 });
+  await settle(page);
   await page.goto('/banks');
   await page.screenshot({ path: path.join(dir, '11-bank-finder-laptop.png'), fullPage: true });
 });

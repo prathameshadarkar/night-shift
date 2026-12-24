@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { settle } from './helpers';
 
 const OUT = path.join(process.cwd(), 'report', 'screens');
 
@@ -31,5 +32,7 @@ test('Demo night: the designed view, the end of each night, and a 360px phone', 
   await page.screenshot({ path: path.join(OUT, '12-demo-night-roommates.png'), fullPage: true });
 
   await page.setViewportSize({ width: 360, height: 780 });
+
+  await settle(page);
   await page.screenshot({ path: path.join(OUT, '360', '12-demo-night.png'), fullPage: true });
 });

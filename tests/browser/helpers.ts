@@ -35,3 +35,12 @@ export const MOMENTS = {
   /** Friday 9:00 PM in Mumbai: the next evening check-in. */
   nextEvening: '2027-07-16T15:30:00Z',
 };
+
+/**
+ * After a resize, waits until the page has been laid out and drawn again. Without it a
+ * whole-page screenshot can catch the page half way and come out in repeated strips.
+ */
+export async function settle(page: Page): Promise<void> {
+  await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  await page.waitForTimeout(200);
+}

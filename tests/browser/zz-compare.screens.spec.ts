@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { settle } from './helpers';
 
 const OUT = path.join(process.cwd(), 'report', 'screens');
 const DESIGN = path.join(process.cwd(), 'design', 'screens');
@@ -26,6 +27,7 @@ test('each designed screen next to its design', async ({ page }) => {
     const file = path.join(process.cwd(), 'report', 'tmp', `compare-${s.file}.html`);
     fs.writeFileSync(file, html);
     await page.setViewportSize({ width: s.file.startsWith('12') ? 1880 : 860, height: 800 });
+    await settle(page);
     await page.goto(`file://${file}`);
     await page.waitForLoadState('load');
     await page.screenshot({ path: path.join(OUT, 'compare', `${s.file}.png`), fullPage: true });
