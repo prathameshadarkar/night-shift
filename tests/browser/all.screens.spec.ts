@@ -108,6 +108,19 @@ test('screenshots of every screen, in the states the designs show', async ({ pag
   if (response && response.status() === 200) {
     const { path: linkPath } = (await response.json()) as { path: string };
     fs.writeFileSync(linkFile, linkPath);
+    // The design shows question 3 of 6 with "After 11 PM" picked.
+    await page.setViewportSize({ width: 390, height: 980 });
+    await page.goto(linkPath);
+    await page.getByLabel('Your first name').fill('Priya');
+    await page.getByRole('button', { name: 'Start' }).click();
+    await page.getByRole('radio', { name: 'Up to $1,500', exact: true }).check();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByText('Question 2 of 6')).toBeVisible();
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByText('Question 3 of 6')).toBeVisible();
+    await page.getByRole('radio', { name: 'After 11 PM', exact: true }).check();
+    await capture(page, '09-friend-link', '09-FriendLink.png', 'Link page (what a friend sees)', 980);
   }
 
   // Demo night is a desktop design.
