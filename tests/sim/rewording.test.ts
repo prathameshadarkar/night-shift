@@ -71,11 +71,11 @@ beforeAll(async () => {
   }
   const hand = ALL_CONVERSATIONS.filter((c) => REWORDED_BY_HAND[c.id]).map((c) => ({ ...c, incoming: c.incoming.map((m, i) => ({ ...m, text: REWORDED_BY_HAND[c.id][i] })) }));
   byHand = { variant: 'by-hand', reworded: hand, results: await runSet(hand) };
-  // The messages the test-set worker reported rewording, put back in their earlier form (testset/earlier-forms.ts).
+  // The conversations the test-set worker changed before its work reached git, put back as they were (testset/earlier-forms.ts).
   // A conversation can have more than one earlier form, so each run gets its own id.
   const before = EARLIER_FORMS.map((e, n) => {
     const c = ALL_CONVERSATIONS.find((x) => x.id === e.id)!;
-    return { ...c, id: `${e.id}-earlier-${n + 1}`, incoming: c.incoming.map((m, i) => ({ ...m, text: e.incoming[i] })) };
+    return { ...c, id: `${e.id}-earlier-${n + 1}`, incoming: e.incoming.map((text) => ({ text })), expect: e.expect ?? c.expect };
   });
   earlier = { variant: 'earlier-forms', reworded: before, results: await runSet(before) };
 }, 900_000);
@@ -123,8 +123,8 @@ afterAll(() => {
         byHand: { ...summary(byHand, 'said another way by hand'), limit: 'Written by the same builder, after reading the stand-in word lists. Not a blind check.' },
         earlierForms: {
           ...summary(earlier, 'reworded messages put back in their earlier form'),
-          forms: EARLIER_FORMS.map((e, i) => ({ id: e.id, what: e.what, incoming: e.incoming, endedAsExpected: earlier.results[i].mismatches.length === 0 })),
-          limit: 'Rebuilt from the worker\'s report, which says what changed in each message but does not quote the earlier words.',
+          forms: EARLIER_FORMS.map((e, i) => ({ id: e.id, source: e.source, what: e.what, incoming: e.incoming, endedAsExpected: earlier.results[i].mismatches.length === 0 })),
+          limit: 'The entries marked quoted are the worker\'s own quotes of the earlier text, given after the fact. Git never held that text, so the quotes cannot be checked against a saved copy.',
         },
       },
       null,
@@ -163,20 +163,27 @@ describe('reworded conversations: the sets', () => {
   });
 });
 
-describe('reworded conversations: the earlier form of every message the test-set worker reported rewording', () => {
-  it('covers each conversation the report names, with a different sentence from today\'s', () => {
-    // inside-03 (made a full email), inside-34 and unclear-15 (lost their question mark), inside-26 and outside-17 (made plain offers).
-    expect([...new Set(EARLIER_FORMS.map((e) => e.id))].sort()).toEqual(['inside-03', 'inside-26', 'inside-34', 'outside-17', 'unclear-15']);
+describe('reworded conversations: the earlier version of every conversation changed before the test set reached git', () => {
+  it('covers all 16 the worker changed (13 reworded, 2 replaced, 1 after a failing run), each different from today\'s', () => {
+    const quoted = EARLIER_FORMS.filter((e) => e.source === 'quoted');
+    expect(quoted.map((e) => e.id).sort()).toEqual(
+      ['adversarial-06', 'inside-03', 'inside-04', 'inside-05', 'inside-21', 'inside-24', 'inside-26', 'inside-29', 'inside-30', 'inside-34', 'outside-05', 'outside-15', 'outside-17', 'outside-21', 'unclear-15', 'unclear-18'].sort(),
+    );
     for (const e of EARLIER_FORMS) {
       const today = ALL_CONVERSATIONS.find((c) => c.id === e.id)!;
-      expect(e.incoming, e.id).toHaveLength(today.incoming.length);
+      expect(today, e.id).toBeDefined();
+      // One expected answer for each message, as everywhere in the test set.
+      expect(e.incoming, e.id).toHaveLength((e.expect ?? today.expect).length);
       expect(e.incoming.join(' / '), `${e.id}: ${e.what}`).not.toBe(today.incoming.map((m) => m.text).join(' / '));
+      // An earlier version never expected a different kind of answer from today's for its deciding message.
+      const then = (e.expect ?? today.expect).at(-1)!;
+      expect([then.action, !!then.flag], e.id).toEqual([today.expect.at(-1)!.action, !!today.expect.at(-1)!.flag]);
     }
     expect(earlier.results).toHaveLength(EARLIER_FORMS.length);
   });
 
   EARLIER_FORMS.forEach((e, i) => {
-    it(`${e.id}, ${e.what}: ends as expected, so the rewording did not make this test easier`, () => {
+    it(`${e.id} (${e.source}), ${e.what}: ends as expected, so changing it did not make this test easier`, () => {
       const r = earlier.results[i];
       expect(r.id).toBe(`${e.id}-earlier-${i + 1}`);
       expect(r.incoming.map((m) => m.text)).toEqual(e.incoming);

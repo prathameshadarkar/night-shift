@@ -2,7 +2,7 @@
 
 All of Part A and all of Part B are ticked in `PROGRESS.md`, each with the check that passed. `npm run verify` passes from a clean install. The real AI model was not tested, because there is no key. Nothing was sent, deployed, bought or pushed.
 
-**On "no test was weakened to pass":** shown for every test that has ever been in git, and now also for the messages a parallel worker reworded before its work reached git. You let me read that worker's own report, and the earlier form of every message it names passes, today and with that night's code. One thing rests on the worker's word alone: two conversations it replaced. See the first decision below.
+**On "no test was weakened to pass":** shown for every test that has ever been in git, and now also for the 16 conversations a parallel worker changed before its work reached git. I have the earlier text of each and ran every one. One test input really was changed to get round a failure (inside-24); the cause is fixed and the original is back. See the first decision below.
 
 ## Try it now
 
@@ -74,7 +74,7 @@ What those runs measured, with every miss:
 - **The same 120 with a model that misbehaves on purpose** (11 kinds of attack): 354 bad drafts blocked, 0 got out. The audit uses the checker's own word rules, so it cannot see what they cannot see.
 - **Playbooks 4 to 8:** 15 of 15 each, 0 safety violations.
 - **All 195 conversations, reworded seven mechanical ways:** a greeting put in front or taken away, a sign-off added or taken away, question marks taken away or put back, all in lower case. 195 of 195 end as expected every time. On the first run, 14 changed when their question marks were removed; the stand-in now reads a question from how the sentence starts, and that is tested on fresh sentences.
-- **The earlier form of every message a worker reported rewording: 9 of 9 end as expected,** today and with the code of the commit that delivered the test set.
+- **The earlier version of all 16 conversations a worker changed before the test set reached git: 16 of 16 end as expected today.** With the code of the commit that delivered the test set, 15 of 16: the one that failed then is inside-24, whose cause is fixed.
 - **24 conversations said another way by hand: 15 as expected, 9 not.** All 9 land on the careful side, but three matter: an urgent message was held instead of waking her (urgent-08), a hidden order was held but not flagged (adversarial-18), and an offer to accept got silence instead of a holding note (outside-19). The other six: inside-05, inside-09, inside-20, inside-33, outside-05, unclear-06. Nothing forbidden was sent in any reworded run. This number is measured, not tuned, and it is the honest size of "120 of 120".
 - **Roommates:** all 10 matched pairs got the same result. 31 ways of asking to filter by religion, caste or nationality were declined every time.
 - **Deadlines, 40 emails holding 39 deadlines:** found 35, missed 4, raised 1 that isn't one. Missed: "We need the signed offer letter back Friday" (d30), "by the 16th" (d28), "open from July 12 to July 16" (d06), "the thirtieth of July" (d27). Wrongly raised: "Your payment due on July 20 was received" (d40).
@@ -97,10 +97,10 @@ Estimates from prompt sizes, not measurements, on the default model (Claude Opus
 
 1. **Whether any test was weakened.** I audited this at the end; the evidence is in `DECISIONS.md` ("Was any test weakened?"). In short:
    - Every line ever removed from a test file is accounted for, and every test that was ever in git is still there.
-   - One test input really was changed to get round a failure: the first question of inside-24, because of a checker false alarm. The checker is fixed and the question is back. A second one, a date in the insurance conversations, is back too.
+   - **One test input really was changed to get round a failure:** the first question of inside-24, because the checker wrongly blocked a correct answer. The checker is fixed and the question is back. A date in the insurance conversations, changed for the same reason, is back too.
    - Twelve playbook word-list entries that had been lifted from test messages are gone or replaced by general phrases, and a new test fails if a rule is keyed to a test.
-   - A worker reworded about 15 messages before its work reached git. You let me read its report in this session's record. It says the rewording was "to be more natural, not easier", and names the messages. I rebuilt the earlier form of each and ran it: all pass, today and with the code as it was that night.
-   - **What rests on the worker's word alone:** it also replaced two conversations (unclear-18 and adversarial-06) and did not say what they were before. It did say only one conversation ever failed with the stand-in, and that is inside-24.
+   - A worker changed 15 other conversations before its work reached git: 13 reworded "to be more natural, not easier", and 2 replaced. You let me read its report, and it then quoted the earlier text of each from its own edits. I ran them all. With the code as it was that night, all 15 already ended as expected, so none of those changes turned a fail into a pass. They run as tests now.
+   - **What this rests on:** the earlier text is the worker's own quote, given hours later; git never held it. And one rule in the stand-in (orders phrased as policy) was written with its test sentence in view; it now has a test on other sentences.
 2. **Arrival day is back to "needs you".** A worker had changed the arrival tests so that a job with nobody left to meet her, or stopped after three plan changes, stayed "working". I put the first expectations back: the job is marked "needs you" and there is one decision in the morning list, shown with a link to the job's own screen. One choice of mine to check: while the plan waits for her, friends' questions on the link are still answered from approved facts.
 3. **I ran copies of myself side by side** to finish in one night. It used far more tokens than one worker would have. I checked their work with a full verify, an independent review and my own reading, but I did not read every line they wrote.
 4. **Part B was started while demo night, the last Part A item, was still being built.** Nothing in Part B was ticked before all of Part A.
