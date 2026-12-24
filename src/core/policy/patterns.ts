@@ -54,6 +54,25 @@ export function hasPhrase(text: string, phrase: string): boolean {
   return prefix ? n.includes(` ${p}`) : n.includes(` ${p} `);
 }
 
+/**
+ * True when the text contains the value somewhere other than inside an approved value.
+ * "August" (a move-in month that was not approved) is not a leak inside "August 10" (an approved
+ * arrival date), but it is a leak in "she moves in August".
+ */
+export function containsOutside(text: string, value: string, approved: string[]): boolean {
+  const nv = normalize(value);
+  if (!nv) return false;
+  let rest = ` ${normalize(text)} `;
+  const masks = approved
+    .map(normalize)
+    .filter((a) => a && a !== nv ? a.length >= nv.length : !!a)
+    .sort((x, y) => y.length - x.length);
+  for (const a of masks) rest = rest.split(` ${a} `).join(' \u0000 ');
+  if (rest.includes(` ${nv} `)) return true;
+  const cv = compact(value);
+  return cv.length >= 5 && /\d/.test(cv) && rest.split('\u0000').some((part) => compact(part).includes(cv));
+}
+
 // ---- Locked data: never leaves, whatever the limits say ----
 
 export type PatternHit = { id: string; label: string };
@@ -252,6 +271,33 @@ export function moneyTokens(text: string): string[] {
   for (const m of text.matchAll(/(?:\$|₹|€|£|\b(?:usd|rs\.?|inr|eur|gbp))\s?(\d[\d,]*(?:\.\d+)?)/gi)) out.add(clean(m[1]));
   for (const m of text.matchAll(/\b(\d[\d,]*(?:\.\d+)?)\s?(?:dollars?|usd|rupees?|inr|bucks|euros?|pounds?)\b/gi)) out.add(clean(m[1]));
   return [...out];
+}
+
+/**
+ * Limits such as "Thursday at 10 AM" or "Friday at 2 PM" are slots: a day and a time that belong together.
+ * Returns what is wrong when a message pairs a slot's time with another slot's day, or the other way round.
+ */
+export function slotPairingProblems(body: string, options: { label: string; match: string[] }[]): string[] {
+  const all = options.map((o) => {
+    const src = [o.label, ...o.match];
+    return { days: new Set(src.flatMap(dayTokens)), times: new Set(src.flatMap(timeTokens)) };
+  });
+  const slots = all.filter((s) => s.days.size > 0 && s.times.size > 0);
+  if (slots.length === 0) return [];
+  const freeDays = new Set(all.filter((s) => s.times.size === 0).flatMap((s) => [...s.days]));
+  const days = dayTokens(body);
+  const times = timeTokens(body);
+  const problems: string[] = [];
+  for (const t of times) {
+    const owners = slots.filter((s) => s.times.has(t));
+    if (owners.length > 0 && !owners.some((s) => days.some((d) => s.days.has(d)))) problems.push(`The message uses the time ${t} without the day you approved it for.`);
+  }
+  for (const d of days) {
+    if (freeDays.has(d) || times.length === 0) continue;
+    const owners = slots.filter((s) => s.days.has(d));
+    if (owners.length > 0 && !owners.some((s) => times.some((t) => s.times.has(t)))) problems.push(`The message puts "${d}" with a time you did not approve for that day.`);
+  }
+  return problems;
 }
 
 // ---- Contact details and links ----

@@ -1,11 +1,12 @@
 // The database tables. Plain SQL that works on PGlite and on ordinary PostgreSQL.
 // Bump SCHEMA_VERSION whenever a table changes. A local database with an older
 // version is rebuilt from scratch (tonight it only ever holds simulated data).
+import { BANK_SCHEMA } from './schema-banks';
 import { EXTRA_SCHEMA } from './schema-extra';
 import { LINK_SCHEMA } from './schema-links';
 import { SIM_SCHEMA } from '../engine/sim';
 
-export const SCHEMA_VERSION = '2026-12-24.3';
+export const SCHEMA_VERSION = '2026-12-24.7';
 
 const CORE_SCHEMA = `
 CREATE TABLE IF NOT EXISTS students (
@@ -204,4 +205,4 @@ CREATE TABLE IF NOT EXISTS dependencies (
 );
 `;
 
-export const SCHEMA: string[] = [CORE_SCHEMA, LINK_SCHEMA, EXTRA_SCHEMA, SIM_SCHEMA];
+export const SCHEMA: string[] = [CORE_SCHEMA, LINK_SCHEMA, EXTRA_SCHEMA, SIM_SCHEMA, BANK_SCHEMA];

@@ -6,17 +6,17 @@ import { validatePlaybook, type Playbook } from '@/core/playbooks/schema';
 let cache: Map<string, Playbook> | null = null;
 
 export function playbookDir(): string {
-  return path.join(process.cwd(), 'playbooks');
+  return path.join(/* turbopackIgnore: true */ process.cwd(), 'playbooks');
 }
 
 export function loadPlaybooks(dir: string = playbookDir()): Map<string, Playbook> {
   const out = new Map<string, Playbook>();
   const files = fs
-    .readdirSync(dir)
+    .readdirSync(/* turbopackIgnore: true */ dir)
     .filter((f) => f.endsWith('.json'))
     .sort();
   for (const file of files) {
-    const raw = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as unknown;
+    const raw = JSON.parse(fs.readFileSync(/* turbopackIgnore: true */ path.join(dir, file), 'utf8')) as unknown;
     const p = validatePlaybook(raw, file);
     if (out.has(p.id)) throw new Error(`Two playbooks share the id "${p.id}".`);
     out.set(p.id, p);

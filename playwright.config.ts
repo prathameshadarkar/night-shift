@@ -1,6 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
-const PORT = Number(process.env.NIGHT_SHIFT_TEST_PORT || 3210);
+// NIGHT_SHIFT_E2E gives a run its own port, build folder and database, so several can run side by side.
+const SUFFIX = (process.env.NIGHT_SHIFT_E2E || '').replace(/[^a-z0-9]/g, '');
+const OFFSETS: Record<string, number> = { link: 1, bank: 2, demo: 3, main: 4, extra: 5, b1: 6, b2: 7, b4: 8 };
+const PORT = Number(process.env.NIGHT_SHIFT_TEST_PORT || 3210 + (OFFSETS[SUFFIX] ?? 0));
+const TAG = SUFFIX ? `-${SUFFIX}` : '';
 const baseURL = `http://127.0.0.1:${PORT}`;
 
 // The browser tests run against a production build in its own folder (.next-e2e)
@@ -14,10 +18,14 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 10_000 },
   reporter: [['list'], ['json']],
-  outputDir: 'test-results',
+  outputDir: `test-results${TAG}`,
   use: {
     baseURL,
     browserName: 'chromium',
+    // The full Chromium build, not the lightweight "headless shell". On this Mac the headless shell draws
+    // no animation frames, so every click waits for ever for the page to settle.
+    channel: 'chromium',
+    launchOptions: { args: ['--disable-gpu'] },
     viewport: { width: 390, height: 900 },
     deviceScaleFactor: 2,
     reducedMotion: 'reduce',
@@ -37,8 +45,9 @@ export default defineConfig({
     stdout: 'pipe',
     stderr: 'pipe',
     env: {
-      NIGHT_SHIFT_DIST_DIR: '.next-e2e',
-      NIGHT_SHIFT_DATA_DIR: '.data/e2e',
+      NIGHT_SHIFT_DIST_DIR: `.next-e2e${TAG}`,
+      NIGHT_SHIFT_DATA_DIR: `.data/e2e${TAG}`,
+      NIGHT_SHIFT_E2E: SUFFIX,
       NIGHT_SHIFT_TEST_CONTROLS: '1',
       NIGHT_SHIFT_API_KEY: '',
       NEXT_TELEMETRY_DISABLED: '1',

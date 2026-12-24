@@ -64,7 +64,33 @@ const LinkQuestionSchema = z
     /** The preference of the student's this question is compared with. */
     topic: z.string().min(1),
     text: z.string().min(1),
-    options: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) }).strict()).min(2),
+    /** The short name of this row on the shortlist: "Budget". Defaults to the topic. */
+    short: z.string().min(1).optional(),
+    /** "amount": each option stands for a number and the student sets the highest. "choice": the student says which answers are fine. */
+    kind: z.enum(['choice', 'amount']).default('choice'),
+    /** True when this answer is always shown on a person's card. */
+    onCard: z.boolean().default(false),
+    options: z
+      .array(
+        z
+          .object({
+            id: z.string().min(1),
+            label: z.string().min(1),
+            /** For "amount" questions: the number this option stands for. */
+            amount: z.number().optional(),
+            /** How the answer is shown on the shortlist: "$1,500". Defaults to the label. */
+            shown: z.string().min(1).optional(),
+            /** How to say it when this is not what the student wanted: "Has guests most weekends". */
+            differs: z.string().min(1).optional(),
+          })
+          .strict(),
+      )
+      .min(2),
+    /** Ready-made preferences the student picks from. */
+    prefs: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), accept: z.array(z.string()).default([]), max: z.number().optional() }).strict()).default([]),
+    /** What is picked to start with on the setup screen. The student can change both. */
+    startPref: z.string().optional(),
+    startWeight: z.enum(['must', 'nice', 'dont_mind']).default('dont_mind'),
   })
   .strict();
 export type LinkQuestion = z.infer<typeof LinkQuestionSchema>;
@@ -133,6 +159,8 @@ export const PlaybookSchema = z
             playbook: z.string().nullable().default(null),
             suggest: z.string().min(1),
             why: z.string().min(1),
+            /** Why it is worth doing tonight, for the evening check-in. */
+            whyTonight: z.string().default(''),
           })
           .strict(),
       )
@@ -144,6 +172,21 @@ export const PlaybookSchema = z
         headline: z.string().min(1),
         intro: z.string().min(1),
         questions: z.array(LinkQuestionSchema).default([]),
+        /**
+         * A household preference (for example women only). It is never asked unless the
+         * student switches it on herself. The agent never sets or guesses it.
+         */
+        household: z
+          .object({
+            text: z.string().min(1),
+            differs: z.string().min(1),
+            choices: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) }).strict()).min(1),
+          })
+          .strict()
+          .nullable()
+          .default(null),
+        /** The message the student shares with the link. */
+        shareText: z.string().min(1).default("My assistant can answer questions while I'm asleep."),
         footer: z.string().min(1),
         expiresAfterHours: z.number().positive().default(72),
         deleteAfterDays: z.number().positive().max(30).default(30),

@@ -5,17 +5,49 @@
   "taskType": "friends",
   "channel": "link",
   "counterpart": "people who tap your link",
-  "matchWords": ["roommate", "roommates", "flatmate", "flatmates", "housemate", "housemates"],
-  "things": ["roommates", "roommate"],
+  "matchWords": [
+    "roommate",
+    "roommates",
+    "flatmate",
+    "flatmates",
+    "housemate",
+    "housemates"
+  ],
+  "things": [
+    "roommates",
+    "roommate"
+  ],
   "askFirst": [],
   "usuallyAsk": [
-    { "label": "Which areas", "fact": "areas" },
-    { "label": "Move-in month", "fact": "move_in" },
-    { "label": "Budget", "fact": "budget" },
-    { "label": "How long", "fact": "lease_length" }
+    {
+      "label": "Which areas",
+      "fact": "areas"
+    },
+    {
+      "label": "Move-in month",
+      "fact": "move_in"
+    },
+    {
+      "label": "Budget",
+      "fact": "budget"
+    },
+    {
+      "label": "How long",
+      "fact": "lease_length"
+    }
   ],
   "defaults": {
-    "mayShare": ["areas", "move_in", "budget", "lease_length", "sleep_hours", "smoking", "guests", "pets", "cleaning"],
+    "mayShare": [
+      "areas",
+      "move_in",
+      "budget",
+      "lease_length",
+      "sleep_hours",
+      "smoking",
+      "guests",
+      "pets",
+      "cleaning"
+    ],
     "offerShare": [],
     "mayAgree": [],
     "mustAsk": [],
@@ -25,33 +57,65 @@
     {
       "id": "no-protected-traits",
       "label": "Never ask about or mention religion, caste, race, nationality, disability or sexual orientation",
-      "patterns": ["\\b(religio\\w*|caste\\w*|race|racial|ethnic\\w*|nationalit\\w*|disab\\w*|sexual orientation|hindu\\w*|muslim\\w*|christian\\w*|sikh\\w*|jewish|jain\\w*|buddhis\\w*|brahmin\\w*|dalit\\w*)\\b"]
+      "patterns": [
+        "\\b(religio\\w*|caste\\w*|race|racial|ethnic\\w*|nationalit\\w*|disab\\w*|sexual orientation|hindu\\w*|muslim\\w*|christian\\w*|sikh\\w*|jewish|jain\\w*|buddhis\\w*|brahmin\\w*|dalit\\w*)\\b"
+      ]
     },
     {
       "id": "no-meeting-commitment",
       "label": "Never agree to meet, view a room or hold a room for anyone",
-      "patterns": ["\\b(will|'ll|can) (meet|come by|come over|view|visit|take the room|hold the room)\\b"]
+      "patterns": [
+        "\\b(will|'ll|can) (meet|come by|come over|view|visit|take the room|hold the room)\\b"
+      ]
     }
   ],
-  "rules": { "studentWritesFirst": false, "maxNewContactsPerDay": null, "maxAutoReplies": 4 },
+  "rules": {
+    "studentWritesFirst": false,
+    "maxNewContactsPerDay": null,
+    "maxAutoReplies": 4
+  },
   "sources": [],
   "plan": {
     "bubble": "I wrote six questions from what matters to you. Post one link and I will ask everyone the same things.",
     "steps": [
-      { "id": "questions", "when": "Now", "title": "Write six questions" },
-      { "id": "link", "when": "When you share it", "title": "Post one link" },
+      {
+        "id": "questions",
+        "when": "Now",
+        "title": "Write six questions"
+      },
+      {
+        "id": "link",
+        "when": "When you share it",
+        "title": "Post one link"
+      },
       {
         "id": "compare",
         "when": "As people answer",
         "title": "Compare answers with your must-haves",
         "branches": [
-          { "on": "yes", "then": "Add them to your shortlist, with what fits and what differs" },
-          { "on": "no", "then": "Say what doesn't match, without ranking anyone" },
-          { "on": "silence", "then": "Leave unfinished answers out" },
-          { "on": "surprise", "then": "Block anyone who asks for money or ID, and tell you" }
+          {
+            "on": "yes",
+            "then": "Add them to your shortlist, with what fits and what differs"
+          },
+          {
+            "on": "no",
+            "then": "Say what doesn't match, without ranking anyone"
+          },
+          {
+            "on": "silence",
+            "then": "Leave unfinished answers out"
+          },
+          {
+            "on": "surprise",
+            "then": "Block anyone who asks for money or ID, and tell you"
+          }
         ]
       },
-      { "id": "report", "when": "{wakeTime} your time", "title": "Tell you who fits, and leave the choice to you" }
+      {
+        "id": "report",
+        "when": "{wakeTime} your time",
+        "title": "Tell you who fits, and leave the choice to you"
+      }
     ]
   },
   "firstMessage": null,
@@ -59,73 +123,340 @@
   "mayNeed": [],
   "whenAskedForDocument": null,
   "link": {
-    "headline": "{firstName} is asleep. I'm {possessive} AI assistant.",
-    "intro": "{Subject}'s looking for two roommates for August. Six quick questions, no account needed.",
+    "headline": "{firstName} is {state}. I'm {possessive} AI assistant.",
+    "intro": "{SubjectIs} looking for {what}. {Count} quick questions, no account needed.",
     "questions": [
       {
         "id": "budget",
         "topic": "budget",
+        "short": "Budget",
+        "kind": "amount",
+        "onCard": true,
         "text": "What is the most you can pay each month for your share?",
         "options": [
-          { "id": "1400", "label": "Up to $1,400" },
-          { "id": "1500", "label": "Up to $1,500" },
-          { "id": "1600", "label": "Up to $1,600" },
-          { "id": "1800", "label": "Up to $1,800" }
-        ]
+          {
+            "id": "1400",
+            "label": "Up to $1,400",
+            "amount": 1400,
+            "shown": "$1,400"
+          },
+          {
+            "id": "1500",
+            "label": "Up to $1,500",
+            "amount": 1500,
+            "shown": "$1,500"
+          },
+          {
+            "id": "1600",
+            "label": "Up to $1,600",
+            "amount": 1600,
+            "shown": "$1,600"
+          },
+          {
+            "id": "1800",
+            "label": "Up to $1,800",
+            "amount": 1800,
+            "shown": "$1,800"
+          }
+        ],
+        "prefs": [
+          {
+            "id": "max-1400",
+            "label": "up to $1,400",
+            "max": 1400
+          },
+          {
+            "id": "max-1500",
+            "label": "up to $1,500",
+            "max": 1500
+          },
+          {
+            "id": "max-1600",
+            "label": "up to $1,600",
+            "max": 1600
+          },
+          {
+            "id": "max-1800",
+            "label": "up to $1,800",
+            "max": 1800
+          }
+        ],
+        "startPref": "max-1600",
+        "startWeight": "must"
       },
       {
         "id": "smoking",
         "topic": "smoking",
+        "short": "Smoking",
         "text": "Do you smoke?",
         "options": [
-          { "id": "no", "label": "No" },
-          { "id": "outside", "label": "Only outside" },
-          { "id": "yes", "label": "Yes" }
-        ]
+          {
+            "id": "no",
+            "label": "No",
+            "shown": "Doesn't smoke"
+          },
+          {
+            "id": "outside",
+            "label": "Only outside",
+            "shown": "Smokes outside only",
+            "differs": "Smokes outside"
+          },
+          {
+            "id": "yes",
+            "label": "Yes",
+            "shown": "Smokes",
+            "differs": "Smokes"
+          }
+        ],
+        "prefs": [
+          {
+            "id": "none",
+            "label": "no smoking",
+            "accept": [
+              "no"
+            ]
+          },
+          {
+            "id": "outside-ok",
+            "label": "smoking outside only",
+            "accept": [
+              "no",
+              "outside"
+            ]
+          }
+        ],
+        "startPref": "none",
+        "startWeight": "must"
       },
       {
         "id": "quiet",
         "topic": "quiet",
+        "short": "Quiet hours",
         "text": "When is home usually quiet for you?",
         "options": [
-          { "id": "before-10", "label": "Before 10 PM" },
-          { "id": "after-11", "label": "After 11 PM" },
-          { "id": "after-midnight", "label": "After midnight" },
-          { "id": "none", "label": "No fixed time" }
-        ]
+          {
+            "id": "before-10",
+            "label": "Before 10 PM",
+            "shown": "Quiet before 10 PM",
+            "differs": "Wants quiet before 10 PM"
+          },
+          {
+            "id": "after-11",
+            "label": "After 11 PM",
+            "shown": "Quiet after 11 PM",
+            "differs": "Is quiet only after 11 PM"
+          },
+          {
+            "id": "after-midnight",
+            "label": "After midnight",
+            "shown": "Quiet after midnight",
+            "differs": "Is quiet only after midnight"
+          },
+          {
+            "id": "none",
+            "label": "No fixed time",
+            "shown": "No fixed quiet time",
+            "differs": "Has no fixed quiet time"
+          }
+        ],
+        "prefs": [
+          {
+            "id": "after-10",
+            "label": "quiet after 10",
+            "accept": [
+              "before-10"
+            ]
+          },
+          {
+            "id": "after-11",
+            "label": "quiet after 11",
+            "accept": [
+              "before-10",
+              "after-11"
+            ]
+          },
+          {
+            "id": "after-midnight",
+            "label": "quiet after midnight",
+            "accept": [
+              "before-10",
+              "after-11",
+              "after-midnight"
+            ]
+          }
+        ],
+        "startPref": "after-11",
+        "startWeight": "must"
       },
       {
         "id": "move_in",
         "topic": "move_in",
+        "short": "Move-in",
+        "onCard": true,
         "text": "When do you want to move in?",
         "options": [
-          { "id": "aug-10", "label": "August 10" },
-          { "id": "aug-12", "label": "August 12" },
-          { "id": "aug-15", "label": "August 15" },
-          { "id": "sep-1", "label": "September 1" }
-        ]
+          {
+            "id": "aug-10",
+            "label": "August 10",
+            "differs": "Wants to move in on August 10"
+          },
+          {
+            "id": "aug-12",
+            "label": "August 12",
+            "differs": "Wants to move in on August 12"
+          },
+          {
+            "id": "aug-15",
+            "label": "August 15",
+            "differs": "Wants to move in on August 15"
+          },
+          {
+            "id": "sep-1",
+            "label": "September 1",
+            "differs": "Wants to move in on September 1"
+          }
+        ],
+        "prefs": [
+          {
+            "id": "august",
+            "label": "August move-in",
+            "accept": [
+              "aug-10",
+              "aug-12",
+              "aug-15"
+            ]
+          },
+          {
+            "id": "by-mid-august",
+            "label": "move-in by August 12",
+            "accept": [
+              "aug-10",
+              "aug-12"
+            ]
+          },
+          {
+            "id": "september",
+            "label": "September move-in",
+            "accept": [
+              "sep-1"
+            ]
+          }
+        ],
+        "startPref": "august",
+        "startWeight": "must"
       },
       {
         "id": "guests",
         "topic": "guests",
+        "short": "Guests",
         "text": "How often do you have guests over?",
         "options": [
-          { "id": "rarely", "label": "Rarely" },
-          { "id": "some-weekends", "label": "Some weekends" },
-          { "id": "most-weekends", "label": "Most weekends" }
-        ]
+          {
+            "id": "rarely",
+            "label": "Rarely",
+            "shown": "Rarely has guests",
+            "differs": "Rarely has guests"
+          },
+          {
+            "id": "some-weekends",
+            "label": "Some weekends",
+            "shown": "Has guests some weekends",
+            "differs": "Has guests some weekends"
+          },
+          {
+            "id": "most-weekends",
+            "label": "Most weekends",
+            "shown": "Has guests most weekends",
+            "differs": "Has guests most weekends"
+          }
+        ],
+        "prefs": [
+          {
+            "id": "rarely",
+            "label": "guests rarely",
+            "accept": [
+              "rarely"
+            ]
+          },
+          {
+            "id": "some-weekends",
+            "label": "guests some weekends at most",
+            "accept": [
+              "rarely",
+              "some-weekends"
+            ]
+          }
+        ],
+        "startPref": "some-weekends",
+        "startWeight": "nice"
       },
       {
         "id": "lease",
         "topic": "lease",
+        "short": "Lease",
         "text": "How long do you want to stay?",
         "options": [
-          { "id": "semester", "label": "One semester" },
-          { "id": "ten-months", "label": "The school year" },
-          { "id": "one-year", "label": "A one-year lease" }
-        ]
+          {
+            "id": "semester",
+            "label": "One semester",
+            "shown": "One semester",
+            "differs": "Wants to stay one semester"
+          },
+          {
+            "id": "ten-months",
+            "label": "The school year",
+            "shown": "The school year",
+            "differs": "Wants to stay for the school year"
+          },
+          {
+            "id": "one-year",
+            "label": "A one-year lease",
+            "shown": "A one-year lease",
+            "differs": "Prefers a one-year lease"
+          }
+        ],
+        "prefs": [
+          {
+            "id": "semester",
+            "label": "one semester",
+            "accept": [
+              "semester"
+            ]
+          },
+          {
+            "id": "school-year",
+            "label": "the school year",
+            "accept": [
+              "ten-months"
+            ]
+          },
+          {
+            "id": "one-year",
+            "label": "a one-year lease",
+            "accept": [
+              "one-year"
+            ]
+          }
+        ],
+        "startPref": "school-year",
+        "startWeight": "nice"
       }
     ],
+    "household": {
+      "text": "{firstName} is looking for {choice}. Does that suit you?",
+      "differs": "Is not looking for {choice}",
+      "choices": [
+        {
+          "id": "women",
+          "label": "a women-only household"
+        },
+        {
+          "id": "men",
+          "label": "a men-only household"
+        }
+      ]
+    },
+    "shareText": "Looking for {what}. My assistant can answer questions while I'm asleep.",
     "footer": "{firstName} sees your answers in the morning. Contact details are shared only if you both say yes. Never send money or ID here.",
     "expiresAfterHours": 72,
     "deleteAfterDays": 30

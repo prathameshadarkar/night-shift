@@ -2,6 +2,7 @@
 // Nothing here talks to the internet. Real versions (Gmail, an inbound email provider,
 // a web fetcher, a push service) are for a later night.
 import type { OfficeHours } from '@/core/time';
+import { findSampleBranch } from '@/server/banks/directory';
 import { json, ts, type Db } from '@/server/db/client';
 
 // ---- Email out ----
@@ -85,6 +86,9 @@ export class SampleLookup implements WebLookup {
       };
     }
     if (input.playbookId === 'bank') {
+      // A question about a named sample bank goes to that bank's branch, not to the first one.
+      const named = findSampleBranch(input.goal);
+      if (named) return { ...named, hours: weekdays, sample: true };
       return {
         name: 'Harbor Street Bank',
         address: 'brooklyn@harborstreetbank.example',

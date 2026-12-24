@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS deadlines (
   source_tz TEXT NOT NULL,
   source_sentence TEXT NOT NULL,
   needs_answer_from TEXT,
+  playbook_id TEXT,
   job_id TEXT,
   confirmed_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL
@@ -40,6 +41,8 @@ CREATE TABLE IF NOT EXISTS reminders (
   title TEXT NOT NULL,
   remind_at TIMESTAMPTZ NOT NULL,
   about TEXT NOT NULL DEFAULT '',
+  deadline_id TEXT,
+  moved_note TEXT,
   created_by TEXT NOT NULL DEFAULT 'student',
   created_at TIMESTAMPTZ NOT NULL
 );

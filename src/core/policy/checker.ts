@@ -9,6 +9,7 @@ import { isHoldingNote, isLinkHoldingNote } from './holding';
 import {
   compact,
   contactTokens,
+  containsOutside,
   containsValue,
   dayTokens,
   findAdvice,
@@ -19,6 +20,7 @@ import {
   moneyTokens,
   normalize,
   pretendsToBeStudent,
+  slotPairingProblems,
   soundsLikeAgreement,
   timeTokens,
 } from './patterns';
@@ -170,7 +172,7 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
   // 9. Facts: only the ones approved for this job, checked against the words of the draft.
   const shareable = new Set(brief.mayShare);
   const approvedFacts = student.facts.filter((f) => shareable.has(f.key) && f.sensitivity !== 'locked');
-  const approvedValues = approvedFacts.flatMap((f) => [f.value, ...f.aliases]).map(normalize);
+  const approvedValues = approvedFacts.flatMap((f) => [f.value, ...f.aliases]);
   const approvedTexts = conversation.approvedTexts ?? [];
   for (const key of input.claimed?.factsUsed ?? []) {
     const fact = student.facts.find((f) => f.key === key);
@@ -183,11 +185,11 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
     if (shareable.has(fact.key)) continue;
     for (const val of [fact.value, ...fact.aliases]) {
       if (!isScannable(val)) continue;
-      const n = normalize(val);
-      // A value that is also an approved value (two facts holding the same thing) or is the first name is not a leak.
-      if (approvedValues.includes(n) || n === normalize(student.firstName)) continue;
+      // The first name is always in the assistant line, and the student's own approved words are not a leak.
+      if (normalize(val) === normalize(student.firstName)) continue;
       if (approvedTexts.some((t) => containsValue(t, val))) continue;
-      if (containsValue(body, val)) {
+      // A value that only appears inside an approved value ("August" inside "August 10") is not a leak either.
+      if (containsOutside(body, val, approvedValues)) {
         v.push({ code: 'UNAPPROVED_FACT', detail: `The message contains "${fact.label}", which is not approved for this job.` });
         break;
       }
@@ -221,6 +223,8 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
   } else {
     for (const d of dayTokens(body)) if (!okDays.has(d)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message mentions "${d}", which is not in the limits.` });
     for (const t of timeTokens(body)) if (!okTimes.has(t)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message mentions the time ${t}, which is not in the limits.` });
+    // "Thursday at 10 AM" and "Friday at 2 PM" do not add up to "Thursday at 2 PM".
+    for (const problem of slotPairingProblems(body, brief.mayAgree)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: problem });
   }
   for (const m of moneyTokens(body)) if (!okMoney.has(m)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message mentions the amount ${m}, which is not in the limits.` });
 

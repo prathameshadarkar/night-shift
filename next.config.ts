@@ -6,6 +6,9 @@ const config: NextConfig = {
   // PGlite ships WebAssembly and must be loaded by Node itself, not bundled.
   serverExternalPackages: ['@electric-sql/pglite'],
   devIndicators: false,
+  // Side-by-side working builds (NIGHT_SHIFT_E2E=<name>) skip the type check so one unfinished file
+  // elsewhere can't block them. `npm run verify` and `npm run build` never set it, so they stay strict.
+  typescript: { ignoreBuildErrors: !!process.env.NIGHT_SHIFT_E2E },
   poweredByHeader: false,
 };
 

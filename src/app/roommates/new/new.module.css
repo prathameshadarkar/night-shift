@@ -1,0 +1,79 @@
+/* "Find roommates": built from the same parts as the night brief. */
+
+.group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.select {
+  min-height: 48px;
+  width: 100%;
+  border-radius: 14px;
+  border: 1.5px solid #6f9196;
+  background: #0f2a30;
+  color: #f2f7f5;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 12px;
+}
+
+.weights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* A real radio button or checkbox, drawn as a chip. */
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  border: 1.5px solid #6f9196;
+  color: #f2f7f5;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share {
+  padding: 0 14px;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  background: #bfe6f2;
+  border-color: #bfe6f2;
+  color: #0f2a30;
+}
+
+.choice:has(input:focus-visible) {
+  outline: 3px solid #fff6d6;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #0f2a30;
+}

@@ -5,7 +5,7 @@ import nextTs from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['.next/**', '.next-*/**', '.cache/**', '.data/**', 'node_modules/**', 'design/**', 'report/**', 'test-results/**', 'playwright-report/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', '.next-*/**', '.cache/**', '.data/**', 'node_modules/**', 'design/**', 'report/**', 'test-results/**', 'test-results-*/**', 'playwright-report/**', 'next-env.d.ts']),
   {
     rules: {
       // The art is local SVG, drawn at fixed sizes. next/image adds nothing for it.

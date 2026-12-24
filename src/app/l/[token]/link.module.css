@@ -1,0 +1,234 @@
+/* The link page: what a friend sees. Sky blue, one card, big targets. */
+
+.card {
+  margin: 0 12px;
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card + .card {
+  margin-top: 12px;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: #4c6569;
+  font-weight: 600;
+}
+
+.question {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group legend {
+  padding: 0;
+  margin-bottom: 14px;
+  width: 100%;
+}
+
+/* An answer: a real radio button drawn as a wide button. */
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  border-radius: 14px;
+  border: 1.5px solid #6f8a8e;
+  background: #ffffff;
+  color: #0f2a30;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 6px 16px;
+  cursor: pointer;
+}
+
+.option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option:has(input:checked) {
+  background: #0f2a30;
+  border-color: #0f2a30;
+  color: #ffffff;
+}
+
+.option:has(input:focus-visible) {
+  outline: 3px solid #0f2a30;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #ffffff;
+}
+
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.room {
+  position: relative;
+  display: block;
+  border-radius: 14px;
+  border: 3px solid transparent;
+  overflow: hidden;
+  cursor: pointer;
+  background: #eef5f5;
+}
+
+.room img {
+  display: block;
+  width: 100%;
+  height: 74px;
+  object-fit: cover;
+}
+
+.room input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.room:has(input:checked) {
+  border-color: #0f2a30;
+}
+
+.room:has(input:focus-visible) {
+  outline: 3px solid #0f2a30;
+  outline-offset: 2px;
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.input {
+  min-height: 48px;
+  width: 100%;
+  border-radius: 14px;
+  border: 1.5px solid #6f8a8e;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #0f2a30;
+  background: #ffffff;
+}
+
+.input::placeholder {
+  color: #4c6569;
+  opacity: 1;
+}
+
+.primary {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 0;
+  background: #0f2a30;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.quiet {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid #0f2a30;
+  background: transparent;
+  color: #0f2a30;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 14px;
+}
+
+.list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.error {
+  margin: 0;
+  border-radius: 12px;
+  background: #fff6d6;
+  color: #0f2a30;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+  line-height: 1.42;
+}
+
+.who {
+  font-size: 14px;
+  font-weight: 600;
+  color: #4c6569;
+}
+
+.bubble {
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: #eef5f5;
+  overflow-wrap: anywhere;
+}
+
+.mine .bubble {
+  background: #0f2a30;
+  color: #ffffff;
+}
+
+.footer {
+  margin: auto 20px 18px;
+  padding-top: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+}

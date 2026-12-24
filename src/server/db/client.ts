@@ -73,7 +73,8 @@ const globalStore = globalThis as unknown as { __nightShiftDb?: Promise<Db> };
 /** The app's one database, shared by every request in this process. */
 export function appDb(): Promise<Db> {
   if (!globalStore.__nightShiftDb) {
-    const dir = path.resolve(process.cwd(), process.env.NIGHT_SHIFT_DATA_DIR || '.data/pg');
+    // The folder is chosen when the app runs, so the build must not try to follow it.
+    const dir = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.NIGHT_SHIFT_DATA_DIR || '.data/pg');
     globalStore.__nightShiftDb = openDb(dir);
   }
   return globalStore.__nightShiftDb;

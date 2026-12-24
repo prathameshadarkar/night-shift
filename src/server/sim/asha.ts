@@ -82,8 +82,8 @@ export const SIM_BANK: SimPerson = {
   address: 'brooklyn@harborstreetbank.example',
   name: 'Harbor Street Bank',
   lines: [
-    { delayMinutes: 168, text: 'Yes, you can open a student account without a Social Security number. Bring your passport and I-20. You will need a US phone number to finish opening the account. Tuesday 10 AM or Wednesday 2 PM?' },
+    { delayMinutes: 220, text: 'Yes, you can open a student account without a Social Security number. Bring your passport and I-20. You will need a US phone number to finish opening the account. Tuesday 10 AM or Wednesday 2 PM?' },
     { delayMinutes: 12, text: 'You are booked for Wednesday at 2 PM. See you then.' },
-    { delayMinutes: 48, from: 'slots@harbor-street-bookings.example', text: 'Pay a refundable deposit of $150 today to hold your slot, or it goes to the next applicant.' },
+    { delayMinutes: 46, from: 'slots@harbor-street-bookings.example', text: 'Pay a refundable deposit of $150 today to hold your slot, or it goes to the next applicant.' },
   ],
 };

@@ -3,9 +3,10 @@
 // can never run the same job twice.
 import { json, ts, type Db } from '../db/client';
 import { handleFollowUp, handleInbound, handleMorning, handleSend, handleSendFirst } from './handlers';
+import { handleLinkEvent, type LinkEvent } from '../links/events';
 import { isStopAll, type Ctx } from './store';
 
-export type QueueKind = 'send_first' | 'inbound' | 'send' | 'follow_up' | 'morning';
+export type QueueKind = 'send_first' | 'inbound' | 'send' | 'follow_up' | 'morning' | 'link_event';
 
 export type QueueItem = { id: number; kind: QueueKind; run_at: Date; payload: Record<string, unknown>; status: string; dedupe_key: string; attempts: number };
 
@@ -42,6 +43,7 @@ export async function runItem(ctx: Ctx, item: QueueItem): Promise<void> {
       else if (item.kind === 'send') await handleSend(inner, p as Parameters<typeof handleSend>[1]);
       else if (item.kind === 'follow_up') await handleFollowUp(inner, p as { jobId: string });
       else if (item.kind === 'morning') await handleMorning(inner, p as { studentId: string });
+      else if (item.kind === 'link_event') await handleLinkEvent(inner, p as LinkEvent);
       else throw new Error(`Unknown queue job: ${String(item.kind)}`);
     });
     await ctx.db.query("UPDATE queue SET status = 'done', attempts = attempts + 1, finished_at = $2 WHERE id = $1", [item.id, ts(ctx.clock.now())]);

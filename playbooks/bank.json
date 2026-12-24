@@ -65,7 +65,8 @@
       "keywords": ["us phone number", "u s phone number", "us number", "us mobile number", "american phone number", "local phone number", "us cell number"],
       "playbook": "phone",
       "suggest": "Get your US phone number",
-      "why": "The bank needs one to finish your account."
+      "why": "The bank needs one to finish your account.",
+      "whyTonight": "Your bank visit depends on it, and carriers can take days to reply."
     }
   ],
   "whenAskedForDocument": {

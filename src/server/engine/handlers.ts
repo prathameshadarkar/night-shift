@@ -13,6 +13,7 @@ import { ClaimCheckSchema, DecisionSchema, DraftSchema, type Action, type Decisi
 import type { CatalogEntry, HistoryLine, Person, SharedFact } from '@/adapters/model/types';
 import { json, ts } from '../db/client';
 import { getPlaybook } from '../playbooks';
+import { moveDeadlineForJob } from '../deadlines';
 import { enqueue } from './queue';
 import { buildCheck, sendMessage } from './send';
 import { scheduleNextSimLine, scheduleSimAfterFirst } from './sim';
@@ -352,6 +353,10 @@ async function settle(ctx: Ctx, jobId: string, headline: string, settled: { titl
     status: finished && j.status !== 'needs_you' ? 'done' : j.status,
     detail: { ...j.detail, memo, settledHeadline: headline || j.detail.settledHeadline, settled: settled ?? j.detail.settled ?? null },
   }));
+  // "Move your deadline and set a reminder": when the agreed option is a calendar day and the job came from a deadline.
+  const job = await getJob(ctx.db, jobId);
+  const agreed = memo.settled ? job.brief?.mayAgree.find((o) => o.date && o.match.includes(memo.settled.toLowerCase())) : undefined;
+  if (job.detail.deadlineId && agreed?.date) await moveDeadlineForJob(ctx, job, agreed.date);
 }
 
 // ---------- A prepared message is due to go out ----------

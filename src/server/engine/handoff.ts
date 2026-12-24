@@ -101,6 +101,13 @@ export async function createJob(ctx: Ctx, input: { studentId: string; playbookId
   });
   const plan: Plan = PlanSchema.parse({ version: 1, steps: out.steps, reason: 'First plan' });
 
+  // A handoff that is about one of the student's confirmed deadlines is linked to it, so a "yes" can move the date.
+  const deadlineId =
+    input.deadlineId ??
+    (
+      await db.query<{ id: string; title: string }>('SELECT id, title FROM deadlines WHERE student_id = $1 AND playbook_id = $2 AND job_id IS NULL ORDER BY due_at', [student.id, playbook.id])
+    ).find((d) => goal.toLowerCase().includes(d.title.toLowerCase()))?.id;
+
   const share: Chip[] = facts
     .filter((f) => offered.has(f.key) && f.sensitivity !== 'locked')
     .map((f) => ({ id: f.key, label: f.label, on: playbook.defaults.mayShare.includes(f.key) && f.sensitivity === 'normal' }));
@@ -119,10 +126,11 @@ export async function createJob(ctx: Ctx, input: { studentId: string; playbookId
     followUpAt: followUpAt.toISOString(),
     startAt: startAt.toISOString(),
     memo: {},
-    ...(input.deadlineId ? { deadlineId: input.deadlineId } : {}),
+    ...(deadlineId ? { deadlineId } : {}),
   };
 
   const jobId = newId('job');
+  if (deadlineId) await db.query('UPDATE deadlines SET job_id = $2 WHERE id = $1 AND student_id = $3', [deadlineId, jobId, student.id]);
   await db.query(
     `INSERT INTO jobs (id, student_id, playbook_id, title, goal, channel, status, summary, detail, first_message, created_at, updated_at)
      VALUES ($1, $2, $3, $4, $5, $6, 'planned', '', $7::jsonb, $8, $9, $9)`,

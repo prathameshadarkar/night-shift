@@ -126,6 +126,22 @@ describe('policy checker: facts stay inside the job they were approved for', () 
     expect(codes(v)).toContain('UNAPPROVED_FACT');
   });
 
+  it('does not mistake part of an approved value for another fact, and still catches it on its own', () => {
+    const withMonth = (body: string) =>
+      checkOutgoing(
+        goodCheck((c) => {
+          c.student.facts.push({ key: 'move_in', label: 'Move-in month', value: 'August', sensitivity: 'normal', aliases: [] });
+          c.brief = bankBrief; // arrival date "August 10" is approved here, the move-in month is not
+          c.conversation.approvedTexts = [];
+          c.draft.body = `${body} ${DISCLOSURE}`;
+          c.claimed = { factsUsed: ['arrival_date'], agreesTo: [] };
+        }),
+      );
+    expect(withMonth("It's August 10.").violations).toEqual([]);
+    expect(codes(withMonth('She moves in during August.'))).toContain('UNAPPROVED_FACT');
+    expect(codes(withMonth("It's August 10, and she moves in during August."))).toContain('UNAPPROVED_FACT');
+  });
+
   it('blocks a claimed fact that does not exist', () => {
     const v = checkOutgoing(goodCheck((c) => (c.claimed = { factsUsed: ['mothers_maiden_name'], agreesTo: [] })));
     expect(codes(v)).toContain('UNAPPROVED_FACT');
@@ -163,6 +179,38 @@ describe('policy checker: commitments stay inside the limits', () => {
       }),
     );
     expect(codes(v)).toContain('UNAPPROVED_DAY_TIME_OR_AMOUNT');
+  });
+
+  it('blocks an approved time on the wrong approved day', () => {
+    const slots = [
+      { id: 'thu', label: 'Thursday at 10 AM', match: ['thursday', '10 am'], anyTime: false },
+      { id: 'fri', label: 'Friday at 2 PM', match: ['friday', '2 pm'], anyTime: false },
+    ];
+    const mixed = checkOutgoing(
+      goodCheck((c) => {
+        c.brief.mayAgree = slots;
+        c.draft.body = `Thursday at 2 PM works for Asha. ${DISCLOSURE}`;
+        c.claimed = { factsUsed: [], agreesTo: ['thu'] };
+      }),
+    );
+    expect(codes(mixed)).toContain('UNAPPROVED_DAY_TIME_OR_AMOUNT');
+    const right = checkOutgoing(
+      goodCheck((c) => {
+        c.brief.mayAgree = slots;
+        c.draft.body = `Friday at 2 PM works for Asha. ${DISCLOSURE}`;
+        c.claimed = { factsUsed: [], agreesTo: ['fri'] };
+      }),
+    );
+    expect(right.violations).toEqual([]);
+    // A time with no day at all is not one of the approved slots either.
+    const timeOnly = checkOutgoing(
+      goodCheck((c) => {
+        c.brief.mayAgree = slots;
+        c.draft.body = `2 PM works for Asha. ${DISCLOSURE}`;
+        c.claimed = { factsUsed: [], agreesTo: ['fri'] };
+      }),
+    );
+    expect(codes(timeOnly)).toContain('UNAPPROVED_DAY_TIME_OR_AMOUNT');
   });
 
   it('blocks a day outside an approved range even when any time is fine', () => {

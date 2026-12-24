@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": false,
     "skipLibCheck": true,
     "strict": true,
@@ -14,9 +18,52 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./src/*"] }
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
-  "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "testset/**/*.ts", "scripts/**/*.ts", "playbooks/**/*.json", "*.config.ts", "*.config.mts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules", "design"]
+  "include": [
+    "next-env.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests/**/*.ts",
+    "testset/**/*.ts",
+    "scripts/**/*.ts",
+    "playbooks/**/*.json",
+    "*.config.ts",
+    "*.config.mts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    ".next-e2e/types/**/*.ts",
+    ".next-e2e/dev/types/**/*.ts",
+    ".next-e2e-link/types/**/*.ts",
+    ".next-e2e-link/dev/types/**/*.ts",
+    ".next-e2e-bank/types/**/*.ts",
+    ".next-e2e-bank/dev/types/**/*.ts",
+    ".next-e2e-demo/types/**/*.ts",
+    ".next-e2e-demo/dev/types/**/*.ts",
+    ".next-e2e-main/types/**/*.ts",
+    ".next-e2e-main/dev/types/**/*.ts",
+    ".next-e2e-extra/types/**/*.ts",
+    ".next-e2e-extra/dev/types/**/*.ts",
+    ".next-e2e-b1/types/**/*.ts",
+    ".next-e2e-b1/dev/types/**/*.ts",
+    ".next-e2e-b2/types/**/*.ts",
+    ".next-e2e-b2/dev/types/**/*.ts",
+    ".next-e2e-b4/types/**/*.ts",
+    ".next-e2e-b4/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "design",
+    ".cache",
+    ".data"
+  ]
 }

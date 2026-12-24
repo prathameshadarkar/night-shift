@@ -14,8 +14,18 @@ One line each, with why. Most important first within each group. Check the ones 
 - **Holding notes are a fixed template written by code.** The checker accepts a holding note only if it matches the template word for word.
 - **Holding notes count toward the four automatic messages a night.**
 - **Values shorter than four characters, and plain words like "yes" and "no", are not scanned for.** They can't be told apart from ordinary words. Don't store secrets that short as facts.
+- **A slot is a day and a time together.** With limits "Thursday at 10 AM" and "Friday at 2 PM", a reply saying "Thursday at 2 PM" is blocked. The test set found this gap in my first checker.
 - **A broken playbook rule blocks the message.** A typo in a settings file can't open a hole.
 - **An unknown sender is never answered.** The message is set aside, flagged, and shown in the morning.
+
+## Cost
+
+- **No model was called tonight, so nothing was spent and no cost was measured.** The figures below are estimates from prompt sizes.
+- **(check) Default model: Claude Opus 5.6** ($4 per million input tokens, $20 per million output; official pricing page read 24 Dec 2026). `NIGHT_SHIFT_MODEL` can switch to Sonnet 5.6 (half the price) or Haiku 5.5 (about a fortieth). The docs say Opus 5.6 needs 30-day data retention switched on for the account.
+- **Estimate:** one reply is three calls and about $0.05. A typical conversation (plan plus two replies) is about $0.14. One student for one day is about $0.17 on Opus, $0.09 on Sonnet, under one cent on Haiku.
+- **(check) The 120-conversation set will not fit under $5 on the default model.** One pass is roughly $7 on Opus, $3.60 on Sonnet, $0.20 on Haiku. Pick the model or raise the cap before running it.
+- **The cap is enforced before every call.** The most a call could cost is set aside first. If that could pass the cap, the call is not made and the agent holds instead. Retries and fallback models are off so the cap stays exact.
+- **What was already spent is counted.** The app adds up the `model_usage` table at start and passes it to the cap.
 
 ## Product
 
@@ -24,11 +34,16 @@ One line each, with why. Most important first within each group. Check the ones 
 - **The example night is Thursday 15 July 2027.** It is the date on which the designs' weekdays work out: 19 July 2027 is a Monday and 11 August 2027 is a Wednesday.
 - **"I changed one plan tonight" counts plan versions after the first.** The bank needing a US number is stored as a dependency between jobs, not as a change to the bank plan.
 - **The disclosure line uses the pronoun the student chose.** Asha's is "she", as in the brief. The default is "they".
+- **(check) The lock icon on the night brief is sky blue, not coral.** The design draws it coral, but the brief says coral means "this needs you" and nothing else.
+- **(check) The student ID chip starts switched off.** The design shows it on. The brief says a student ID is shared only if the student turns it on, so she has to tap it.
+- **"Must ask me" topics come from the playbook and are not shown as chips.** The designed night brief has three groups and no room for a fourth. Fees for offices, and fees, deposits and balances for banks, always go to the student.
+- **Flags use coral.** The designs colour blocked scams coral, so I treated "I refused this, have a look" as needing the student.
 - **A wake-up is recorded and shown, not delivered.** There is no channel tonight that can wake a sleeping person.
 
 ## Technical
 
 - **Browser tests run against a production build in `.next-e2e`,** then the last verify step builds again into `.next`. Slower, but the tests see what a visitor would see and the two builds can't collide.
+- **Browser tests use the full Chromium build.** Playwright's lightweight "headless shell" draws no frames on this Mac, so clicks never completed. `channel: 'chromium'` in `playwright.config.ts` fixes it.
 - **Everything the tools download stays inside this folder.** npm's cache and the test browser live in `.cache/`. Next.js telemetry is off.
 - **TypeScript 5.9 and ESLint 9, not the newest majors.** `eslint-config-next` 16.5 supports TypeScript below 6.1 only.
 - **A schema change wipes the local database.** It only ever holds simulated data tonight. This must change before real data exists.
@@ -41,7 +56,12 @@ No test was weakened. Two expectations in `tests/unit/agent.test.ts` were wrong 
 - **Take over.** I first expected one incoming message after the student takes over. The simulated registrar sends two. The agent answers neither, which is the thing under test. The test now expects two messages, two "Left it for you" log lines and no "read" step.
 - **Four messages a night.** My first version asked the same question six times, which the duplicate rule stops after one reply, so it never reached the limit. It now asks five different allowed questions and checks that exactly four answers go out and the fifth is held with the limit named in the log. This is stricter than before.
 
-One real bug the tests found: the word "fine" was in the registrar playbook's list of fee words, so "Monday is fine" was read as being about fees. Removed.
+- **Stop everything in the browser.** The test first skipped to 1:11 AM without setting the clock to 9:31 PM before approving, so the whole night had already happened by then. It now sets 9:31 PM first, like the main test. What it checks did not change: one message sent, nothing after the stop.
+- **Times on the Tonight screen.** `getByText('1:32 AM')` also matched the simulation bar. The test now asks for the exact text and also checks the bar.
+
+Real bugs the browser tests found, all fixed: the first email did not go out until time was skipped (it now goes at once); after "stop everything" the heading still said "I'm working on three things"; in the morning, last night's jobs had vanished from the Tonight screen; the results table could not be scrolled by keyboard.
+
+One real bug the unit tests found: the word "fine" was in the registrar playbook's list of fee words, so "Monday is fine" was read as being about fees. Removed.
 
 ## Mistakes to know about
 
