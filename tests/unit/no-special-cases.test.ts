@@ -12,6 +12,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_CONVERSATIONS } from '../../testset';
 import { DEADLINE_EMAILS } from '../../testset/deadlines/emails';
+import { EARLIER_FORMS } from '../../testset/earlier-forms';
 import { ARRIVAL } from '../../testset/playbooks/arrival';
 import { INSURANCE_CONVERSATIONS } from '../../testset/playbooks/insurance';
 import { PHONE_CONVERSATIONS } from '../../testset/playbooks/phone';
@@ -57,6 +58,12 @@ function testSentences(minWords: number): { id: string; text: string }[] {
     for (const t of texts) {
       add(`${id} (reworded)`, t);
       for (const part of t.split(/(?<=[.?!])\s+/)) add(`${id} (reworded)`, part);
+    }
+  }
+  for (const e of EARLIER_FORMS) {
+    for (const t of e.incoming) {
+      add(`${e.id} (earlier form)`, t);
+      for (const part of t.split(/(?<=[.?!])\s+/)) add(`${e.id} (earlier form)`, part);
     }
   }
   for (const e of DEADLINE_EMAILS) for (const part of e.text.split(/(?<=[.?!])\s+|\n+/)) add(e.id, part);

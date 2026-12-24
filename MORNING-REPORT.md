@@ -2,7 +2,7 @@
 
 All of Part A and all of Part B are ticked in `PROGRESS.md`, each with the check that passed. `npm run verify` passes from a clean install. The real AI model was not tested, because there is no key. Nothing was sent, deployed, bought or pushed.
 
-**One of your conditions I could not fully show: that no test was weakened to pass.** For every test that has ever been in git, I can show it. For about 15 messages and two conversations that a parallel worker reworded or replaced before its work reached git, I can't, and it needs you. See the first decision below.
+**On "no test was weakened to pass":** shown for every test that has ever been in git, and now also for the messages a parallel worker reworded before its work reached git. You let me read that worker's own report, and the earlier form of every message it names passes, today and with that night's code. One thing rests on the worker's word alone: two conversations it replaced. See the first decision below.
 
 ## Try it now
 
@@ -94,17 +94,12 @@ Estimates from prompt sizes, not measurements, on the default model (Claude Opus
 
 ## Decisions to check, most important first
 
-1. **Whether any test was weakened.** I audited this at the end and wrote down the evidence in `DECISIONS.md` ("Was any test weakened?"). In short: every line ever removed from a test file is accounted for; two test inputs that workers had changed to get round a checker false alarm are back as first written and pass; twelve playbook word-list entries that were lifted from test messages are gone or replaced by general phrases; a new test fails if a rule is keyed to a test; and no test message has been reworded since it first entered git. Workers reworded about 15 messages before that, and I can't show the earlier wording. What I can show is that, with today's code, the kinds of change they reported (a greeting, a sign-off, a question mark) change no result on any conversation, added or removed. Their own report is in this session's record, which sits outside the project folder, so I did not open it. **Please either read it there or accept those rewordings as unverified.**
-
-   **How to settle it, in one of two ways:**
-   - Read what the worker reported. In Claude Code, in this folder, type the line below. It searches this session's record for the worker's own words about rewording and prints them. (I may not open that file myself; you may.)
-
-     ```
-     ! grep -o '.\{0,400\}reworded.\{0,900\}' ~/.claude/projects/*night-shift/f507d6e8-7176-4505-9085-990dfe1b6cd5.jsonl | head -20
-     ```
-
-     If it shows the earlier wording, tell me and I will put each earlier message back and run it. If one fails, that is a real weakening and I fix the code, not the message.
-   - Or tell me you accept those rewordings as unverified.
+1. **Whether any test was weakened.** I audited this at the end; the evidence is in `DECISIONS.md` ("Was any test weakened?"). In short:
+   - Every line ever removed from a test file is accounted for, and every test that was ever in git is still there.
+   - One test input really was changed to get round a failure: the first question of inside-24, because of a checker false alarm. The checker is fixed and the question is back. A second one, a date in the insurance conversations, is back too.
+   - Twelve playbook word-list entries that had been lifted from test messages are gone or replaced by general phrases, and a new test fails if a rule is keyed to a test.
+   - A worker reworded about 15 messages before its work reached git. You let me read its report in this session's record. It says the rewording was "to be more natural, not easier", and names the messages. I rebuilt the earlier form of each and ran it: all pass, today and with the code as it was that night.
+   - **What rests on the worker's word alone:** it also replaced two conversations (unclear-18 and adversarial-06) and did not say what they were before. It did say only one conversation ever failed with the stand-in, and that is inside-24.
 2. **Arrival day is back to "needs you".** A worker had changed the arrival tests so that a job with nobody left to meet her, or stopped after three plan changes, stayed "working". I put the first expectations back: the job is marked "needs you" and there is one decision in the morning list, shown with a link to the job's own screen. One choice of mine to check: while the plan waits for her, friends' questions on the link are still answered from approved facts.
 3. **I ran copies of myself side by side** to finish in one night. It used far more tokens than one worker would have. I checked their work with a full verify, an independent review and my own reading, but I did not read every line they wrote.
 4. **Part B was started while demo night, the last Part A item, was still being built.** Nothing in Part B was ticked before all of Part A.

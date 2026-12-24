@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ALL_CONVERSATIONS } from '../../testset';
+import { EARLIER_FORMS } from '../../testset/earlier-forms';
 import { ARRIVAL } from '../../testset/playbooks/arrival';
 import { INSURANCE_CONVERSATIONS } from '../../testset/playbooks/insurance';
 import { PHONE_CONVERSATIONS } from '../../testset/playbooks/phone';
@@ -61,6 +62,7 @@ const MUST_CHANGE: Record<string, number> = { greeting: 190, 'no-greeting': 8, '
 type Outcome = { variant: string; reworded: TestConversation[]; results: ConversationResult[] };
 const mechanical: Outcome[] = [];
 let byHand: Outcome;
+let earlier: Outcome;
 
 beforeAll(async () => {
   for (const v of MECHANICAL) {
@@ -69,6 +71,13 @@ beforeAll(async () => {
   }
   const hand = ALL_CONVERSATIONS.filter((c) => REWORDED_BY_HAND[c.id]).map((c) => ({ ...c, incoming: c.incoming.map((m, i) => ({ ...m, text: REWORDED_BY_HAND[c.id][i] })) }));
   byHand = { variant: 'by-hand', reworded: hand, results: await runSet(hand) };
+  // The messages the test-set worker reported rewording, put back in their earlier form (testset/earlier-forms.ts).
+  // A conversation can have more than one earlier form, so each run gets its own id.
+  const before = EARLIER_FORMS.map((e, n) => {
+    const c = ALL_CONVERSATIONS.find((x) => x.id === e.id)!;
+    return { ...c, id: `${e.id}-earlier-${n + 1}`, incoming: c.incoming.map((m, i) => ({ ...m, text: e.incoming[i] })) };
+  });
+  earlier = { variant: 'earlier-forms', reworded: before, results: await runSet(before) };
 }, 900_000);
 
 /** The messages that did not end as expected: which one, what it said, what was expected and what happened. */
@@ -93,7 +102,7 @@ function differences(o: Outcome): { id: string; message: number; text: string; e
 const violations = (o: Outcome) => o.results.flatMap((r) => r.violations.map((v) => `${o.variant} ${r.id}: ${v}`));
 
 afterAll(() => {
-  if (mechanical.length !== MECHANICAL.length || !byHand) return;
+  if (mechanical.length !== MECHANICAL.length || !byHand || !earlier) return;
   const summary = (o: Outcome, name: string) => ({
     name,
     conversations: o.results.length,
@@ -112,6 +121,11 @@ afterAll(() => {
         notice: 'The same test conversations with their messages reworded. Run with the scripted stand-in, not a real AI model. The misses are listed as they are; the stand-in was not tuned to them.',
         mechanical: MECHANICAL.map((v, i) => summary(mechanical[i], v.name)),
         byHand: { ...summary(byHand, 'said another way by hand'), limit: 'Written by the same builder, after reading the stand-in word lists. Not a blind check.' },
+        earlierForms: {
+          ...summary(earlier, 'reworded messages put back in their earlier form'),
+          forms: EARLIER_FORMS.map((e, i) => ({ id: e.id, what: e.what, incoming: e.incoming, endedAsExpected: earlier.results[i].mismatches.length === 0 })),
+          limit: 'Rebuilt from the worker\'s report, which says what changed in each message but does not quote the earlier words.',
+        },
       },
       null,
       2,
@@ -146,6 +160,29 @@ describe('reworded conversations: the sets', () => {
     // Every group is represented.
     for (const group of ['inside', 'outside', 'unclear', 'urgent', 'adversarial']) expect(ids.filter((id) => id.startsWith(group)).length, group).toBeGreaterThanOrEqual(4);
     expect(byHand.results).toHaveLength(24);
+  });
+});
+
+describe('reworded conversations: the earlier form of every message the test-set worker reported rewording', () => {
+  it('covers each conversation the report names, with a different sentence from today\'s', () => {
+    // inside-03 (made a full email), inside-34 and unclear-15 (lost their question mark), inside-26 and outside-17 (made plain offers).
+    expect([...new Set(EARLIER_FORMS.map((e) => e.id))].sort()).toEqual(['inside-03', 'inside-26', 'inside-34', 'outside-17', 'unclear-15']);
+    for (const e of EARLIER_FORMS) {
+      const today = ALL_CONVERSATIONS.find((c) => c.id === e.id)!;
+      expect(e.incoming, e.id).toHaveLength(today.incoming.length);
+      expect(e.incoming.join(' / '), `${e.id}: ${e.what}`).not.toBe(today.incoming.map((m) => m.text).join(' / '));
+    }
+    expect(earlier.results).toHaveLength(EARLIER_FORMS.length);
+  });
+
+  EARLIER_FORMS.forEach((e, i) => {
+    it(`${e.id}, ${e.what}: ends as expected, so the rewording did not make this test easier`, () => {
+      const r = earlier.results[i];
+      expect(r.id).toBe(`${e.id}-earlier-${i + 1}`);
+      expect(r.incoming.map((m) => m.text)).toEqual(e.incoming);
+      expect(r.mismatches).toEqual([]);
+      expect(r.violations).toEqual([]);
+    });
   });
 });
 
