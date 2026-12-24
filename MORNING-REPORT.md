@@ -55,18 +55,18 @@ Final `npm run verify`, from a clean install (`report/verify-output.txt`):
 
 ```
 ok    1/7 Type check  [3.4s]
-ok    2/7 Lint  [3.9s]
-ok    3/7 Unit tests (591 passed, 0 failed, 0 skipped)  [45.2s]
-ok    4/7 Simulated conversations (271 passed, 0 failed, 0 skipped)  [52.4s]
-ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [63.6s]
-ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [43.7s]
-ok    7/7 Production build  [5.7s]
+ok    2/7 Lint  [3.6s]
+ok    3/7 Unit tests (591 passed, 0 failed, 0 skipped)  [50.5s]
+ok    4/7 Simulated conversations (272 passed, 0 failed, 0 skipped)  [50.1s]
+ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [64.1s]
+ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [43.4s]
+ok    7/7 Production build  [7.0s]
 
-Total time: 218s
+Total time: 222s
 verify exit code: 0
 ```
 
-It was run after deleting `node_modules`, every build folder and the local database, then `npm ci`. Nothing but this report, the progress file and the decisions file was changed after it.
+It was run after deleting `node_modules`, every build folder and the local database, then `npm ci`. Nothing but this report and the progress file was changed after it.
 
 What those runs measured, with every miss:
 

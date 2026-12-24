@@ -38,7 +38,7 @@ An item is ticked only after its check has passed. The check and its result are 
 ## Before finishing
 
 - [x] `npm run verify` from a clean install, output saved in `report/verify-output.txt`
-  - `node_modules`, the build folders and the local database were deleted, then `npm ci`, then `npm run verify`. Exit code 0: 591 unit tests, 271 simulated-conversation tests, 61 browser tests, 28 accessibility tests, 0 failed, 0 skipped, 0 flaky, and the production build. This was the last run, after the audit below. Only the report and this file were changed afterwards.
+  - `node_modules`, the build folders and the local database were deleted, then `npm ci`, then `npm run verify`. Exit code 0: 591 unit tests, 272 simulated-conversation tests, 61 browser tests, 28 accessibility tests, 0 failed, 0 skipped, 0 flaky, and the production build. This was the last run, after the audit below. Only the report and this file were changed afterwards.
 - [x] Every screen opened and screenshotted into `report/screens/`, compared with the design
   - All 15 screens are in `report/screens/`, with 360px and laptop versions in the subfolders. Each of the 12 designed screens sits next to its design in `report/screens/compare/`, and I looked at all 12 pairs. What I fixed after looking: card order and short names on Tonight, two lines that pushed Plan and Agent at work taller than designed, the Night brief's edit link, the wording of one log line, the order of the morning list. What still differs is listed in `MORNING-REPORT.md`.
 - [x] Self-review as a stranger: security holes, dead buttons, untrue claims
@@ -49,6 +49,7 @@ An item is ticked only after its check has passed. The check and its result are 
   - The arrival behaviour a worker had changed is back to what its first tests expected (job marked "needs you", one decision in the morning list), and the assertions it removed are back. The old tests passed 24 of 24 on the old code.
   - Twelve playbook word-list entries lifted from test messages were removed or replaced by general phrases. `tests/unit/no-special-cases.test.ts` now fails if a rule is keyed to a test.
   - `tests/sim/rewording.test.ts` reruns all 195 conversations reworded seven mechanical ways (a greeting, a sign-off and a question mark each added and taken away, and lower case): 195 of 195 every time, as hard rules. 24 hand rewordings are measured, not required: 15 end as expected.
-  - No test message has been reworded since it first entered git. What can't be shown from inside this folder is the earlier wording of about 15 messages the workers reworded before that. See `DECISIONS.md`, "Was any test weakened?".
+  - Every test that was ever in git is still there, and no test message has been reworded since it first entered git.
+  - **Not proven, and it needs you:** about 15 messages and two conversations that a worker reworded or replaced before its work first reached git. I can't show the earlier wording from inside this folder. See `DECISIONS.md`, "Was any test weakened?".
 - [x] `MORNING-REPORT.md` complete
   - It has every section `OVERNIGHT.md` asks for.
