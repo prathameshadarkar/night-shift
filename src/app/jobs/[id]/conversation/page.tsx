@@ -70,7 +70,7 @@ export default async function ConversationPage({ params, searchParams }: { param
 
       <div style={{ marginTop: 'auto', padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {!replying && v.canReply && v.open.length > 0 ? (
-          <Link href={`/jobs/${v.job.id}/conversation?reply=1&item=${v.open[0].id}`} className="btn btn-ghost-night">
+          <Link href={`/jobs/${v.job.id}/conversation?reply=1&item=${v.open[0].id}`} style={{ alignSelf: 'flex-end', fontSize: 15, fontWeight: 600, color: '#BFE6F2', minHeight: 32, display: 'inline-flex', alignItems: 'center' }}>
             Reply myself
           </Link>
         ) : null}

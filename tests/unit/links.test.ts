@@ -219,7 +219,9 @@ describe('friend link: what a visitor can and cannot see or change', () => {
     expect((await askOnLink(w.ctx, a.id, "What's her phone number?")).reply).toBe(linkHoldingNote('Asha'));
     const job = await getJob(w.db, jobId);
     expect(job.status).toBe('running');
-    expect(job.summary).toBe('Comparing answers with your must-haves. 0 of 2 done.');
+    expect(job.summary).toBe('Comparing answers with your must-haves. 0 of 2 done. One question is waiting for your answer.');
+    // It is kept with the visitor who asked, not in the general morning list, so an answer can't reach anyone else.
+    expect((await listItems(w.db, w.studentId)).filter((i) => i.kind === 'decision' || i.kind === 'question')).toEqual([]);
     expect((await askOnLink(w.ctx, b.id, 'Which areas is she looking in?')).reply).toContain('Downtown Brooklyn');
     // The question waits for the student on the shortlist.
     const view = (await shortlistView(w.db, jobId, w.clock.now()))!;
@@ -234,17 +236,18 @@ describe('friend link: what a visitor can and cannot see or change', () => {
     const item = (await shortlistView(w.db, jobId, w.clock.now()))!.saved[0];
 
     // Locked data is still refused, even in her own words.
-    const refused = await answerSavedQuestion(w.ctx, jobId, item.itemId, 'My passport number is K7302915.');
+    const refused = await answerSavedQuestion(w.ctx, jobId, item.id, 'My passport number is K7302915.');
     expect(refused.sent).toBe(false);
     expect(refused.verdict.violations.map((v) => v.code)).toContain('LOCKED_DATA');
 
-    const sent = await answerSavedQuestion(w.ctx, jobId, item.itemId, 'Happy to talk on a video call first. Asha');
+    const sent = await answerSavedQuestion(w.ctx, jobId, item.id, 'Happy to talk on a video call first. Asha');
     expect(sent.sent).toBe(true);
     const pageA = await linkPageView(w.db, token, a.key, w.clock.now());
     expect(pageA.state === 'question' && pageA.chat.at(-1)).toEqual({ from: 'student', text: 'Happy to talk on a video call first. Asha' });
     expect(JSON.stringify(await linkPageView(w.db, token, b.key, w.clock.now()))).not.toContain('video call first');
     expect((await shortlistView(w.db, jobId, w.clock.now()))!.saved).toEqual([]);
-    expect(await code(answerSavedQuestion(w.ctx, jobId, item.itemId, 'Again'))).toBe('not_found');
+    expect(await code(answerSavedQuestion(w.ctx, jobId, item.id, 'Again'))).toBe('not_found');
+    expect((await getJob(w.db, jobId)).summary).toBe('Comparing answers with your must-haves. 0 of 2 done.');
   });
 });
 

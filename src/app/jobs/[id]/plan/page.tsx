@@ -21,8 +21,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
           {v.hoursLine.rest}
         </div>
       </div>
-      {v.source ? <p style={{ margin: '8px 16px 0', fontSize: 13, lineHeight: 1.4, color: '#A9C3C4' }}>Where I found it: {v.source}</p> : null}
-      <PlanBody jobId={v.job.id} plan={v.plan} editable={v.editable} others={v.others} />
+      <PlanBody jobId={v.job.id} plan={v.plan} editable={v.editable} others={v.others} source={v.source} />
     </Screen>
   );
 }

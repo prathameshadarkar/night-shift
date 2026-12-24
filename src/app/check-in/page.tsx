@@ -42,7 +42,10 @@ export default async function CheckIn() {
                   <div style={{ fontSize: 15, lineHeight: 1.4, color: '#4C6569' }}>{s.why}</div>
                 </div>
               </div>
-              <div style={{ fontSize: 15, lineHeight: 1.42, background: '#EEF5F5', borderRadius: 12, padding: '10px 12px' }}>{s.ready}</div>
+              <div style={{ fontSize: 15, lineHeight: 1.42, background: '#EEF5F5', borderRadius: 12, padding: '10px 12px' }}>
+                <strong>{s.ready.split(':')[0]}:</strong>
+                {s.ready.slice(s.ready.indexOf(':') + 1)}
+              </div>
               {s.href ? (
                 <Link href={s.href} className="btn btn-ink" style={{ minHeight: 50 }}>
                   Look it over

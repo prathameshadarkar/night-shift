@@ -215,7 +215,7 @@ export async function handleInbound(ctx: Ctx, p: InboundPayload): Promise<{ acti
   } else {
     await log('replan', 'Kept the plan', 'Nothing in it needs to change.');
   }
-  await log('check_limits', 'Checked your limits', enforced.note, { overrides: enforced.overrides, action: decision.action });
+  await log('check_limits', 'Checked your limits', enforced.note, { overrides: enforced.overrides, action: decision.action, facts: decision.factsUsed.length, agrees: decision.agreesTo });
 
   // Things the other side says the student needs first ("you'll need a US phone number").
   if (known) {

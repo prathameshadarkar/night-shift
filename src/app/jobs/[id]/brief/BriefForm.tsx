@@ -83,15 +83,19 @@ export function BriefForm({ view }: { view: BriefView }) {
               />
             </>
           ) : (
-            <div style={{ fontSize: 15, lineHeight: 1.45 }}>{message}</div>
+            <div style={{ fontSize: 15, lineHeight: 1.45 }}>
+              {message}{' '}
+              <button type="button" onClick={() => setEditing(true)} style={{ border: 0, background: 'transparent', color: '#0F2A30', font: '600 14px/1.45 var(--font)', textDecoration: 'underline', padding: '2px 0', minHeight: 24 }}>
+                Edit the words
+              </button>
+            </div>
           )}
-          {view.studentWritesFirst ? (
-            <p style={{ fontSize: 14, lineHeight: 1.4, color: '#4C6569' }}>For this kind of job you write the first email yourself. I never write it for you.</p>
-          ) : (
-            <button type="button" onClick={() => setEditing(!editing)} style={{ alignSelf: 'flex-start', minHeight: 32, border: 0, background: 'transparent', color: '#0F2A30', font: '600 14px var(--font)', textDecoration: 'underline', padding: 0 }}>
-              {editing ? 'Done editing' : 'Edit the words'}
+          {view.studentWritesFirst ? <p style={{ fontSize: 14, lineHeight: 1.4, color: '#4C6569' }}>For this kind of job you write the first email yourself. I never write it for you.</p> : null}
+          {editing ? (
+            <button type="button" onClick={() => setEditing(false)} style={{ alignSelf: 'flex-start', minHeight: 32, border: 0, background: 'transparent', color: '#0F2A30', font: '600 14px var(--font)', textDecoration: 'underline', padding: 0 }}>
+              Done editing
             </button>
-          )}
+          ) : null}
         </div>
       </div>
 

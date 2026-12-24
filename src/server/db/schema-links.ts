@@ -63,6 +63,18 @@ CREATE TABLE IF NOT EXISTS link_visitors (
 );
 CREATE INDEX IF NOT EXISTS link_visitors_by_link ON link_visitors (link_id, started_at, id);
 
+-- Questions a visitor asked that the assistant could not answer and saved for the student.
+-- They are kept here, tied to the one visitor who asked, so an answer can only ever go back to that person.
+CREATE TABLE IF NOT EXISTS link_questions (
+  id TEXT PRIMARY KEY,
+  visitor_id TEXT NOT NULL REFERENCES link_visitors(id) ON DELETE CASCADE,
+  message_id TEXT NOT NULL,
+  asked TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'answered')),
+  created_at TIMESTAMPTZ NOT NULL,
+  answered_at TIMESTAMPTZ
+);
+
 CREATE TABLE IF NOT EXISTS link_answers (
   visitor_id TEXT NOT NULL REFERENCES link_visitors(id) ON DELETE CASCADE,
   question_id TEXT NOT NULL,

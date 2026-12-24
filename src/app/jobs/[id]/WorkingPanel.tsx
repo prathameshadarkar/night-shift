@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import type { WorkStep } from '@/server/views';
@@ -89,6 +90,16 @@ export function WorkingPanel({ jobId, heading, steps, planChange, stopped, taken
           </p>
         ) : null}
         {off ? <p style={{ fontSize: 15, lineHeight: 1.4, color: '#C6D8D8' }}>{stopped ? 'This job is stopped. I will not send anything more in it.' : 'You took over this conversation. I will not send anything more in it.'}</p> : null}
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <Link href={`/jobs/${jobId}/conversation`} style={{ fontSize: 15, fontWeight: 600, color: '#BFE6F2', minHeight: 32, display: 'inline-flex', alignItems: 'center' }}>
+            See the whole conversation
+          </Link>
+          {takenOver ? (
+            <Link href={`/jobs/${jobId}/conversation?reply=1`} style={{ fontSize: 15, fontWeight: 600, color: '#BFE6F2', minHeight: 32, display: 'inline-flex', alignItems: 'center' }}>
+              Write to them yourself
+            </Link>
+          ) : null}
+        </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           <button type="button" className="btn btn-ghost-night" style={{ minHeight: 48 }} disabled={busy || off} onClick={() => run(stopJobAction)}>
             Stop

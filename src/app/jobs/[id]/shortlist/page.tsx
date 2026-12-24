@@ -116,15 +116,15 @@ export default async function ShortlistPage({ params, searchParams }: { params: 
               Questions I saved for you
             </h2>
             {view.saved.map((s) => (
-              <form key={s.itemId} action={answerSavedAction.bind(null, id, s.itemId)} style={{ background: '#EEF5F5', borderRadius: 18, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <form key={s.id} action={answerSavedAction.bind(null, id, s.id)} style={{ background: '#EEF5F5', borderRadius: 18, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <p style={{ margin: 0, fontSize: 15, lineHeight: 1.42 }}>
                   <strong>{s.name} asked:</strong> {s.asked}
                 </p>
-                <label htmlFor={`answer-${s.itemId}`} style={{ fontSize: 15, fontWeight: 600 }}>
+                <label htmlFor={`answer-${s.id}`} style={{ fontSize: 15, fontWeight: 600 }}>
                   Your answer to {s.name}, in your own words
                 </label>
                 <textarea
-                  id={`answer-${s.itemId}`}
+                  id={`answer-${s.id}`}
                   name="answer"
                   rows={2}
                   maxLength={1000}
@@ -139,12 +139,14 @@ export default async function ShortlistPage({ params, searchParams }: { params: 
           </section>
         ) : null}
 
-        <p style={{ margin: '4px 4px 0', fontSize: 15, lineHeight: 1.45, color: '#4C6569' }}>
-          {view.link === 'open' ? 'Your link is still open.' : view.link === 'off' ? 'Your link is switched off.' : 'Your link has expired.'}{' '}
-          <Link href="/roommates/new" style={{ color: '#0F2A30', fontWeight: 600 }}>
-            Share it or switch it off
-          </Link>
-        </p>
+        {view.link !== 'open' ? (
+          <p style={{ margin: '4px 4px 0', fontSize: 15, lineHeight: 1.45, color: '#4C6569' }}>
+            {view.link === 'off' ? 'Your link is switched off.' : 'Your link has expired.'}{' '}
+            <Link href="/roommates/new" style={{ color: '#0F2A30', fontWeight: 600 }}>
+              See your link
+            </Link>
+          </p>
+        ) : null}
       </div>
     </Screen>
   );

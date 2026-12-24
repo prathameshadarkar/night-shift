@@ -40,6 +40,12 @@ function wakeLabel(a: App): string {
 
 const STATUS_LABEL: Record<JobStatus, string> = { draft: 'Draft', planned: 'Needs your OK', running: 'Working', needs_you: 'Needs you', done: 'Done', stopped: 'Stopped', taken_over: 'Yours' };
 
+/** "Registrar", "Bank", "Roommates": the short name for a job on the status screens. */
+function shortTitle(job: JobRow): string {
+  const p = getPlaybook(job.playbook_id);
+  return p.shortTitle ?? (job.channel === 'link' ? p.name : job.title);
+}
+
 function jobHref(job: JobRow): string {
   if (job.status === 'planned') return `/jobs/${job.id}/plan`;
   return job.channel === 'link' ? `/jobs/${job.id}/shortlist` : `/jobs/${job.id}`;
@@ -81,11 +87,14 @@ export async function tonightView(a: App): Promise<TonightView> {
       : working === 0
         ? `${changedLine}What I did is below.`
         : `${changedLine}Report at ${wakeLabel(a)}.`;
-  const cards = [...active, ...waiting].map((j) => ({
+  // What needs the student comes first, then what is still running, then the rest.
+  const rank = (j: JobRow) => (j.status === 'needs_you' ? 0 : j.status === 'running' ? 1 : j.status === 'planned' ? 3 : 2);
+  const ordered = [...active, ...waiting].sort((x, y) => rank(x) - rank(y));
+  const cards = ordered.map((j) => ({
     id: j.id,
     href: jobHref(j),
     tile: tileFor(j),
-    title: j.channel === 'link' ? getPlaybook(j.playbook_id).name : j.title,
+    title: shortTitle(j),
     status: STATUS_LABEL[j.status],
     needsYou: j.status === 'needs_you',
     summary: j.summary || (j.status === 'planned' ? 'The plan is ready. Nothing is sent until you approve the limits.' : j.status === 'running' ? 'Sent. Waiting for their answer.' : ''),
@@ -140,7 +149,7 @@ export async function planView(a: App, jobId: string): Promise<PlanView | null> 
       hoursLine = { strong: "They're closed now.", rest: ` I will send it when they open, at ${formatTimeShort(start, student.their_tz)} their time.` };
     }
   }
-  const others = (await listJobs(db, student.id)).filter((j) => j.id !== job.id && (j.status === 'running' || j.status === 'needs_you')).map((j) => ({ tile: tileFor(j), name: getPlaybook(j.playbook_id).name }));
+  const others = (await listJobs(db, student.id)).filter((j) => j.id !== job.id && (j.status === 'running' || j.status === 'needs_you')).map((j) => ({ tile: tileFor(j), name: shortTitle(j) }));
   return {
     job: { id: job.id, title: job.title, status: job.status, who: job.detail.who ?? getPlaybook(job.playbook_id).counterpart },
     bubble: job.detail.bubble ?? '',
@@ -274,7 +283,7 @@ export async function conversationView(a: App, jobId: string): Promise<Conversat
     const replied = about.some((l) => l.step === 'write') && !about.some((l) => l.title === 'The safety check stopped the reply');
     if (stop) entries.push({ type: 'stopped', id: `stop-${m.id}`, title: stop.title, text: stop.note });
     else if (left) entries.push({ type: 'answered', id: `left-${m.id}`, text: `${left.title}. ${left.note}` });
-    else if (replied && limits) entries.push({ type: 'answered', id: `ok-${m.id}`, text: `I answered because ${lowerFirst(limits.note)}` });
+    else if (replied && limits) entries.push({ type: 'answered', id: `ok-${m.id}`, text: `I answered because ${whyAllowed(limits, job)}` });
     else {
       const quiet = about.find((l) => l.step === 'stop');
       if (quiet) entries.push({ type: 'answered', id: `quiet-${m.id}`, text: `${quiet.title}. ${quiet.note}` });
@@ -320,6 +329,8 @@ export async function morningView(a: App): Promise<MorningView> {
   const heading = n === 0 ? 'Nothing needs you' : `${numberWord(n)[0].toUpperCase()}${numberWord(n).slice(1)} decision${n === 1 ? ' needs' : 's need'} you`;
   const jobs = (await listJobs(db, student.id)).filter((j) => j.approved_at && new Date(j.updated_at) >= since);
   const row = (j: JobRow, title: string, detail: string) => ({ id: j.id, href: j.channel === 'link' ? `/jobs/${j.id}/shortlist` : `/jobs/${j.id}/conversation`, tile: tileFor(j), title, detail });
+  // The job the student has to decide about comes first, so its good news sits next to its question.
+  jobs.sort((x, y) => Number(y.status === 'needs_you') - Number(x.status === 'needs_you'));
   const settled = jobs.filter((j) => j.detail.settled).map((j) => row(j, j.detail.settled!.title, [j.detail.settled!.detail, ...(j.detail.flags ?? [])].filter(Boolean).join('. ').replace(/\.\./g, '.')));
   const flags = jobs.filter((j) => !j.detail.settled && (j.detail.flags ?? []).length > 0).map((j) => row(j, j.title, (j.detail.flags ?? []).join(' ')));
   const ahead = await lookAhead(db, student, now);
@@ -352,6 +363,17 @@ export async function checkInView(a: App): Promise<CheckInView> {
   const greeting = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
   const noticed = ahead.mode === 'wait' ? "I haven't looked ahead." : n === 0 ? 'Nothing needs you tonight.' : n === 1 ? 'I noticed one thing.' : 'I noticed a few things.';
   return { zones: zones(a), firstName: a.student.first_name, heading: `${greeting}, ${a.student.first_name}. ${noticed}`, officeLine: officeLine(a.now, a.student), ahead, greeting };
+}
+
+/** "you said I may share both." Built from what the limits check recorded for that message. */
+function whyAllowed(limits: LogRow, job: JobRow): string {
+  const facts = typeof limits.data?.facts === 'number' ? limits.data.facts : 0;
+  const agrees = Array.isArray(limits.data?.agrees) ? (limits.data.agrees as string[]) : [];
+  const label = job.brief?.mayAgree.find((o) => o.id === agrees[0])?.label;
+  if (facts > 0 && agrees.length === 0) return `you said I may share ${facts === 1 ? 'it' : facts === 2 ? 'both' : 'all of them'}.`;
+  if (facts === 0 && label) return `you said I may agree to this: ${label}.`;
+  if (facts > 0 && label) return `you said I may share what they asked for and agree to this: ${label}.`;
+  return lowerFirst(limits.note);
 }
 
 /** A job the current student owns, or null. */

@@ -1,6 +1,7 @@
 {
   "id": "roommates",
   "name": "Roommates",
+  "shortTitle": "Roommates",
   "tile": "tile-roommates",
   "taskType": "friends",
   "channel": "link",

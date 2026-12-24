@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { BackHeader, Screen } from '@/components/Screen';
 import { app } from '@/server/app';
@@ -41,9 +40,6 @@ export default async function WorkingPage({ params }: { params: Promise<{ id: st
               </div>
             </>
           )}
-          <Link href={`/jobs/${v.job.id}/conversation`} style={{ fontSize: 14, fontWeight: 600, color: '#BFE6F2', minHeight: 28, display: 'inline-flex', alignItems: 'center' }}>
-            See the whole conversation
-          </Link>
         </div>
       </div>
       <WorkingPanel jobId={v.job.id} heading={v.heading} steps={v.steps} planChange={v.planChange} stopped={v.stopped} takenOver={v.takenOver} />

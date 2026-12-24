@@ -103,6 +103,8 @@ export const PlaybookSchema = z
     tile: z.string().regex(/^[a-z0-9-]+$/),
     taskType: z.enum(['office', 'professor', 'friends']),
     channel: z.enum(['email', 'link']),
+    /** What to call a job of this kind on the status screen. Empty means the office's own name ("Registrar"). */
+    shortTitle: z.string().min(1).nullable().default(null),
     /** The everyday word for who it talks to: "registrar", "branch". */
     counterpart: z.string().min(1),
     /** Words in a handoff that point to this playbook. */

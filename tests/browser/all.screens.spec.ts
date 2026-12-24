@@ -44,6 +44,7 @@ test('screenshots of every screen, in the states the designs show', async ({ pag
   await page.goto('/handoff');
   await page.getByLabel('Say it or type it').fill(GOAL);
   await expect(page.getByRole('heading', { name: 'One thing I need first' })).toBeVisible();
+  await page.getByLabel('Say it or type it').blur();
   await capture(page, '02-handoff', '02-Handoff.png', 'Handoff', 900);
 
   await page.getByRole('button', { name: 'Make a plan' }).click();

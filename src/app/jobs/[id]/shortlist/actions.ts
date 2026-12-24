@@ -21,11 +21,11 @@ export async function offerCallAction(jobId: string, visitorId: string): Promise
   redirect(back(jobId, query));
 }
 
-export async function answerSavedAction(jobId: string, itemId: string, form: FormData): Promise<void> {
+export async function answerSavedAction(jobId: string, questionId: string, form: FormData): Promise<void> {
   let query = '';
   try {
     const body = form.get('answer');
-    const result = await mutate((a) => answerSavedQuestion(a.ctx, jobId, itemId, typeof body === 'string' ? body : ''));
+    const result = await mutate((a) => answerSavedQuestion(a.ctx, jobId, questionId, typeof body === 'string' ? body : ''));
     if (!result.sent) query = result.verdict.violations.some((v) => v.code === 'LOCKED_DATA') ? '?e=locked' : '?e=not_sent';
   } catch (err) {
     if (!(err instanceof LinkError)) throw err;

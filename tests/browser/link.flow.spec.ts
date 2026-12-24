@@ -143,7 +143,7 @@ test('the example night: four of six done at 1:32 AM, and by morning the shortli
   await advanceTo(request, MOMENTS.tonight);
   await page.goto('/roommates/new');
   await expect(page.getByText('Comparing answers with your must-haves. 4 of 6 done.')).toBeVisible();
-  await expect(page.getByText('6 people have tapped it.')).toBeVisible();
+  await expect(page.getByText('6 people have tapped it.', { exact: false })).toBeVisible();
 
   await advanceTo(request, MOMENTS.morning);
   await page.reload();

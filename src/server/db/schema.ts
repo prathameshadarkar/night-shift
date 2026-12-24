@@ -6,7 +6,7 @@ import { EXTRA_SCHEMA } from './schema-extra';
 import { LINK_SCHEMA } from './schema-links';
 import { SIM_SCHEMA } from '../engine/sim';
 
-export const SCHEMA_VERSION = '2026-12-24.7';
+export const SCHEMA_VERSION = '2026-12-24.8';
 
 const CORE_SCHEMA = `
 CREATE TABLE IF NOT EXISTS students (

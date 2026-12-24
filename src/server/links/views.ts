@@ -9,7 +9,7 @@ import { formatLongDay, formatTime } from '@/core/time';
 import type { Db } from '../db/client';
 import { getFacts, getJob, getStudent, type StudentRow } from '../engine/store';
 import { getPlaybook } from '../playbooks';
-import { answersOf, fitHeading, latestRoommateLink, linkByToken, linkForJob, linkState, linkWording, listVisitors, messagesOf, ROOMS, tally, visitorByKey, type LinkRow, type LinkState, type VisitorRow } from './engine';
+import { answersOf, fitHeading, latestRoommateLink, linkByToken, linkForJob, linkState, linkWording, listVisitors, messagesOf, openQuestions, ROOMS, tally, visitorByKey, type LinkRow, type LinkState, type VisitorRow } from './engine';
 
 function cap(text: string): string {
   return text ? text[0].toUpperCase() + text.slice(1) : text;
@@ -111,7 +111,7 @@ export type ShortlistView = {
   blocked: { strong: string; rest: string } | null;
   footnote: string;
   /** Questions from visitors that the assistant could not answer and saved. */
-  saved: { itemId: string; name: string; asked: string }[];
+  saved: { id: string; name: string; asked: string }[];
   link: LinkState;
   tapped: number;
 };
@@ -159,15 +159,7 @@ export async function shortlistView(db: Db, jobId: string, now: Date): Promise<S
   if (t.blocked.length === 1) blocked = { strong: 'I blocked one person.', rest: `${t.blocked[0].blocked_for ?? 'They asked for money.'} Don't pay anyone you haven't met.` };
   else if (t.blocked.length > 1) blocked = { strong: `I blocked ${numberWord(t.blocked.length)} people.`, rest: "They asked for money or tried to give me instructions. Don't pay anyone you haven't met." };
 
-  const open = await db.query<{ id: string; body: string; conversation_id: string }>(
-    `SELECT i.id, m.body, m.conversation_id FROM items i JOIN messages m ON m.id = i.about_message_id
-     WHERE i.job_id = $1 AND i.status = 'open' AND i.kind IN ('decision', 'question') ORDER BY i.created_at, i.id`,
-    [jobId],
-  );
-  const saved = open.flatMap((o) => {
-    const v = visitors.find((x) => x.conversation_id === o.conversation_id);
-    return v && v.status !== 'blocked' ? [{ itemId: o.id, name: v.first_name, asked: o.body }] : [];
-  });
+  const saved = (await openQuestions(db, link.id)).map((q) => ({ id: q.id, name: q.first_name, asked: q.asked }));
 
   return {
     jobId,

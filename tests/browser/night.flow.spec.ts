@@ -81,7 +81,7 @@ test('a whole night, from the evening check-in to the morning report', async ({ 
   const registrar = page.locator('[data-job="Registrar"]');
   await expect(registrar).toContainText('Needs you');
   await expect(registrar).toContainText('Got a yes for Monday. Stopped when they asked for a passport scan.');
-  const bank = page.locator('[data-job="Harbor Street Bank"]');
+  const bank = page.locator('[data-job="Bank"]');
   await expect(bank).toContainText('Done');
   await expect(bank).toContainText('Visit booked. You need a US number first, so I added that to the plan.');
   const roommates = page.locator('[data-job="Roommates"]');
@@ -107,7 +107,7 @@ test('a whole night, from the evening check-in to the morning report', async ({ 
   await expect(page.getByText('Asha, 9:31 PM')).toBeVisible();
   await expect(page.getByText('Registrar, 1:10 AM')).toBeVisible();
   await expect(page.getByText("Monday is fine. What's your student ID number and program?")).toBeVisible();
-  await expect(page.getByText('I answered because student ID number and program are both allowed.')).toBeVisible();
+  await expect(page.getByText('I answered because you said I may share both.')).toBeVisible();
   await expect(page.getByText("Asha's assistant, 1:12 AM")).toBeVisible();
   await expect(page.getByText("It's N00000000, MS in Management. Thank you for confirming Monday. Sent by Asha's assistant while she is offline.")).toBeVisible();
   await expect(page.getByText('Registrar, 1:25 AM')).toBeVisible();

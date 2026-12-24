@@ -8,7 +8,7 @@ import { changePlanAction } from '../../../actions';
 
 const BRANCH_NAME: Record<string, string> = { yes: 'Yes', no: 'No', silence: 'Silence', surprise: 'Surprise' };
 
-export function PlanBody({ jobId, plan, editable, others }: { jobId: string; plan: Plan; editable: boolean; others: { tile: string; name: string }[] }) {
+export function PlanBody({ jobId, plan, editable, others, source }: { jobId: string; plan: Plan; editable: boolean; others: { tile: string; name: string }[]; source: string }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -54,7 +54,7 @@ export function PlanBody({ jobId, plan, editable, others }: { jobId: string; pla
                     {s.branches.map((b) => {
                       const key = `${s.id}:${b.on}`;
                       return (
-                        <div key={b.on} style={{ display: 'grid', gridTemplateColumns: '76px minmax(0, 1fr)', gap: 10, background: '#193A41', borderRadius: 12, padding: '10px 12px', fontSize: 15, lineHeight: 1.35, alignItems: 'center' }}>
+                        <div key={b.on} style={{ display: 'grid', gridTemplateColumns: '76px minmax(0, 1fr)', gap: 10, background: '#193A41', borderRadius: 12, padding: '10px 12px', fontSize: 15, lineHeight: 1.35, alignItems: editing ? 'center' : 'start' }}>
                           <strong style={{ color: '#BFE6F2' }}>{BRANCH_NAME[b.on]}</strong>
                           {editing ? (
                             <input
@@ -96,6 +96,7 @@ export function PlanBody({ jobId, plan, editable, others }: { jobId: string; pla
       ) : null}
 
       <div style={{ marginTop: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {source ? <p style={{ fontSize: 13, lineHeight: 1.4, color: '#A9C3C4' }}>Where I found their address and hours: {source}</p> : null}
         {plan.version > 1 ? <p style={{ fontSize: 14, lineHeight: 1.4, color: '#A9C3C4' }}>Version {plan.version}. {plan.reason}</p> : null}
         {error ? (
           <p role="alert" className="field-error">

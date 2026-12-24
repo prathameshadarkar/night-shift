@@ -31,8 +31,10 @@ const WEIGHTS = [
 
 const FONT = "'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, sans-serif";
 
-export default async function RoommatesNewPage({ searchParams }: { searchParams: Promise<{ e?: string; by?: string }> }) {
-  const { e, by } = await searchParams;
+export default async function RoommatesNewPage({ searchParams }: { searchParams: Promise<{ e?: string; by?: string; goal?: string }> }) {
+  const { e, by, goal } = await searchParams;
+  // Words typed on the handoff screen arrive here, so they don't have to be typed again.
+  const typed = typeof goal === 'string' ? goal.slice(0, 600).trim() : '';
   const a = await app();
   const view = await setupView(a.db, a.student.id, a.now);
   const category = CATEGORIES.find((c) => c === by);
@@ -85,7 +87,7 @@ export default async function RoommatesNewPage({ searchParams }: { searchParams:
               <strong>{x.summary}</strong>
             </div>
             <div style={{ color: '#C6D8D8' }}>
-              {x.tapped === 0 ? 'Nobody has tapped it yet.' : x.tapped === 1 ? 'One person has tapped it.' : `${x.tapped} people have tapped it.`} It stays open until {x.openUntil}. Answers are deleted 30 days after each person starts.
+              {x.tapped === 0 ? '' : x.tapped === 1 ? 'One person has tapped it. ' : `${x.tapped} people have tapped it. `}It stays open until {x.openUntil}. Answers are deleted 30 days after each person starts.
             </div>
           </div>
 
@@ -113,7 +115,7 @@ export default async function RoommatesNewPage({ searchParams }: { searchParams:
           <label htmlFor="goal" style={{ fontSize: 14, fontWeight: 600, color: '#4C6569' }}>
             Who are you looking for?
           </label>
-          <textarea id="goal" name="goal" rows={3} maxLength={600} defaultValue={view.defaultGoal} style={{ border: 0, padding: 0, resize: 'none', background: 'transparent', color: '#0F2A30', fontFamily: FONT, fontWeight: 500, fontSize: 19, lineHeight: 1.4, width: '100%' }} />
+          <textarea id="goal" name="goal" rows={3} maxLength={600} defaultValue={typed || view.defaultGoal} style={{ border: 0, padding: 0, resize: 'none', background: 'transparent', color: '#0F2A30', fontFamily: FONT, fontWeight: 500, fontSize: 19, lineHeight: 1.4, width: '100%' }} />
         </div>
         {problem ? (
           <p role="alert" className="notice" style={{ margin: 0, background: '#FFF6D6', color: '#0F2A30', fontWeight: 600 }}>

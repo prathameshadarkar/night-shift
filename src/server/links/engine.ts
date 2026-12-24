@@ -500,6 +500,16 @@ export async function askOnLink(ctx: Ctx, visitorId: string, text: string): Prom
       await db.query("UPDATE queue SET status = 'done', attempts = attempts + 1, finished_at = $2 WHERE id = $1", [item.id, ts(now)]);
     }
 
+    // A question the loop saved for the student is kept with this one visitor, not in the general
+    // morning list, so the student's answer can only ever go back to the person who asked.
+    if (handled.messageId) {
+      const held = await db.query<{ id: string }>("SELECT id FROM items WHERE about_message_id = $1 AND kind IN ('decision', 'question')", [handled.messageId]);
+      if (held.length > 0) {
+        await db.query('INSERT INTO link_questions (id, visitor_id, message_id, asked, created_at) VALUES ($1, $2, $3, $4, $5)', [newId('lq'), visitor.id, handled.messageId, body, ts(now)]);
+        await db.query("DELETE FROM items WHERE about_message_id = $1 AND kind IN ('decision', 'question')", [handled.messageId]);
+      }
+    }
+
     // Anyone who asks for money, or tries to give the assistant orders, is blocked and shown to the student.
     const flagged = handled.messageId ? await db.one<{ data: { flag?: { kind?: string } | null } }>("SELECT data FROM decision_log WHERE about_message_id = $1 AND step = 'flag' ORDER BY id DESC LIMIT 1", [handled.messageId]) : null;
     const kind = flagged?.data?.flag?.kind;
@@ -625,21 +635,38 @@ export async function acceptCall(ctx: Ctx, visitorId: string, input: { time: str
 
 // ---------- the student answers a question the assistant saved ----------
 
-export async function answerSavedQuestion(ctx: Ctx, jobId: string, itemId: string, text: string): Promise<SendResult> {
+export type SavedQuestion = { id: string; visitor_id: string; message_id: string; asked: string; status: 'open' | 'answered'; created_at: Date };
+
+/** Questions from this link that are still waiting for the student. People who were blocked are left out. */
+export async function openQuestions(db: Db, linkId: string): Promise<(SavedQuestion & { first_name: string })[]> {
+  return db.query(
+    `SELECT q.*, v.first_name FROM link_questions q JOIN link_visitors v ON v.id = q.visitor_id
+     WHERE v.link_id = $1 AND q.status = 'open' AND v.status <> 'blocked' ORDER BY q.created_at, v.seq, q.id`,
+    [linkId],
+  );
+}
+
+/** The student answers one saved question. The answer goes to the visitor who asked it, and to nobody else. */
+export async function answerSavedQuestion(ctx: Ctx, jobId: string, questionId: string, text: string): Promise<SendResult> {
   const body = (text ?? '').trim();
   if (!body) throw new LinkError('empty', 'Write your answer first.');
   if (body.length > 1000) throw new LinkError('too_long', 'Keep your answer under 1,000 characters.');
   return ctx.db.tx(async (db) => {
     const now = ctx.clock.now();
-    const item = await db.one<{ id: string; about_message_id: string | null; status: string }>("SELECT id, about_message_id, status FROM items WHERE id = $1 AND job_id = $2 AND kind IN ('decision', 'question')", [itemId, jobId]);
-    if (!item?.about_message_id || item.status !== 'open') throw new LinkError('not_found', 'That question is no longer open.');
-    const message = await db.one<MessageRow>('SELECT * FROM messages WHERE id = $1', [item.about_message_id]);
-    if (!message) throw new LinkError('not_found', 'That question is no longer there.');
+    const link = await linkForJob(db, jobId);
+    const question = link
+      ? await db.one<SavedQuestion & { conversation_id: string | null }>(
+          `SELECT q.*, v.conversation_id FROM link_questions q JOIN link_visitors v ON v.id = q.visitor_id WHERE q.id = $1 AND v.link_id = $2`,
+          [questionId, link.id],
+        )
+      : null;
+    if (!question?.conversation_id || question.status !== 'open') throw new LinkError('not_found', 'That question is no longer open.');
     // The student's own words. They still pass the policy checker: locked data never goes out.
-    const result = await sendMessage({ ...ctx, db }, { conversationId: message.conversation_id, kind: 'student_reply', author: 'student', body, inReplyTo: message.id, approvedByStudent: true, key: `student:${itemId}` });
+    const result = await sendMessage({ ...ctx, db }, { conversationId: question.conversation_id, kind: 'student_reply', author: 'student', body, inReplyTo: question.message_id, approvedByStudent: true, key: `student:${questionId}` });
     if (result.sent) {
-      await db.query("UPDATE items SET status = 'done', resolution = 'You answered.', resolved_at = $2 WHERE id = $1", [itemId, ts(now)]);
-      await addLog(db, { jobId, conversationId: message.conversation_id, aboutMessageId: message.id, at: now, step: 'student', title: 'You answered a question from your link', note: 'It shows on their page, in your own words.' });
+      await db.query("UPDATE link_questions SET status = 'answered', answered_at = $2 WHERE id = $1", [questionId, ts(now)]);
+      await addLog(db, { jobId, conversationId: question.conversation_id, aboutMessageId: question.message_id, at: now, step: 'student', title: 'You answered a question from your link', note: 'It shows on their page, in your own words.' });
+      await refreshLinkJob({ ...ctx, db }, jobId);
     }
     return result;
   });
@@ -691,6 +718,7 @@ export async function refreshLinkJob(ctx: Ctx, jobId: string): Promise<void> {
   if (!link) return;
   const job = await getJob(db, jobId);
   const t = tally(await listVisitors(db, link.id));
+  const waiting = (await openQuestions(db, link.id)).length;
   const detail: JobDetail = { ...job.detail, progress: t.total > 0 ? { done: t.done, total: t.total } : null, settledHeadline: undefined, stopHeadline: undefined };
   if (detail.settled) detail.settled = settledFor(t);
   let summary: string;
@@ -700,6 +728,7 @@ export async function refreshLinkJob(ctx: Ctx, jobId: string): Promise<void> {
   else if (link.disabled) summary = 'The link is switched off.';
   else if (t.total === 0) summary = 'Your link is ready. Nobody has tapped it yet.';
   else summary = `Comparing answers with your must-haves. ${t.done} of ${t.total} done.`;
+  if (waiting > 0 && job.status !== 'stopped' && job.status !== 'taken_over') summary += waiting === 1 ? ' One question is waiting for your answer.' : ` ${cap(numberWord(waiting))} questions are waiting for your answer.`;
   await updateJob(db, jobId, { status: job.status === 'needs_you' ? 'running' : job.status, detail, summary }, ctx.clock.now());
 }
 

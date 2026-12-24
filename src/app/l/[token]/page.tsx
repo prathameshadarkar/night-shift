@@ -209,7 +209,7 @@ export default async function LinkPage({ params, searchParams }: { params: Promi
               <label htmlFor="q" className={styles.label}>
                 Or ask me about {view.studentName}&apos;s plans
               </label>
-              <input id="q" name="ask" type="text" className={styles.input} placeholder="Which areas is she looking in?" maxLength={500} autoComplete="off" style={{ marginTop: -6 }} />
+              <input id="q" name="ask" type="text" className={styles.input} placeholder="Which areas is she looking in?" maxLength={500} autoComplete="off" />
             </>
           ) : (
             <p style={{ margin: 0, fontSize: 15, lineHeight: 1.4 }}>You have asked as many questions as one person can here.</p>

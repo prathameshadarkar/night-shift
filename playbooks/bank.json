@@ -1,6 +1,7 @@
 {
   "id": "bank",
   "name": "Bank",
+  "shortTitle": "Bank",
   "tile": "tile-bank",
   "taskType": "office",
   "channel": "email",

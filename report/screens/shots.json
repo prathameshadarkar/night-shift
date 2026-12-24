@@ -1,0 +1,52 @@
+[
+  {
+    "file": "02-handoff",
+    "design": "02-Handoff.png",
+    "title": "Handoff"
+  },
+  {
+    "file": "03-plan",
+    "design": "03-Plan.png",
+    "title": "The agent's plan"
+  },
+  {
+    "file": "04-night-brief",
+    "design": "04-NightBrief.png",
+    "title": "Night brief"
+  },
+  {
+    "file": "05-working",
+    "design": "05-Working.png",
+    "title": "The agent at work"
+  },
+  {
+    "file": "01-tonight",
+    "design": "01-Main.png",
+    "title": "Tonight (live status)"
+  },
+  {
+    "file": "06-conversation",
+    "design": "06-Conversation.png",
+    "title": "Conversation with decision log"
+  },
+  {
+    "file": "07-morning",
+    "design": "07-Morning.png",
+    "title": "Morning report"
+  },
+  {
+    "file": "10-roommates",
+    "design": "10-Roommates.png",
+    "title": "Roommate shortlist"
+  },
+  {
+    "file": "11-bank-finder",
+    "design": "11-BankFinder.png",
+    "title": "Bank finder"
+  },
+  {
+    "file": "08-check-in",
+    "design": "08-CheckIn.png",
+    "title": "Evening check-in"
+  }
+]
