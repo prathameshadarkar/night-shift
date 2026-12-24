@@ -154,9 +154,6 @@ export async function createFriendsJob(ctx: Ctx, input: FriendsInput): Promise<{
     const dayLabel = dayFromGoal(goal);
     const offered = new Set([...playbook.defaults.mayShare, cfg.onlyForChosen?.fact ?? '']);
     for (const f of input.facts ?? []) if (offered.has(f.key)) await saveFact(db, student.id, f.key, f.label, f.value, now);
-    // The day she named is kept as her arrival date only if she has not saved one already. A saved fact is never overwritten here.
-    const before = await getFacts(db, student.id);
-    if (dayLabel && playbook.defaults.mayShare.includes('arrival_date') && !before.some((f) => f.key === 'arrival_date')) await saveFact(db, student.id, 'arrival_date', 'Arrival date', dayLabel, now);
 
     const facts = await getFacts(db, student.id);
     const mayShare = new Set(playbook.defaults.mayShare);
