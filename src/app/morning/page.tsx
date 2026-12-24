@@ -28,21 +28,33 @@ export default async function Morning() {
               <p style={{ margin: 0, fontSize: 18, lineHeight: 1.4 }}>
                 <strong>{v.top.title}</strong> {v.top.detail}
               </p>
-              {v.top.suggestion ? (
-                <Link href={`/jobs/${v.top.jobId}/conversation?reply=1&item=${v.top.id}&draft=1`} className="btn btn-ink">
-                  {v.top.suggestion.label}
-                </Link>
+              {v.top.onLink ? (
+                // A job on a shared link has no email to reply to. Its own screen shows who answered and what she can do.
+                <>
+                  <Link href={`/jobs/${v.top.jobId}/shortlist`} className="btn btn-ink">
+                    See who answered
+                  </Link>
+                  <DecideLater itemId={v.top.id} />
+                </>
               ) : (
-                <Link href={`/jobs/${v.top.jobId}/conversation`} className="btn btn-ink">
-                  Read the conversation
-                </Link>
+                <>
+                  {v.top.suggestion ? (
+                    <Link href={`/jobs/${v.top.jobId}/conversation?reply=1&item=${v.top.id}&draft=1`} className="btn btn-ink">
+                      {v.top.suggestion.label}
+                    </Link>
+                  ) : (
+                    <Link href={`/jobs/${v.top.jobId}/conversation`} className="btn btn-ink">
+                      Read the conversation
+                    </Link>
+                  )}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                    <Link href={`/jobs/${v.top.jobId}/conversation?reply=1&item=${v.top.id}`} className="btn btn-ghost-day" style={{ minHeight: 48 }}>
+                      Reply myself
+                    </Link>
+                    <DecideLater itemId={v.top.id} />
+                  </div>
+                </>
               )}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-                <Link href={`/jobs/${v.top.jobId}/conversation?reply=1&item=${v.top.id}`} className="btn btn-ghost-day" style={{ minHeight: 48 }}>
-                  Reply myself
-                </Link>
-                <DecideLater itemId={v.top.id} />
-              </div>
             </>
           ) : (
             <p style={{ margin: 0, fontSize: 18, lineHeight: 1.4 }}>
@@ -53,7 +65,7 @@ export default async function Morning() {
             <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, lineHeight: 1.4 }}>
               {v.more.map((m) => (
                 <li key={m.id}>
-                  <Link href={`/jobs/${m.jobId}/conversation`}>Also waiting: {m.title}</Link>
+                  <Link href={m.onLink ? `/jobs/${m.jobId}/shortlist` : `/jobs/${m.jobId}/conversation`}>Also waiting: {m.title}</Link>
                 </li>
               ))}
             </ul>

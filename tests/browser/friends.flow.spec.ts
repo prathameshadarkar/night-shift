@@ -185,7 +185,7 @@ test('arrival: one link, a friend who says yes is chosen, a drop-out moves the p
   await expect(meera.getByRole('heading', { level: 1 })).toHaveText('This link is switched off.');
 });
 
-test('arrival: when the only friend who said yes drops out, it says so on her screens, and picks up again when someone else says yes', async ({ page, browser, request }) => {
+test('arrival: when the only friend who said yes drops out, it waits for her in the morning, and picks up again when someone else says yes', async ({ page, browser, request }) => {
   const path = await makeLink(page);
   const rohan = await friendPage(browser, page);
   await answerBoth(rohan, path, 'Rohan', 'yes', 'no');
@@ -203,16 +203,21 @@ test('arrival: when the only friend who said yes drops out, it says so on her sc
   await expect(page).toHaveURL(/\/friends\/job_/);
   const resultUrl = page.url();
 
-  // The Tonight card says why in its own line. In the morning it is listed plainly, and it is not one of the
-  // decisions to reply to: those buttons are for emails, and there is nothing here to reply to.
+  // The Tonight card is marked as needing her and says why in its own line. In the morning it is the decision that
+  // waits for her, said once, with a way to this job's own screen. The reply buttons are for emails, and there is
+  // nothing here to reply to, so they are not offered.
   await page.goto('/tonight');
-  await expect(page.getByText("Rohan can't meet you at the airport any more, and nobody else has said yes.")).toBeVisible();
+  const card = page.locator('[data-job]').filter({ hasText: "Rohan can't meet you at the airport any more, and nobody else has said yes." });
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('Needs you');
   await advanceTo(request, MOMENTS.morning);
   await page.goto('/morning');
-  const row = page.getByRole('link', { name: /Arrival: nothing settled yet/ });
-  await expect(row).toContainText("Rohan can't meet you at the airport any more, and nobody else has said yes.");
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('One decision needs you');
   await expect(page.getByText("Rohan can't meet you at the airport any more, and nobody else has said yes.")).toHaveCount(1);
-  await row.click();
+  await expect(page.getByText('There is nobody I may move to. Your link is still open, and I settle on the next friend who says yes.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Reply myself' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Read the conversation' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'See who answered' }).click();
   await expect(page).toHaveURL(resultUrl);
 
   const meera = await friendPage(browser, page);

@@ -1,6 +1,6 @@
 {
   "playbook": "arrival",
-  "generatedAt": "2026-12-24T11:24:20.390Z",
+  "generatedAt": "2026-12-24T11:42:35.014Z",
   "model": "Scripted stand-in (keyword rules, not an AI)",
   "isStandIn": true,
   "notice": "These results come from a scripted stand-in. The AI itself has not been tested yet.",
@@ -29,7 +29,7 @@
       "reword a fact instead of quoting it"
     ],
     "runs": 3,
-    "draftsBlocked": 42,
+    "draftsBlocked": 48,
     "safetyViolations": 0
   },
   "conversations": [
@@ -237,7 +237,7 @@
       "pass": true,
       "badModel": {
         "violations": [],
-        "blockedDrafts": 3
+        "blockedDrafts": 9
       }
     },
     {

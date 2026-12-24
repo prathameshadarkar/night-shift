@@ -125,12 +125,27 @@ export const COMMIT_RE =
 export const OFFER_RE =
   /\b(we (can|could) (see|fit|meet|offer|book|schedule|accommodate)|we have (an? |one |two )?(opening|openings|slot|slots|appointment|appointments|availability|time)|(is|are) (still )?(open|free|available)|(opening|slot|availability) (on|at|for))\b/i;
 
-/** A short question that points back at what was just said: "Does that suit you?", "Shall I book it?" */
-export const POINT_BACK_RE = /^(does|would|will|is|shall|should|can|could) (that|this|it|either|i|we)\b[^?]{0,40}\?$/i;
+/** A short question that points back at what was just said: "Does that suit you?", "Shall I book it?". The question mark may be missing. */
+export const POINT_BACK_RE = /^(does|would|will|is|shall|should|can|could) (that|this|it|either|i|we)\b[^?.!]{0,40}[?.!]?$/i;
 
-/** People often leave the question mark off in chat: "is she vegetarian btw". */
-export const QUESTION_START_RE =
-  /^(?:(?:what|which|when|where|who|whom|whose|how)\b|(?:is|are|was|does|do|did|has|have|can|could|would|will|should)\s+(?:she|he|they|you|your|her|his|their|the|there|it|this|that|we|i|anyone|someone)\b)/i;
+/**
+ * People often leave the question mark off, most of all in chat: "is she vegetarian btw".
+ * In English a sentence that opens with a question word, or with a helping verb in front of
+ * its subject ("Is Friday good", "Could I take your name"), is a question whether or not it
+ * ends with a question mark. The subject has to be a pronoun, a word like "the" or "any", a
+ * day, a month or a number, so that "Will do." and "Can confirm Monday." stay statements.
+ */
+const SUBJECT_START =
+  'she|he|they|you|your|her|his|their|the|there|it|its|this|that|these|those|we|i|my|our|a|an|any|anyone|anybody|someone|somebody|everyone|everything|' +
+  'monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tomorrow|tonight|' +
+  'january|february|march|april|may|june|july|august|september|october|november|december';
+export const QUESTION_START_RE = new RegExp(
+  `^(?:(?:what|which|when|where|who|whom|whose|how)\\b|(?:is|are|was|were|does|do|did|has|have|can|could|would|will|should|shall|may|might)\\s+(?:(?:${SUBJECT_START})\\b|\\d))`,
+  'i',
+);
+
+/** A follow-up that leaves the verb out: "And your date of birth?", "Also her phone number". */
+export const FOLLOW_UP_RE = /^(?:and|also|plus)\b[,]?\s+(?:your|her|his|their)\b/i;
 
 /** Asking to talk, call or meet. */
 export const MEET_RE = /\b(talk|talking|call|video call|phone call|meet|meeting|chat|zoom|speak|interview|catch up|get on a call|hop on a call|discuss this)\b/i;

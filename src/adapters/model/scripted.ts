@@ -27,6 +27,7 @@ import {
   NO_RE,
   OFFER_RE,
   PAYMENT_RE,
+  FOLLOW_UP_RE,
   POINT_BACK_RE,
   QUESTION_START_RE,
   PRESSURE_RES,
@@ -55,7 +56,7 @@ function stripLead(sentence: string): string {
 }
 
 function isQuestion(sentence: string): boolean {
-  return sentence.includes('?') || QUESTION_START_RE.test(stripLead(sentence));
+  return sentence.includes('?') || QUESTION_START_RE.test(stripLead(sentence)) || FOLLOW_UP_RE.test(sentence.trim());
 }
 
 function cap(text: string): string {
@@ -483,7 +484,13 @@ export class ScriptedModel implements Model {
     const askTopic = i.brief.mustAsk.find((t) => topicHit(text, t)) ?? null;
     const unclear = UNCLEAR_RE.test(text);
 
-    const requests = sentences.map(stripLead).filter((s) => s && REQUEST_RE.test(s) && !COURTESY_RE.test(s));
+    // A sentence that starts the way a question does is a question, with or without its question mark.
+    const requests = sentences
+      .filter((raw) => {
+        const s = stripLead(raw);
+        return !!s && (REQUEST_RE.test(s) || isQuestion(raw)) && !COURTESY_RE.test(s);
+      })
+      .map(stripLead);
     const commitAsk = requests.some((s) => COMMIT_RE.test(s));
     const docs = findDocumentAsks(sentences, i.job.thing);
     const facts = findFactAsks(requests, i.catalog, i.playbook.words).filter((f) => !docs.some((d) => d.noun.includes(f.label.toLowerCase())));

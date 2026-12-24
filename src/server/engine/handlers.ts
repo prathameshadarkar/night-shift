@@ -157,7 +157,10 @@ export async function handleInbound(ctx: Ctx, p: InboundPayload): Promise<{ acti
     .filter((m) => m.id !== msgId && m.status !== 'set_aside')
     .map((m) => ({ author: m.author === 'unknown' ? 'counterpart' : m.author, body: m.body }));
   const plan = await latestPlan(db, job.id);
-  const waiting = job.status === 'needs_you';
+  // By email there is one person on the other side: once the job waits for the student, the agent has told them so and sends nothing more.
+  // A shared link has many people on it. That the plan waits for her is no reason to stop answering another friend's question
+  // from approved facts; each friend's own held question is tracked with that friend.
+  const waiting = job.status === 'needs_you' && job.channel !== 'link';
   const night = nightStart(now, student);
   const replans = await countReplansTonight(db, job.id, night);
   const autoReplies = await countAutoRepliesTonight(db, conv.id, night);

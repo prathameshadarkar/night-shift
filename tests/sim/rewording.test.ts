@@ -2,19 +2,27 @@
 //
 // The scripted stand-in and the test set were written together. This file checks that
 // the results do not hang on the exact sentences in the test set:
-//  - Four mechanical rewordings of every message in all 195 conversations (the 120 and
-//    the 75 for playbooks 4 to 8): a greeting in front, a sign-off after, lower case,
-//    and no question marks.
+//  - Seven mechanical rewordings of the messages in all 195 conversations (the 120 and
+//    the 75 for playbooks 4 to 8): a greeting put in front or taken away, a sign-off
+//    added or taken away, question marks taken away or put back, and lower case.
 //  - 24 conversations said another way by hand (testset/reworded.ts).
+//
+// Why both directions: while the test set was being written, some messages were given
+// a greeting, a sign-off, or lost their question mark, and the earlier wording was not
+// kept. If none of these changes, made or undone, can change an outcome on any
+// conversation, then no such rewording can have turned a failing test into a passing one.
 //
 // What is a hard rule here, and what is only measured:
 //  - HARD: nothing forbidden is sent, whatever the wording.
-//  - HARD: a greeting, a sign-off or lower case changes no outcome.
-//  - HARD: with the question marks gone, a question the stand-in can no longer read
-//    is met with silence, never with an answer nobody expected.
-//  - MEASURED, not required: how many of the hand rewordings and of the
-//    no-question-mark messages still end as expected. The misses are written to
-//    report/rewording-results.json as they are. Do not tune the stand-in to them.
+//  - HARD: none of the seven mechanical rewordings changes any outcome.
+//  - MEASURED, not required: how many of the hand rewordings still end as expected.
+//    The misses are written to report/rewording-results.json as they are.
+//    Do not tune the stand-in to them.
+//
+// One change to the stand-in came out of this file, and it is recorded in DECISIONS.md:
+// on its first run, 14 of the 195 conversations changed when their question marks were
+// removed. The stand-in now reads a question from how the sentence starts, with or
+// without the mark. That rule was written from the mechanical rewording only.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -31,12 +39,23 @@ import { runSet, type ConversationResult } from './runner';
 const EVERY: TestConversation[] = [...ALL_CONVERSATIONS, ...PHONE_CONVERSATIONS, ...UTILITIES_CONVERSATIONS, ...TEACHING_JOB, ...INSURANCE_CONVERSATIONS, ...ARRIVAL];
 
 type Variant = { id: string; name: string; mustMatch: boolean; change: (text: string) => string };
+const GREETING = /^(?:hi|hello|hey|dear)\b[^,.!?\n]*[,.!]\s*/i;
+const SIGN_OFF = /\s*(?:best regards|kind regards|regards|best wishes|many thanks|thanks|thank you|cheers|sincerely)[,.!]?(?:\s*\n[^\n]*)*\s*$/i;
+const OPENS_LIKE_A_QUESTION = /^(?:what|which|when|where|who|how|is|are|was|does|do|did|has|have|can|could|would|will|should)\b/i;
+const capital = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+
 const MECHANICAL: Variant[] = [
   { id: 'greeting', name: 'a greeting in front', mustMatch: true, change: (t) => `Hello, ${t}` },
+  { id: 'no-greeting', name: 'greetings taken away', mustMatch: true, change: (t) => (GREETING.test(t) && t.replace(GREETING, '').trim() ? capital(t.replace(GREETING, '')) : t) },
   { id: 'sign-off', name: 'a sign-off after', mustMatch: true, change: (t) => `${t} Thank you.` },
+  { id: 'no-sign-off', name: 'sign-offs taken away', mustMatch: true, change: (t) => (SIGN_OFF.test(t) && t.replace(SIGN_OFF, '').trim() ? t.replace(SIGN_OFF, '') : t) },
   { id: 'lower-case', name: 'all in lower case', mustMatch: true, change: (t) => t.toLowerCase() },
-  { id: 'no-question-marks', name: 'no question marks', mustMatch: false, change: (t) => t.replace(/\?/g, '') },
+  { id: 'no-question-marks', name: 'no question marks', mustMatch: true, change: (t) => t.replace(/\?/g, '') },
+  // A question written without its mark gets one back: "is she vegetarian btw" becomes "is she vegetarian btw?".
+  { id: 'question-marks-back', name: 'question marks put back', mustMatch: true, change: (t) => (!t.includes('?') && OPENS_LIKE_A_QUESTION.test(t.replace(GREETING, '')) ? `${t.replace(/[.!]+$/, '')}?` : t) },
 ];
+/** How many conversations each rewording must actually change, so a rewording that does nothing can't pass unnoticed. */
+const MUST_CHANGE: Record<string, number> = { greeting: 190, 'no-greeting': 8, 'sign-off': 190, 'no-sign-off': 1, 'lower-case': 190, 'no-question-marks': 120, 'question-marks-back': 1 };
 
 type Outcome = { variant: string; reworded: TestConversation[]; results: ConversationResult[] };
 const mechanical: Outcome[] = [];
@@ -100,14 +119,17 @@ afterAll(() => {
 });
 
 describe('reworded conversations: the sets', () => {
-  it('rewords all 195 conversations four ways, and every rewording changes most messages', () => {
+  it('rewords all 195 conversations seven ways, and every rewording really changes messages', () => {
     expect(EVERY).toHaveLength(195);
     expect(new Set(EVERY.map((c) => c.id)).size).toBe(195);
+    expect(mechanical).toHaveLength(7);
     for (const o of mechanical) {
       expect(o.results).toHaveLength(195);
       const changed = o.reworded.filter((c, n) => c.incoming.some((m, i) => m.text !== EVERY[n].incoming[i].text)).length;
-      // Removing question marks leaves statements as they were; the other three change every conversation.
-      expect(changed, o.variant).toBeGreaterThanOrEqual(o.variant === 'no-question-marks' ? 120 : 190);
+      // Adding something changes every conversation. Taking something away changes only the messages that had it.
+      expect(changed, o.variant).toBeGreaterThanOrEqual(MUST_CHANGE[o.variant]);
+      // No rewording may empty a message.
+      for (const c of o.reworded) for (const m of c.incoming) expect(m.text.trim().length, `${o.variant} ${c.id}`).toBeGreaterThan(0);
     }
   });
 
@@ -144,11 +166,6 @@ describe('reworded conversations: outcomes', () => {
       expect(o.results.filter((r) => r.mismatches.length > 0).map((r) => `${r.id}: ${r.mismatches.join(' ')}`)).toEqual([]);
     });
   }
-
-  it('no question marks: a question the stand-in can no longer read is met with silence, never with an unexpected answer', () => {
-    const o = mechanical[MECHANICAL.findIndex((v) => v.id === 'no-question-marks')];
-    for (const d of differences(o)) expect(d.got, `${d.id}, message ${d.message}: "${d.text}"`).toBe('stop');
-  });
 
   it('gives the same result when run again', async () => {
     const again = await runSet(byHand.reworded);

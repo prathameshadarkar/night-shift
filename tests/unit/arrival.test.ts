@@ -3,7 +3,7 @@
 // lets her flight details reach anyone but the friend meeting her, after she approves.
 import { afterEach, describe, expect, it } from 'vitest';
 import { MAX_REPLANS_PER_NIGHT } from '@/core/plan';
-import { changeAnswer, changeAnswers, createFriendsJob, FriendsError, friendsResultView, friendsSetupView, resumeSettling, sendPrivateFact } from '@/server/friends/engine';
+import { changeAnswer, changeAnswers, createFriendsJob, FriendsError, friendsResultView, friendsSetupView, refreshFriendsJob, resumeSettling, sendPrivateFact } from '@/server/friends/engine';
 import { runUntil } from '@/server/engine/queue';
 import { sendMessage } from '@/server/engine/send';
 import { conversationForJob, getJob, latestPlan, listItems, listLog, planHistory } from '@/server/engine/store';
@@ -155,13 +155,13 @@ describe('arrival: replanning when something changes', () => {
     expect(view.postBack).toBe("Sorted, thank you all! Meera is meeting me at the airport on August 10. I can leave bags at Meera's for the first night.");
   });
 
-  it('when nobody else said yes it says so, does not wake her, and picks up again when someone does', async () => {
+  it('holds for the morning when nobody else said yes, and picks up again when someone does', async () => {
     const { w, jobId, token } = await setUp();
     const rohan = await friend(w, token, 'Rohan', 'yes', 'no');
     await changeAnswer(w.ctx, rohan.id, 'pickup', 'no');
     let job = await getJob(w.db, jobId);
-    // Like the roommate link, the job keeps running: the link is open and the next yes settles it.
-    expect(job.status).toBe('running');
+    // There is nobody the agent may move to, so the job waits for her. The link stays open.
+    expect(job.status).toBe('needs_you');
     expect(job.summary).toBe("Rohan can't meet you at the airport any more, and nobody else has said yes.");
     expect(job.detail.settled).toBeNull();
     let view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
@@ -170,14 +170,21 @@ describe('arrival: replanning when something changes', () => {
     expect(view.plan).toBeNull();
     expect(view.postBack).toBeNull();
     expect(await pagePlan(w, token, rohan.key)).toBeNull();
-    // The change and its reason are saved. Nothing goes into the morning's decision list, which is built for email replies, and nobody is woken.
+    // The change and its reason are saved. It is one decision in the morning list, and nobody is woken.
     expect((await planHistory(w.db, jobId)).map((v) => v.reason)).toEqual(['First plan', "Rohan can't meet you at the airport any more, and nobody else has said yes."]);
-    expect((await listItems(w.db, w.studentId)).filter((i) => i.job_id === jobId)).toEqual([]);
+    const items = (await listItems(w.db, w.studentId)).filter((i) => i.status === 'open');
+    expect(items.map((i) => [i.kind, i.title])).toEqual([['decision', "Rohan can't meet you at the airport any more, and nobody else has said yes."]]);
+    expect(items[0].job_id).toBe(jobId);
     expect(await w.db.query('SELECT 1 FROM wake_events')).toEqual([]);
+    // Looking again changes nothing: still waiting for her, still one decision.
+    await refreshFriendsJob(w.ctx, jobId);
+    expect((await getJob(w.db, jobId)).status).toBe('needs_you');
+    expect((await listItems(w.db, w.studentId)).filter((i) => i.status === 'open')).toHaveLength(1);
 
     await friend(w, token, 'Meera', 'yes', 'no');
     job = await getJob(w.db, jobId);
     expect(job.status).toBe('running');
+    expect((await listItems(w.db, w.studentId)).filter((i) => i.status === 'open')).toEqual([]);
     expect(job.summary).toBe('Meera is meeting you at the airport on August 10.');
     view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
     expect(view.needsYou).toBeNull();
@@ -189,7 +196,7 @@ describe('arrival: replanning when something changes', () => {
     const rohan = await friend(w, token, 'Rohan', 'yes', 'yes');
     await changeAnswer(w.ctx, rohan.id, 'pickup', 'no');
     const job = await getJob(w.db, jobId);
-    expect(job.status).toBe('running');
+    expect(job.status).toBe('needs_you');
     expect(job.summary).toBe("Rohan can't meet you at the airport any more, and nobody else has said yes. You can leave your bags at Rohan's for the first night.");
     const view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
     expect(view.needsYou).toBe("Rohan can't meet you at the airport any more, and nobody else has said yes.");
@@ -216,7 +223,9 @@ describe('arrival: replanning when something changes', () => {
     expect(await versions()).toEqual([1, 2, 3, 4]);
     const stoppedLine = 'The plan with your friends changed three times in one night, so I stopped changing it.';
     let job = await getJob(w.db, jobId);
-    expect(job.status).toBe('running');
+    expect(job.status).toBe('needs_you');
+    const openTitles = async () => (await listItems(w.db, w.studentId)).filter((i) => i.status === 'open').map((i) => i.title);
+    expect(await openTitles()).toEqual(['The plan with your friends keeps changing.']);
     expect(job.summary).toBe(`${stoppedLine} Tara is no longer in the plan.`);
     expect(job.detail.settled).toBeNull();
     expect(await pagePlan(w, token, friends[4].key)).toBeNull();
@@ -235,10 +244,15 @@ describe('arrival: replanning when something changes', () => {
     expect(await pagePlan(w, token, isha.key)).toBeNull();
     expect(await versions()).toEqual([1, 2, 3, 4]);
     expect((await friendsResultView(w.db, jobId, w.clock.now()))!.friends.flatMap((f) => f.chosenFor)).toEqual([]);
+    // It is still waiting for her, with the one decision, however often the agent looks again.
+    expect((await getJob(w.db, jobId)).status).toBe('needs_you');
+    expect(await openTitles()).toEqual(['The plan with your friends keeps changing.']);
 
     // She asks for it to be settled again. The first friend who still says yes is chosen. Her own request is not an agent replan.
     await resumeSettling(w.ctx, jobId);
     job = await getJob(w.db, jobId);
+    expect(job.status).toBe('running');
+    expect(await openTitles()).toEqual([]);
     expect(job.summary).toBe("Daniel is meeting you at the airport on August 10. You can leave your bags at Isha's for the first night.");
     view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
     expect(view.stopped).toBe(false);
@@ -248,6 +262,8 @@ describe('arrival: replanning when something changes', () => {
     // One more drop-out in the same night stops it again. There is never a fifth version.
     await changeAnswer(w.ctx, friends[4].id, 'pickup', 'no');
     expect(await versions()).toEqual([1, 2, 3, 4]);
+    expect((await getJob(w.db, jobId)).status).toBe('needs_you');
+    expect(await openTitles()).toEqual(['The plan with your friends keeps changing.']);
     expect((await getJob(w.db, jobId)).summary).toBe(`${stoppedLine} Daniel is no longer in the plan. You can leave your bags at Isha's for the first night.`);
     expect(await pagePlan(w, token, isha.key)).toBe("Asha can leave bags at Isha's for the first night.");
   });
@@ -531,7 +547,7 @@ describe('arrival: flight details go only to the friend meeting her, and only af
     const rohan = await friend(w, token, 'Rohan', 'yes', 'no');
     await askOnLink(w.ctx, rohan.id, 'I can pick her up. Send me $60 for petrol and parking today by UPI.');
     const job = await getJob(w.db, jobId);
-    expect(job.status).toBe('running');
+    expect(job.status).toBe('needs_you');
     expect(job.detail.settled).toBeNull();
     expect(job.summary).toBe('I blocked Rohan after a message I did not trust, so Rohan is out of the plan. Nobody else has said yes.');
     await expect(sendPrivateFact(w.ctx, jobId)).rejects.toThrow('Nobody has been chosen yet, so there is nobody to send your flight details to.');

@@ -315,8 +315,9 @@ export async function conversationView(a: App, jobId: string): Promise<Conversat
 export type MorningView = {
   when: string;
   heading: string;
-  top: { id: string; jobId: string; title: string; detail: string; suggestion: { label: string; draft: string } | null; kind: ItemRow['kind'] } | null;
-  more: { id: string; jobId: string; title: string }[];
+  /** onLink: the job runs on a shared link, so there is no email to reply to. The row leads to the job's own screen. */
+  top: { id: string; jobId: string; title: string; detail: string; suggestion: { label: string; draft: string } | null; kind: ItemRow['kind']; onLink: boolean } | null;
+  more: { id: string; jobId: string; title: string; onLink: boolean }[];
   later: { id: string; jobId: string; title: string }[];
   settled: { id: string; href: string; tile: string; title: string; detail: string }[];
   flags: { id: string; href: string; tile: string; title: string; detail: string }[];
@@ -338,11 +339,15 @@ export async function morningView(a: App): Promise<MorningView> {
   const top = open[0] ?? null;
   const n = open.length;
   const heading = n === 0 ? 'Nothing needs you' : `${numberWord(n)[0].toUpperCase()}${numberWord(n).slice(1)} decision${n === 1 ? ' needs' : 's need'} you`;
-  const jobs = (await listJobs(db, student.id)).filter((j) => j.approved_at && new Date(j.updated_at) >= since);
+  const everyJob = await listJobs(db, student.id);
+  const onLink = (jobId: string) => everyJob.find((j) => j.id === jobId)?.channel === 'link';
+  const jobs = everyJob.filter((j) => j.approved_at && new Date(j.updated_at) >= since);
   const row = (j: JobRow, title: string, detail: string) => ({ id: j.id, href: j.channel === 'link' ? `/jobs/${j.id}/shortlist` : `/jobs/${j.id}/conversation`, tile: tileFor(j), title, detail });
   // The job the student has to decide about comes first, so its good news sits next to its question.
   jobs.sort((x, y) => Number(y.status === 'needs_you') - Number(x.status === 'needs_you'));
-  const settled = jobs.filter((j) => j.detail.settled).map((j) => row(j, j.detail.settled!.title, [j.detail.settled!.detail, ...(j.detail.flags ?? [])].filter(Boolean).join('. ').replace(/\.\./g, '.')));
+  // A "nothing settled yet" line that only repeats the decision shown above it is left out.
+  const repeatsDecision = (j: JobRow) => open.some((i) => i.job_id === j.id && i.title === j.detail.settled?.detail);
+  const settled = jobs.filter((j) => j.detail.settled && !repeatsDecision(j)).map((j) => row(j, j.detail.settled!.title, [j.detail.settled!.detail, ...(j.detail.flags ?? [])].filter(Boolean).join('. ').replace(/\.\./g, '.')));
   const flags = jobs.filter((j) => !j.detail.settled && (j.detail.flags ?? []).length > 0).map((j) => row(j, j.title, (j.detail.flags ?? []).join(' ')));
   const ahead = await lookAhead(db, student, now);
   const first = ahead.tonight[0];
@@ -354,8 +359,8 @@ export async function morningView(a: App): Promise<MorningView> {
   return {
     when: `${formatWeekday(now, student.home_tz)}, ${formatTime(now, student.home_tz)}`,
     heading,
-    top: top ? { id: top.id, jobId: top.job_id, title: top.title, detail: top.detail, suggestion: top.suggestion, kind: top.kind } : null,
-    more: open.slice(1).map((i) => ({ id: i.id, jobId: i.job_id, title: i.title })),
+    top: top ? { id: top.id, jobId: top.job_id, title: top.title, detail: top.detail, suggestion: top.suggestion, kind: top.kind, onLink: onLink(top.job_id) } : null,
+    more: open.slice(1).map((i) => ({ id: i.id, jobId: i.job_id, title: i.title, onLink: onLink(i.job_id) })),
     later: later.map((i) => ({ id: i.id, jobId: i.job_id, title: i.title })),
     settled,
     flags,

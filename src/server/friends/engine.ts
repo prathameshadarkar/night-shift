@@ -11,9 +11,11 @@
 // A private fact (flight details) goes only to the friend who was chosen, and only
 // when the student approves it herself. The agent never sends it.
 //
-// Like the roommate link, this job never waits on a "decision" in the morning list:
-// those are built for email replies. What needs her is said in the job's own line
-// and on its result screen, and the agent carries on as soon as a friend says yes.
+// When the agent has nobody it may move to, or has changed the plan three times in
+// one night, the job is marked "needs you" and a decision is put in the morning
+// list. The morning list shows it with a link to this job's own screen, not with the
+// reply buttons that are built for email. The agent carries on as soon as a friend
+// says yes, or, after the three-changes stop, when she asks it to settle again.
 import { MAX_REPLANS_PER_NIGHT } from '@/core/plan';
 import { fill, type LinkQuestion } from '@/core/playbooks/schema';
 import { validateBrief } from '@/core/policy/checker';
@@ -25,6 +27,7 @@ import { enqueue } from '../engine/queue';
 import type { SendResult } from '../engine/send';
 import { sendMessage } from '../engine/send';
 import {
+  addItem,
   addLog,
   countReplansTonight,
   getFacts,
@@ -89,6 +92,8 @@ function monthDays(text: string): string[] {
 const pickKey = (questionId: string) => `pick:${questionId}`;
 const lostKey = (questionId: string) => `lost:${questionId}`;
 const sharedKey = (questionId: string) => `shared:${questionId}`;
+/** The morning-list title for the three-changes stop. */
+const STOPPED_TITLE = 'The plan with your friends keeps changing.';
 const STOPPED_NOTE = `The plan with your friends changed ${numberWord(MAX_REPLANS_PER_NIGHT)} times in one night, so I stopped changing it.`;
 
 /** Messages on this job's link that the student asked to be woken for, and has not dealt with yet. */
@@ -358,7 +363,8 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
         }
       }
       memo.stopped = 'yes';
-      await addLog(db, { jobId, at: now, step: 'hold', title: 'I stopped here.', note: `${STOPPED_NOTE} ${Object.values(lostNow).join(' ')} I did not wake you. You can ask me to settle it again.` });
+      await addItem(db, { jobId, kind: 'decision', title: STOPPED_TITLE, detail: `${STOPPED_NOTE} ${Object.values(lostNow).join(' ')} Have a look at who said yes, then ask me to settle it again.`.replace(/\s+/g, ' '), at: now });
+      await addLog(db, { jobId, at: now, step: 'hold', title: 'I stopped here.', note: `${STOPPED_NOTE} ${Object.values(lostNow).join(' ')} I saved this for you and did not wake you. You can ask me to settle it again.` });
     } else {
       const reason = [...moves, ...losses].join(' ');
       const plan = await latestPlan(db, jobId);
@@ -367,7 +373,10 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
       await savePlanVersion(db, jobId, changed, now);
       await addLog(db, { jobId, at: now, step: 'replan', title: 'Updated the plan', note: reason, data: { version: changed.version, explain: reason, link: { kind: 'replanned' } } });
       memo.planChangedAt = formatTime(now, student.home_tz);
-      if (losses.length > 0) await addLog(db, { jobId, at: now, step: 'hold', title: 'Nobody to move to', note: `${losses.join(' ')} I did not wake you. The link is still open, and I will settle on the next friend who says yes.` });
+      if (losses.length > 0) {
+        await addItem(db, { jobId, kind: 'decision', title: losses[0], detail: 'There is nobody I may move to. Your link is still open, and I settle on the next friend who says yes.', at: now });
+        await addLog(db, { jobId, at: now, step: 'hold', title: 'Nobody to move to', note: `${losses.join(' ')} I saved this for you and did not wake you. The link is still open, and I will settle on the next friend who says yes.` });
+      }
     }
   }
   if (firsts.length > 0) {
@@ -387,6 +396,17 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
       delete memo[pickKey(q.id)];
       if (lostNow[q.id]) memo[lostKey(q.id)] = lostNow[q.id];
     }
+  }
+
+  // It needs her while the agent has stopped choosing, or while something it had settled has nobody.
+  // This is worked out afresh every time from what is saved, so a page refresh can't undo it.
+  const lostTexts = questions.map((q) => memo[lostKey(q.id)]).filter((t): t is string => !!t);
+  const needsHer = memo.stopped === 'yes' || lostTexts.length > 0;
+  // A saved decision stays in the morning list only while what it says is still true.
+  const stillTrue = new Set([...lostTexts, ...(memo.stopped === 'yes' ? [STOPPED_TITLE] : [])]);
+  for (const item of await db.query<{ id: string; title: string }>("SELECT id, title FROM items WHERE job_id = $1 AND kind = 'decision' AND status IN ('open', 'later')", [jobId])) {
+    if (stillTrue.has(item.title)) continue;
+    await db.query("UPDATE items SET status = 'done', resolution = $3, resolved_at = $2 WHERE id = $1", [item.id, ts(now), needsHer ? 'The plan changed again.' : 'A friend said yes.']);
   }
 
   // Something she asked to be woken for arrived on the link. The morning list's buttons are built for email, so the
@@ -443,7 +463,8 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
         ? { title: `${title}: nothing settled yet`, detail: base }
         : null;
   // One friend's held question must not put the whole job on hold: it waits on the result screen, with the friend who asked.
-  const status = job.status === 'needs_you' ? 'running' : job.status;
+  // The job is on hold only for the two things above.
+  const status = job.status === 'running' || job.status === 'needs_you' ? (needsHer ? 'needs_you' : 'running') : job.status;
   const detail: JobDetail = { ...job.detail, memo, progress, settled, settledHeadline: undefined, stopHeadline: undefined };
   await updateJob(db, jobId, { status, detail, summary }, now);
 }
@@ -458,6 +479,7 @@ export async function resumeSettling(ctx: Ctx, jobId: string): Promise<void> {
     const memo = { ...(job.detail.memo ?? {}) };
     if (memo.stopped !== 'yes') return;
     delete memo.stopped;
+    await db.query("UPDATE items SET status = 'done', resolution = 'You asked me to settle it again.', resolved_at = $3 WHERE job_id = $1 AND kind = 'decision' AND title = $2 AND status IN ('open', 'later')", [jobId, STOPPED_TITLE, ts(now)]);
     await updateJob(db, jobId, { detail: { ...job.detail, memo } }, now);
     await addLog(db, { jobId, at: now, step: 'student', title: 'You asked me to settle it again', note: 'I choose from the friends who say yes now.' });
     await refreshFriendsJob({ ...ctx, db }, jobId);
