@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The agent at work</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0F2A30}a:hover{color:#0F2A30}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; font-family: 'Schibsted Grotesk', system-ui, sans-serif; background: #0F2A30; color: #F2F7F5">
+  <div style="flex: none; display: flex; align-items: center; gap: 4px; padding: 12px 16px 0 6px"><a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: inherit"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l-7 7 7 7"></path></svg></a><h1 style="margin: 0; font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Registrar</h1></div>
+  <div style="margin: 10px 16px 0; display: flex; gap: 12px; align-items: flex-end">
+    <img src="../art/moon-letter.svg" alt="The moon assistant holding a letter" style="display: block; width: 92px; height: 100px; flex: none">
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px"><div style="font-size: 14px; color: #A9C3C4">They replied at 1:10 AM</div><div style="background: #BFE6F2; color: #0F2A30; border-radius: 16px 16px 16px 4px; padding: 12px 14px; font-size: 16px; line-height: 1.4">Monday is fine. What's your student ID number and program?</div></div>
+  </div>
+  <div style="padding: 22px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">What I'm doing about it</h2>
+    <div style="display: flex; flex-direction: column">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+        <div style="display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 9px 12px 9px 10px; border-radius: 14px; background: {{s.bg}}; color: {{s.ink}}">
+          <span style="width: 28px; height: 28px; border-radius: 14px; border: 2px solid {{s.ring}}; background: {{s.dot}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #0F2A30"><sc-if value="{{s.done}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.500l3.200 3L13 4.500"></path></svg></sc-if></span>
+          <span style="display: flex; flex-direction: column; gap: 1px"><strong style="font-size: 16px; line-height: 1.3">{{s.name}}</strong><span style="font-size: 15px; line-height: 1.38">{{s.note}}</span></span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="margin: 14px 16px 0; background: #FFF6D6; color: #0F2A30; border-radius: 16px; padding: 13px 15px; font-size: 15px; line-height: 1.42"><strong>Plan changed.</strong> Monday is settled, so I dropped the unofficial copy. I'll move your deadline and keep watching for their answer.</div>
+  <div style="margin-top: auto; padding: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <button type="button" style="min-height: 48px; border-radius: 14px; border: 1.5px solid #6F9196; background: transparent; color: #F2F7F5; font: 600 16px 'Schibsted Grotesk', system-ui, sans-serif">Stop</button><button type="button" style="min-height: 48px; border-radius: 14px; border: 1.5px solid #6F9196; background: transparent; color: #F2F7F5; font: 600 16px 'Schibsted Grotesk', system-ui, sans-serif">Take over</button><button type="button" onClick="{{replay}}" style="min-height: 48px; border-radius: 14px; border: 0; background: #BFE6F2; color: #0F2A30; font: 700 16px 'Schibsted Grotesk', system-ui, sans-serif">Replay</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+state = { n: 3 };
+componentDidMount() { this.run(); }
+componentWillUnmount() { clearInterval(this.timer); }
+run() {
+  clearInterval(this.timer);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ n: 6 }); return; }
+  this.timer = setInterval(() => {
+    const n = this.state.n + 1;
+    if (n >= 6) clearInterval(this.timer);
+    this.setState({ n });
+  }, 1600);
+}
+renderVals() {
+  const all = [
+    ['Read the email', 'They said yes, and asked two questions.'],
+    ['Updated the plan', 'The backup step is no longer needed.'],
+    ['Checked your limits', 'Student ID and program are both allowed.'],
+    ['Wrote a reply', 'Used only facts you approved.'],
+    ['Ran a safety check', 'Nothing locked. Says I am your assistant.'],
+    ['Sent it at 1:12 AM', 'Now watching for their answer.']
+  ];
+  return {
+    replay: () => { this.setState({ n: 0 }); this.run(); },
+    steps: all.map(([name, note], i) => { const done = i < this.state.n, now = i === this.state.n;
+      return { name, note, done, ink: done || now ? '#F2F7F5' : '#A9C3C4', bg: now ? '#24505A' : 'transparent', ring: done || now ? '#BFE6F2' : '#6F9196', dot: done ? '#BFE6F2' : 'transparent' }; })
+  };
+}
+}
+</script>
+</body>
+</html>

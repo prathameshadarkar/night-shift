@@ -1,0 +1,41 @@
+{
+  "name": "night-shift",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An AI agent that carries on a student's conversations in another time zone while they sleep, inside limits they approve before bed.",
+  "scripts": {
+    "dev": "node scripts/run.mjs next dev -p 3000",
+    "build": "node scripts/run.mjs next build",
+    "start": "node scripts/run.mjs next start -p 3000",
+    "typecheck": "node scripts/run.mjs tsc --noEmit",
+    "lint": "node scripts/run.mjs eslint . --max-warnings 0",
+    "test:unit": "node scripts/run.mjs vitest run --config vitest.config.mts",
+    "test:sim": "node scripts/run.mjs vitest run --config vitest.sim.config.mts",
+    "test:e2e": "node scripts/run.mjs playwright test --project=flow --forbid-only",
+    "test:a11y": "node scripts/run.mjs playwright test --project=a11y --forbid-only",
+    "browsers": "node scripts/run.mjs playwright install chromium",
+    "seed": "node scripts/run.mjs tsx scripts/seed.ts",
+    "screens": "node scripts/run.mjs playwright test --project=screens",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

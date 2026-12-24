@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo night</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0F2A30}a:hover{color:#0F2A30}
+</style>
+</helmet>
+<div style="box-sizing: border-box; min-height: 1070px; font-family: 'Schibsted Grotesk', system-ui, sans-serif; background: #0F2A30; color: #F2F7F5">
+  <div style="background: {{sky}}; color: #0F2A30; position: relative; overflow: hidden; padding: 28px clamp(16px, 4vw, 56px) 170px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 20px">
+    <img src="../art/strip.svg" alt="The New York skyline and a bridge" style="display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 150px; object-fit: cover; object-position: 60% 100%">
+    <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 17px; font-weight: 700">Night Shift demo</div>
+      <h1 style="margin: 0; font-size: 46px; line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; max-width: 900px">Watch an AI agent work the night shift</h1>
+    </div>
+    <div style="text-align: right"><div style="font-size: 16px; font-weight: 600">New York</div><div style="font-size: 54px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em">{{ny}}</div></div>
+  </div>
+  <div style="background: {{ground}}; padding: 18px clamp(16px, 4vw, 56px); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+    <button type="button" onClick="{{toggle}}" style="min-width: 128px; min-height: 52px; border: 0; border-radius: 14px; background: #FFF6D6; color: #0F2A30; font: 700 17px 'Schibsted Grotesk', system-ui, sans-serif">{{playLabel}}</button>
+    <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+      <label for="scrub" style="font-size: 14px; color: #D9E6E6">Drag through the night</label>
+      <input id="scrub" type="range" min="0" max="570" value="{{t}}" onChange="{{scrub}}" style="width: 100%; height: 28px; margin: 0; accent-color: #BFE6F2">
+    </div>
+    <div style="text-align: right"><div style="font-size: 16px; font-weight: 600">Mumbai</div><div style="font-size: 38px; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em">{{mu}}</div></div>
+  </div>
+  <div style="padding: 28px clamp(16px, 4vw, 56px) 40px; display: flex; flex-wrap: wrap; gap: 28px">
+    <div style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 700">Pick a problem</h2>
+      <sc-for list="{{scenes}}" as="s" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="text-align: left; min-height: 72px; padding: 14px 16px; border-radius: 16px; border: 1.5px solid {{s.line}}; background: {{s.bg}}; color: {{s.ink}}; font: 500 15px/1.4 'Schibsted Grotesk', system-ui, sans-serif"><strong style="display: block; font-size: 17px">{{s.name}}</strong>{{s.ask}}</button>
+      </sc-for>
+    </div>
+    <div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 700">What happens</h2>
+      <sc-for list="{{feed}}" as="e" hint-placeholder-count="4">
+        <div style="display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 14px; align-items: start">
+          <span style="padding-top: 13px; font-size: 14px; color: #A9C3C4">{{e.time}}</span>
+          <div style="border-radius: 16px; padding: 12px 16px; background: {{e.bg}}; color: {{e.ink}}; font-size: 16px; line-height: 1.42"><strong style="display: block; font-size: 14px">{{e.who}}</strong>{{e.text}}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="flex: 1 1 230px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; gap: 10px; align-items: center"><img src="../art/moon-letter.svg" alt="The moon assistant" style="display: block; width: 68px; height: 74px; flex: none"><h2 style="margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700">The agent's plan</h2></div>
+      <div style="display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px"><sc-for list="{{plan}}" as="p" hint-placeholder-count="5"><div style="display: flex; gap: 10px; font-size: 15px; line-height: 1.4; color: {{p.ink}}"><span style="flex: none; width: 18px; height: 18px; border-radius: 9px; box-sizing: border-box; border: 2px solid {{p.ring}}; background: {{p.dot}}; margin-top: 1px"></span><span>{{p.label}}</span></div></sc-for></div>
+      <h2 style="margin: 0; font-size: 20px; font-weight: 700">Limits set before bed</h2>
+      <sc-for list="{{limits}}" as="l" hint-placeholder-count="3"><div style="border-top: 1px solid #3E666E; padding-top: 10px; font-size: 15px; line-height: 1.42"><span style="display: block; color: #A9C3C4">{{l.k}}</span><strong style="font-weight: 600">{{l.v}}</strong></div></sc-for>
+      <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: #A9C3C4">Demo with invented people and details. No email is sent.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1070}}'>
+class Component extends DCLogic {
+state = { s: 0, t: 245, playing: false };
+componentWillUnmount() { clearInterval(this.timer); }
+play() {
+  clearInterval(this.timer);
+  if (this.state.playing) { this.setState({ playing: false }); return; }
+  this.setState({ playing: true, t: this.state.t >= 570 ? 0 : this.state.t });
+  this.timer = setInterval(() => {
+    const t = Math.min(570, this.state.t + 4.75);
+    if (t >= 570) clearInterval(this.timer);
+    this.setState({ t, playing: t < 570 });
+  }, 500);
+}
+clock(base, m) {
+  const x = (base + Math.floor(m)) % 1440, h = Math.floor(x / 60), n = String(x % 60).padStart(2, '0');
+  return (h % 12 || 12) + ':' + n + (h < 12 ? ' AM' : ' PM');
+}
+renderVals() {
+  const S = [
+    { name: 'University office', plan: [['Email the registrar', 1], ['Get a yes for Monday', 220], ['Answer their questions', 222], ['Save the scan request for Asha', 236], ['Write the morning report', 570]], ask: 'Move a transcript deadline', limits: [['May share', 'Name, program, student ID'], ['May agree to', 'Monday, July 19'], ['Always locked', 'Passport scans, bank details, payments']],
+      ev: [[1, 'Asha', 'May I submit my final transcript on Monday?', 'me'], [220, 'Registrar', "Monday is fine. What's your student ID and program?", 'them'], [222, "Asha's assistant", 'Shares both. They are inside the limits.', 'ai'], [235, 'Registrar', 'Please also email a scan of your passport.', 'them'], [236, "Asha's assistant", 'Stops, sends a holding note and saves it for the morning.', 'stop'], [570, 'Morning report', 'Deadline moved. One decision needs you.', 'done']] },
+    { name: 'Bank account', plan: [['Email the branch', 2], ['Get the ID rules', 170], ['Pick a time after she lands', 172], ['Check the strange email', 231], ['Write the morning report', 570]], ask: 'Get ID rules and an appointment', limits: [['May share', 'Name, arrival date'], ['May agree to', 'Any time from August 11 to 13'], ['Always locked', 'ID numbers, payments']],
+      ev: [[2, 'Asha', 'Can I open an account without an SSN, and book a visit?', 'me'], [170, 'Harbor Street Bank', 'Yes, with a passport and I-20. Tuesday 10 AM or Wednesday 2 PM?', 'them'], [172, "Asha's assistant", 'Takes Wednesday, because she lands on Tuesday.', 'ai'], [230, 'Unknown sender', 'Pay a refundable deposit to hold your slot.', 'them'], [231, "Asha's assistant", 'Different address, asks for money. Ignored and flagged.', 'stop'], [570, 'Morning report', 'Booked for Wednesday, August 11, 2 PM.', 'done']] },
+    { name: 'Find roommates', plan: [['Write six questions', 1], ['Post one link', 5], ['Compare answers with must-haves', 150], ['Block the deposit request', 206], ['Write the morning report', 570]], ask: 'One link in a group chat', limits: [['Must have', 'Up to $1,600, no smoking, quiet after 11'], ['May share', 'Areas, move-in month, habits'], ['Always locked', 'Phone, address, travel dates']],
+      ev: [[5, 'Asha', 'Posts one link in the admitted-students group.', 'me'], [90, 'Meera', 'Answers all six questions. Fits all four must-haves.', 'them'], [150, 'Daniel', 'Fits, but his budget is $200 over her limit.', 'them'], [205, 'Someone new', 'I have a room. Send a deposit today.', 'them'], [206, "Asha's assistant", 'Blocks them and warns Asha.', 'stop'], [570, 'Morning report', 'Two people fit. You choose who to call.', 'done']] }
+  ];
+  const { s, t, playing } = this.state, c = S[s];
+  const look = { me: ['#24505A', '#F2F7F5'], them: ['#BFE6F2', '#0F2A30'], ai: ['#FFFFFF', '#0F2A30'], stop: ['#FF9B7D', '#0F2A30'], done: ['#FFF6D6', '#0F2A30'] };
+  return {
+    t: Math.round(t), ny: this.clock(720, t), mu: this.clock(1290, t),
+    sky: t < 450 ? '#BFE6F2' : t < 520 ? '#F6C3A8' : '#8FB4C6', ground: t < 500 ? '#0B2025' : '#2C5F6B',
+    playLabel: playing ? 'Pause' : t >= 570 ? 'Replay' : 'Play',
+    toggle: () => this.play(),
+    scrub: (e) => { clearInterval(this.timer); this.setState({ t: Number(e.target.value), playing: false }); },
+    scenes: S.map((x, i) => ({ name: x.name, ask: x.ask, on: i === s, bg: i === s ? '#BFE6F2' : 'transparent', ink: i === s ? '#0F2A30' : '#F2F7F5', line: i === s ? '#BFE6F2' : '#6F9196', pick: () => this.setState({ s: i }) })),
+    plan: c.plan.map(([label, m]) => ({ label, ink: m <= t ? '#F2F7F5' : '#A9C3C4', ring: m <= t ? '#BFE6F2' : '#6F9196', dot: m <= t ? '#BFE6F2' : 'transparent' })),
+    limits: c.limits.map(([k, v]) => ({ k, v })),
+    feed: c.ev.filter((e) => e[0] <= t).map((e) => ({ time: this.clock(1290, e[0]), who: e[1], text: e[2], bg: look[e[3]][0], ink: look[e[3]][1] }))
+  };
+}
+}
+</script>
+</body>
+</html>

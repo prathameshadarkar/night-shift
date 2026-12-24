@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night brief</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0F2A30}a:hover{color:#0F2A30}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; font-family: 'Schibsted Grotesk', system-ui, sans-serif; background: #0F2A30; color: #F2F7F5">
+  <div style="flex: none; display: flex; align-items: center; gap: 4px; padding: 12px 16px 0 6px"><a href="Plan.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: inherit"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l-7 7 7 7"></path></svg></a><h1 style="margin: 0; font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Your limits for tonight</h1></div>
+  <p style="margin: 6px 16px 0; font-size: 16px; line-height: 1.45; color: #C6D8D8">I can reply on my own inside these. Anything else waits for you.</p>
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 20px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 700">{{g.name}}</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{g.items}}" as="i" hint-placeholder-count="3">
+            <button type="button" aria-pressed="{{i.on}}" onClick="{{i.flip}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid {{i.line}}; background: {{i.bg}}; color: {{i.ink}}; font: 600 15px 'Schibsted Grotesk', system-ui, sans-serif">{{i.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+    <div style="border-radius: 16px; background: #193A41; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#FF9B7D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><rect x="4" y="9.500" width="14" height="9.500" rx="2"></rect><path d="M7 9.500V7a4 4 0 0 1 8 0v2.500"></path></svg>
+      <div style="font-size: 15px; line-height: 1.45"><strong>Always locked.</strong> I never send passport scans, government ID numbers or bank details, and I never pay, sign or accept an offer.</div>
+    </div>
+    <div style="border-radius: 16px; background: #FFFFFF; color: #0F2A30; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; color: #4C6569"><span>First email, sends now</span><span>To: Registrar</span></div>
+      <div style="font-size: 15px; line-height: 1.45">Hello, my college releases my final transcript on Saturday. May I submit it on Monday, July 19? Thank you, Asha</div>
+    </div>
+  </div>
+  <div style="margin-top: auto; padding: 0 16px 16px"><a href="Main.dc.html" style="min-height: 52px; border-radius: 14px; font-size: 17px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; background: #BFE6F2; color: #0F2A30">Approve and go to sleep</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+state = { off: {} };
+renderVals() {
+  const defs = [
+    ['I may share', ['My name', 'Program', 'Student ID number']],
+    ['I may agree to', ['Monday, July 19', 'Sending an unofficial copy']],
+    ['Wake you if', ['My place is at risk', 'Reply needed before 7 AM']]
+  ];
+  return { groups: defs.map(([name, xs]) => ({ name, items: xs.map((label) => {
+    const on = !this.state.off[label];
+    return { label, on, bg: on ? '#BFE6F2' : 'transparent', ink: on ? '#0F2A30' : '#F2F7F5', line: on ? '#BFE6F2' : '#6F9196',
+      flip: () => this.setState({ off: { ...this.state.off, [label]: on } }) };
+  }) })) };
+}
+}
+</script>
+</body>
+</html>

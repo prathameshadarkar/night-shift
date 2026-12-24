@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What a friend sees</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0F2A30}a:hover{color:#0F2A30}
+</style>
+</helmet>
+<div style="width: 390px; height: 980px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; font-family: 'Schibsted Grotesk', system-ui, sans-serif; background: #BFE6F2; color: #0F2A30">
+  <img src="../art/friend.svg" alt="A moon assistant waves outside a window where a student is asleep" style="display: block; width: 390px; height: 190px; flex: none">
+  <div style="padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-size: 32px; line-height: 1.08; font-weight: 700; letter-spacing: -0.03em">Asha is asleep. I'm her AI assistant.</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.45">She's looking for two roommates for August. Six quick questions, no account needed.</p>
+  </div>
+  <div style="margin: 0 12px; background: #FFFFFF; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #4C6569; font-weight: 600"><span>Question 3 of 6</span><span>Nothing sent yet</span></div>
+    <h2 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">When is home usually quiet for you?</h2>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+        <button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height: 50px; border-radius: 14px; border: 1.5px solid {{o.line}}; background: {{o.bg}}; color: {{o.ink}}; font: 600 16px 'Schibsted Grotesk', system-ui, sans-serif; text-align: left; padding: 0 16px">{{o.label}}</button>
+      </sc-for>
+    </div>
+    <label for="q" style="font-size: 15px; font-weight: 600">Or ask me about Asha's plans</label>
+    <input id="q" type="text" placeholder="Which areas is she looking in?" style="min-height: 48px; box-sizing: border-box; width: 100%; border-radius: 14px; border: 1.5px solid #6F8A8E; padding: 0 14px; font: 500 16px 'Schibsted Grotesk', system-ui, sans-serif; color: #0F2A30; background: #FFFFFF">
+    <button type="button" style="min-height: 52px; border-radius: 14px; border: 0; background: #0F2A30; color: #FFFFFF; font: 700 17px 'Schibsted Grotesk', system-ui, sans-serif">Next</button>
+  </div>
+  <p style="margin: auto 20px 18px; font-size: 14px; line-height: 1.45">Asha sees your answers in the morning. Contact details are shared only if you both say yes. Never send money or ID here.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":980}}'>
+class Component extends DCLogic {
+state = { pick: 'After 11 PM' };
+renderVals() {
+  return { opts: ['Before 10 PM', 'After 11 PM', 'After midnight', 'No fixed time'].map((label) => {
+    const on = this.state.pick === label;
+    return { label, on, bg: on ? '#0F2A30' : '#FFFFFF', ink: on ? '#FFFFFF' : '#0F2A30', line: on ? '#0F2A30' : '#6F8A8E', pick: () => this.setState({ pick: label }) };
+  }) };
+}
+}
+</script>
+</body>
+</html>

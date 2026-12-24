@@ -1,0 +1,15 @@
+node_modules
+.next
+.env
+.env.*
+*.log
+.DS_Store
+test-results
+playwright-report
+.data
+.claude/settings.local.json
+.cache
+.next-*
+next-env.d.ts
+*.tsbuildinfo
+report/tmp
