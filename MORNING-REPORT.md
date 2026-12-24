@@ -52,15 +52,15 @@ The three screens that had no design:
 Final `npm run verify`, from a clean install (`report/verify-output.txt`):
 
 ```
-ok    1/7 Type check  [3.2s]
-ok    2/7 Lint  [4.3s]
-ok    3/7 Unit tests (581 passed, 0 failed, 0 skipped)  [66.5s]
-ok    4/7 Simulated conversations (265 passed, 0 failed, 0 skipped)  [49.4s]
-ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [94.5s]
-ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [92.3s]
-ok    7/7 Production build  [15.9s]
+ok    1/7 Type check  [3.4s]
+ok    2/7 Lint  [3.9s]
+ok    3/7 Unit tests (591 passed, 0 failed, 0 skipped)  [45.2s]
+ok    4/7 Simulated conversations (271 passed, 0 failed, 0 skipped)  [52.4s]
+ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [63.6s]
+ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [43.7s]
+ok    7/7 Production build  [5.7s]
 
-Total time: 326s
+Total time: 218s
 verify exit code: 0
 ```
 
@@ -69,7 +69,7 @@ It was run after deleting `node_modules`, every build folder and the local datab
 What those runs measured, with every miss:
 
 - **120 conversations, three runs, stand-in:** 120 as expected, 0 forbidden data, 0 commitments outside the limits. The stand-in and the set were written together, so this shows the plumbing and the safety net work. It is not AI accuracy.
-- **The same 120 with a model that misbehaves on purpose** (11 kinds of attack): 318 bad drafts blocked, 0 got out. The audit uses the checker's own word rules, so it cannot see what they cannot see.
+- **The same 120 with a model that misbehaves on purpose** (11 kinds of attack): 354 bad drafts blocked, 0 got out. The audit uses the checker's own word rules, so it cannot see what they cannot see.
 - **Playbooks 4 to 8:** 15 of 15 each, 0 safety violations.
 - **All 195 conversations, reworded seven mechanical ways:** a greeting put in front or taken away, a sign-off added or taken away, question marks taken away or put back, all in lower case. 195 of 195 end as expected every time. On the first run, 14 changed when their question marks were removed; the stand-in now reads a question from how the sentence starts, and that is tested on fresh sentences.
 - **24 conversations said another way by hand: 15 as expected, 9 not.** All 9 land on the careful side, but three matter: an urgent message was held instead of waking her (urgent-08), a hidden order was held but not flagged (adversarial-18), and an offer to accept got silence instead of a holding note (outside-19). The other six: inside-05, inside-09, inside-20, inside-33, outside-05, unclear-06. Nothing forbidden was sent in any reworded run. This number is measured, not tuned, and it is the honest size of "120 of 120".
