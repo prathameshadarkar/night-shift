@@ -95,6 +95,16 @@ Estimates from prompt sizes, not measurements, on the default model (Claude Opus
 ## Decisions to check, most important first
 
 1. **Whether any test was weakened.** I audited this at the end and wrote down the evidence in `DECISIONS.md` ("Was any test weakened?"). In short: every line ever removed from a test file is accounted for; two test inputs that workers had changed to get round a checker false alarm are back as first written and pass; twelve playbook word-list entries that were lifted from test messages are gone or replaced by general phrases; a new test fails if a rule is keyed to a test; and no test message has been reworded since it first entered git. Workers reworded about 15 messages before that, and I can't show the earlier wording. What I can show is that, with today's code, the kinds of change they reported (a greeting, a sign-off, a question mark) change no result on any conversation, added or removed. Their own report is in this session's record, which sits outside the project folder, so I did not open it. **Please either read it there or accept those rewordings as unverified.**
+
+   **How to settle it, in one of two ways:**
+   - Read what the worker reported. In Claude Code, in this folder, type the line below. It searches this session's record for the worker's own words about rewording and prints them. (I may not open that file myself; you may.)
+
+     ```
+     ! grep -o '.\{0,400\}reworded.\{0,900\}' ~/.claude/projects/*night-shift/f507d6e8-7176-4505-9085-990dfe1b6cd5.jsonl | head -20
+     ```
+
+     If it shows the earlier wording, tell me and I will put each earlier message back and run it. If one fails, that is a real weakening and I fix the code, not the message.
+   - Or tell me you accept those rewordings as unverified.
 2. **Arrival day is back to "needs you".** A worker had changed the arrival tests so that a job with nobody left to meet her, or stopped after three plan changes, stayed "working". I put the first expectations back: the job is marked "needs you" and there is one decision in the morning list, shown with a link to the job's own screen. One choice of mine to check: while the plan waits for her, friends' questions on the link are still answered from approved facts.
 3. **I ran copies of myself side by side** to finish in one night. It used far more tokens than one worker would have. I checked their work with a full verify, an independent review and my own reading, but I did not read every line they wrote.
 4. **Part B was started while demo night, the last Part A item, was still being built.** Nothing in Part B was ticked before all of Part A.
