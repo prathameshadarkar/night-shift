@@ -8,7 +8,7 @@
   "counterpart": "student health office",
   "matchWords": ["insurance", "vaccine", "vaccines", "vaccination", "immunization", "immunisation", "student health", "waive", "waiver"],
   "words": {
-    "insurer_name": ["who is your insurance with", "insurance company", "insurance provider", "insurer", "who insures you", "name of your plan"],
+    "insurer_name": ["insurance with", "insured with", "insurance company", "insurance provider", "insurer", "who insures you", "name of your plan"],
     "vaccine_history": ["which vaccines", "what vaccines", "vaccines you have had", "vaccines have you had", "vaccination history", "immunization history", "immunisation history", "shots you have had"]
   },
   "sample": {

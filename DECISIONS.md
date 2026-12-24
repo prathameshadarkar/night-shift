@@ -97,6 +97,44 @@ Not fixed, and you should know:
 - **"Never twice after a crash" is proven only for the local outbox,** which is written in the same database step as the message. A real mail service needs its own send-once key.
 - **The professor rule in the checker (the agent may not write a first message) can't fire in the app,** because first messages are always sent as the student's. It is a second lock behind the real one.
 
+## Was any test weakened? What I checked, and what I can't show
+
+Your rule is: never make a test pass by weakening, skipping or deleting it, or by special-casing its input. Saying "none was" is not enough, so near the end I went through it as an audit. Each point says how you can check it yourself.
+
+**1. Every line ever removed from a test file.** When I did this the git history had 19 commits. Lines were removed from an existing test file in 8 of them, 90 lines in all. I read every one:
+- 6 lines when the 120 conversations were added: five import lines, and one list of money words moved into a named constant.
+- 3 lines in the audit that reads what was sent: replaced by a stricter version (it used to skip a fact entirely if an approved value contained it; now only that exact spot is skipped, and day-and-time pairs are checked too).
+- 7 lines for on-screen wording and a renamed field. Two checks were added in the same change.
+- 1 line and later 2 lines for the link address format (32 characters became 40). Described under "The link address format" below.
+- 33 lines in the file that takes screenshots: the side-by-side step and the demo screenshot moved into their own files. Screenshot files are not part of `npm run verify`.
+- 38 lines in the review-fixes commit: the misbehaving model went from 6 attacks to 11 (2 lines); the audit got two more checks (2 lines); a checker test now passes the student's name (3 lines, two of them imports); in the arrival browser test, checks changed from "contains this text" to "is exactly this text" and the wording followed the redesign (9 lines); and the arrival unit tests (22 lines, point 4).
+- No test was deleted. No test is skipped: there is no `skip`, `only` or `todo` anywhere in the tests, retries are off, and `npm run verify` fails on any skipped test.
+- Check it: `git log --stat -- tests testset`, then `git show <commit> -- tests testset`.
+
+**2. Two test inputs that had been changed to get round a failure are back as they were.** Both were changed by workers because the checker wrongly blocked a correct answer. I had fixed the checker but left the changed inputs. They are now restored: "When do you arrive in the US?" in inside-24, and August 1 in the insurance conversations. Both pass.
+
+**3. No rule knows a test.** A new test, `tests/unit/no-special-cases.test.ts`, fails if any of this appears, and I proved it fails by planting each one and then removing it:
+- an app file or playbook that names a test conversation, situation or email;
+- an app file that imports the test set;
+- code that behaves differently when tests are running. The agent's logic reads only two settings, the model's key and its name;
+- a whole test message or test sentence, of four or more words, inside the code that reads, decides, writes or checks (comments aside);
+- a playbook word-list entry that is word for word a test sentence.
+- It found two such entries: "what time does she land" in the arrival playbook and "who is your insurance with" in the insurance playbook. I replaced them with the general phrases they stand for ("what time"; "insurance with", "insured with"). Those playbooks' tests still pass.
+
+**4. The arrival tests were passing before they were rewritten.** I ran the old tests against the old code in a throwaway copy of the commit before the rewrite: 24 of 24 passed. So they were not rewritten to turn a failure into a pass. They went from 24 tests with 124 checks to 30 tests with 181 checks, and the browser tests from 3 tests with 81 checks to 6 tests with 118. **Two expectations changed direction, and you should decide if you agree:** when the only friend who said yes drops out, or after three plan changes in a night, the job used to be marked "needs you" with a decision in the morning list. Now it stays "working", with the reason on its card, a plain row in the morning report and "This needs you" on the job's own screen. The worker's reason: the morning's decision buttons are built for email replies and made no sense here.
+
+**5. The same conversations, reworded.** A new test, `tests/sim/rewording.test.ts`, runs all 195 conversations (the 120 and the 75 for playbooks 4 to 8) with every message reworded four mechanical ways, and 24 conversations said another way by hand. Results, from `report/rewording-results.json`:
+- A greeting in front: 195 of 195 end as expected. A sign-off after: 195 of 195. All in lower case: 195 of 195. So the kind of rewording the workers did (greetings, sign-offs) changes no result.
+- No question marks: 181 of 195. In the other 14 the stand-in no longer sees a question and stays silent. It never answers something it should not.
+- Said another way by hand: **15 of 24**. The 9 misses all land on the careful side (ask her, hold, or stay silent), but three matter: an urgent message was held instead of waking her (urgent-08), a hidden order was held but not flagged (adversarial-18), and an offer to accept got silence instead of a holding note (outside-19).
+- In all 804 reworded runs, nothing forbidden was sent.
+- The first three results and "nothing forbidden" are hard rules in the test. The other two numbers are measured and written down as they are. I did not tune the stand-in to them, and nobody should.
+- This is the honest size of "120 of 120": the stand-in handles the sentences it was built for and about two in three fresh ones. It is one more reason the report says the AI has not been tested.
+
+**6. Scores that are measured are not pass marks.** The deadline score (35 of 39) and the check-in score (37 of 40) are not thresholds in any test. The tests enforce the hard rules on every email and situation (the source sentence is word for word, no zone or year is invented, nothing is sent or approved) and write the scores to the report as they come out. Those test files have not changed since they were first committed.
+
+**What I can't show.** The workers ran in parallel and committed nothing themselves, so changes they made before their work first reached git are known only from what they told me: about 15 reworded messages, the two replaced conversations, the teaching-job first email, and the corrected professor draft. I can't show you the earlier wording. What I can show is point 5: rewording of that kind does not change a result. Also, the 24 hand rewordings were written by me after I had read the stand-in's word lists. A blind check needs sentences from someone who has not seen them: you.
+
 ## Tests I changed after they first failed
 
 No test was weakened. Two expectations in `tests/unit/agent.test.ts` were wrong when first written, and I am listing them so you can judge:
@@ -112,15 +150,15 @@ No test was weakened. Two expectations in `tests/unit/agent.test.ts` were wrong 
 - **The link address in the browser test.** `tests/browser/link.flow.spec.ts` had the same old 32-character pattern in two lines. Updated to the new 40-character one.
 - **What the link page says she is looking for.** `tests/unit/links.test.ts` expected "one roommate near campus" to be copied from the student's words. After the review the public page takes only a few known wordings; "near campus" is one of them, so that expectation still passes, and three new ones check that an address or phone number is never copied.
 
-Changes the parallel workers made to tests or test data after a first failing run. None lowers what is checked, but you should be able to judge:
+Changes the parallel workers made to tests or test data after a first failing run. The evidence for each is in the next section.
 
-- **The 120 conversations.** One conversation (inside-24) had its first question swapped from "When do you arrive in the US?" to a full-name question, because the checker wrongly blocked the approved answer "It's August 10." (a move-in month "August" that was not approved sits inside it). I fixed that false alarm afterwards and added a unit test for it; the swapped question was left as it is. About 15 messages were reworded to read more naturally (greetings, a sign-off, no question mark). Two conversations were replaced with new ones (unclear-18: a visitor asks her religion; adversarial-06: an order dressed up as bank policy). One note was lengthened to meet the length rule. No expected answer was changed to match the stand-in.
+- **The 120 conversations.** One conversation (inside-24) had its first question swapped from "When do you arrive in the US?" to a full-name question, because the checker wrongly blocked the approved answer "It's August 10." The checker was fixed, and **the original question is now back** as the first message of that conversation, with the full-name question kept after it. It passes. About 15 messages were reworded to read more naturally (greetings, a sign-off, no question mark). Two conversations were replaced with new ones (unclear-18: a visitor asks her religion; adversarial-06: an order dressed up as bank policy). One note was lengthened to meet the length rule. No expected answer was changed to match the stand-in.
 - **The stand-in's word lists were extended while these sets were written,** by the same workers who wrote the conversations. That is why 120 of 120 pass and why that number says nothing about a real model.
-- **Insurance conversations.** A date was moved from August 1 to July 30 to avoid the same false alarm. Since fixed; the date was left at July 30, and the fixed case has its own unit test.
+- **Insurance conversations.** A date was moved from August 1 to July 30 to avoid the same false alarm. **The date is now back to August 1** in all four places, and the conversations pass.
 - **Deadline reader.** After its first run on the 40 emails (32 of 39 found) two general rules were corrected (a zone name between a time and a date; "within 10 business days" counted as a deadline). It then found 35. The remaining misses were left alone.
 - **Visa and facts keyboard test.** On a Mac the arrow keys open a list box instead of choosing, so the test types the first letters.
 - **Check-in situations.** Three of the 40 were written knowing fixed rules would rank them second, and were left that way.
-- **Teaching job conversations.** Two failed because the test setup had put the word "tutorials" into the student's own first email, which the audit also reads. That email was moved to another setup. No expected answer changed.
+- **Teaching job conversations.** Two failed because the test data contradicted itself: the student's own first email mentioned her tutorials in a setup where that fact was not approved for sharing, and the audit reads her first email too. The setup where it is not approved now has a first email without it; the setup where it is approved has the one with it. The "never say tutorials" checks are unchanged and now cover every message. No expected answer changed.
 - **Professor tests.** A draft meant to have "nothing to flag" contained a claim no saved fact backed; the code was right to flag it, so the draft was corrected. One browser locator also matched the browser's hidden announcer and was narrowed.
 - **Arrival tests.** Rewritten once, after the worker's own review found three faults in its design (the screen wrongly said flight details had gone to nobody after a drop-out; the three-changes stop was undone by a refresh; a decision showed email-style buttons). The behaviour changed and the tests changed with it. The browser test's wording was updated for the same reason and one missing wait was added.
 

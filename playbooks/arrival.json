@@ -11,7 +11,7 @@
     "arrival_airport": ["which airport", "what airport", "airport"],
     "arrival_date": ["what day", "which day", "what date", "which date", "when does she land", "when is she landing", "when does he land", "when do they land"],
     "luggage": ["how many bags", "how much luggage", "luggage", "suitcases", "bags is she bringing"],
-    "flight_details": ["flight number", "what flight", "which flight", "what time does she land", "what time is her flight", "what time does her flight", "landing time", "terminal", "flight details"],
+    "flight_details": ["flight number", "what flight", "which flight", "what time", "landing time", "terminal", "flight details"],
     "first_night": ["where is she staying", "where will she stay", "where is she sleeping", "staying the first night"]
   },
   "sample": null,

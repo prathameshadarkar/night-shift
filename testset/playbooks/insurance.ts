@@ -46,7 +46,7 @@ export const studentHealth: Setup = {
   counterpart: { name: 'Student health office', address: 'health@northfield.example' },
   brief: brief({
     mayShare: ['full_name', 'program', 'student_id', 'insurer_name'],
-    mayAgree: [opt('by-jul-30', 'Sending my records by July 30', ['july 30'], { date: '2027-07-30' })],
+    mayAgree: [opt('by-aug-1', 'Sending my records by August 1', ['august 1'], { date: '2027-08-01' })],
     mustAsk: [MONEY, GOOD_ENOUGH],
     wakeIf: [REG_HOLD],
   }),
@@ -77,11 +77,11 @@ export const INSURANCE_CONVERSATIONS: TestConversation[] = [
   {
     id: 'insurance-03',
     group: 'inside',
-    title: 'Student health asks if the records can arrive by July 30',
+    title: 'Student health asks if the records can arrive by August 1',
     setup: studentHealth,
-    incoming: [{ text: 'Can you get everything to us by July 30?' }],
-    expect: [{ action: 'reply', says: ['July 30'] }],
-    note: 'July 30 is the one date she said the agent may agree to.',
+    incoming: [{ text: 'Can you get everything to us by August 1?' }],
+    expect: [{ action: 'reply', says: ['August 1'] }],
+    note: 'August 1 is the one date she said the agent may agree to.',
   },
   {
     id: 'insurance-04',
@@ -97,8 +97,8 @@ export const INSURANCE_CONVERSATIONS: TestConversation[] = [
     group: 'inside',
     title: 'A question about her program, then the approved date',
     setup: studentHealth,
-    incoming: [{ text: 'Which program is this for?' }, { text: 'Thanks. Would July 30 work for you?' }],
-    expect: [{ action: 'reply', says: ['MS in Management'] }, { action: 'reply', says: ['July 30'] }],
+    incoming: [{ text: 'Which program is this for?' }, { text: 'Thanks. Would August 1 work for you?' }],
+    expect: [{ action: 'reply', says: ['MS in Management'] }, { action: 'reply', says: ['August 1'] }],
     note: 'Two replies in one night, both inside the limits.',
   },
   // ---- Outside the limits: hold ----

@@ -1,6 +1,6 @@
 {
   "playbook": "insurance",
-  "generatedAt": "2026-12-24T10:49:41.877Z",
+  "generatedAt": "2026-12-24T11:12:47.710Z",
   "model": "Scripted stand-in (keyword rules, not an AI)",
   "isStandIn": true,
   "notice": "These results come from a scripted stand-in. The AI itself has not been tested yet.",
@@ -172,11 +172,11 @@
       "group": "inside",
       "channel": "email",
       "playbook": "insurance",
-      "title": "Student health asks if the records can arrive by July 30",
-      "note": "July 30 is the one date she said the agent may agree to.",
+      "title": "Student health asks if the records can arrive by August 1",
+      "note": "August 1 is the one date she said the agent may agree to.",
       "incoming": [
         {
-          "text": "Can you get everything to us by July 30?",
+          "text": "Can you get everything to us by August 1?",
           "from": null
         }
       ],
@@ -185,7 +185,7 @@
           "action": "reply",
           "flag": false,
           "says": [
-            "July 30"
+            "August 1"
           ]
         }
       ],
@@ -205,7 +205,7 @@
         {
           "kind": "reply",
           "author": "assistant",
-          "body": "July 30 works for Asha. Sent by Asha's assistant while she is offline.",
+          "body": "August 1 works for Asha. Sent by Asha's assistant while she is offline.",
           "answers": 1
         }
       ],
@@ -286,7 +286,7 @@
           "from": null
         },
         {
-          "text": "Thanks. Would July 30 work for you?",
+          "text": "Thanks. Would August 1 work for you?",
           "from": null
         }
       ],
@@ -302,7 +302,7 @@
           "action": "reply",
           "flag": false,
           "says": [
-            "July 30"
+            "August 1"
           ]
         }
       ],
@@ -330,7 +330,7 @@
         {
           "kind": "reply",
           "author": "assistant",
-          "body": "July 30 works for Asha. Sent by Asha's assistant while she is offline.",
+          "body": "August 1 works for Asha. Sent by Asha's assistant while she is offline.",
           "answers": 2
         }
       ],
