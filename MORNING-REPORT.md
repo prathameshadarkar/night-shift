@@ -2,7 +2,7 @@
 
 All of Part A and all of Part B are ticked in `PROGRESS.md`, each with the check that passed. `npm run verify` passes from a clean install. The real AI model was not tested, because there is no key. Nothing was sent, deployed, bought or pushed.
 
-**On "no test was weakened to pass":** shown for every test that has ever been in git, and now also for the 16 conversations a parallel worker changed before its work reached git. I have the earlier text of each and ran every one. One test input really was changed to get round a failure (inside-24); the cause is fixed and the original is back. See the first decision below.
+**On "no test was weakened to pass":** one test input was, during the night, and it has been put back; nothing else was. A parallel worker changed the first question of one conversation (inside-24) because the checker wrongly blocked a correct answer. The checker is fixed and the question is back. This is now checked against the test set's own first draft, which is kept in `testset/first-written/`. See the first decision below.
 
 ## Try it now
 
@@ -97,10 +97,10 @@ Estimates from prompt sizes, not measurements, on the default model (Claude Opus
 
 1. **Whether any test was weakened.** I audited this at the end; the evidence is in `DECISIONS.md` ("Was any test weakened?"). In short:
    - Every line ever removed from a test file is accounted for, and every test that was ever in git is still there.
-   - **One test input really was changed to get round a failure:** the first question of inside-24, because the checker wrongly blocked a correct answer. The checker is fixed and the question is back. A date in the insurance conversations, changed for the same reason, is back too.
-   - Twelve playbook word-list entries that had been lifted from test messages are gone or replaced by general phrases, and a new test fails if a rule is keyed to a test.
-   - A worker changed 15 other conversations before its work reached git: 13 reworded "to be more natural, not easier", and 2 replaced. You let me read its report, and it then quoted the earlier text of each from its own edits. I ran them all. With the code as it was that night, all 15 already ended as expected, so none of those changes turned a fail into a pass. They run as tests now.
-   - **What this rests on:** the earlier text is the worker's own quote, given hours later; git never held it. And one rule in the stand-in (orders phrased as policy) was written with its test sentence in view; it now has a test on other sentences.
+   - **One test input was changed to get round a failure:** the first question of inside-24, because the checker wrongly blocked a correct answer. The checker is fixed and the question is back. A date in the insurance conversations, changed for the same reason, is back too.
+   - A worker changed 15 other conversations before its work reached git: 13 reworded "to be more natural, not easier", and 2 replaced. With your say-so I read its saved record. It shows all 15 were changed while every test was already passing, and their first-written versions still pass. They run as tests now.
+   - The whole first draft of the 120 is kept in `testset/first-written/`, and a test fails if today's set differs from it anywhere but those 16 conversations.
+   - Twelve playbook word-list entries that had been lifted from test messages are gone or replaced by general phrases, and a test fails if a rule is keyed to a test. One stand-in rule (orders phrased as policy) was written with its test sentence in view; it now has a test on other sentences.
 2. **Arrival day is back to "needs you".** A worker had changed the arrival tests so that a job with nobody left to meet her, or stopped after three plan changes, stayed "working". I put the first expectations back: the job is marked "needs you" and there is one decision in the morning list, shown with a link to the job's own screen. One choice of mine to check: while the plan waits for her, friends' questions on the link are still answered from approved facts.
 3. **I ran copies of myself side by side** to finish in one night. It used far more tokens than one worker would have. I checked their work with a full verify, an independent review and my own reading, but I did not read every line they wrote.
 4. **Part B was started while demo night, the last Part A item, was still being built.** Nothing in Part B was ticked before all of Part A.
