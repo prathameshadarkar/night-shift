@@ -54,15 +54,15 @@ The three screens that had no design:
 Final `npm run verify`, from a clean install (`report/verify-output.txt`):
 
 ```
-ok    1/7 Type check  [3.9s]
-ok    2/7 Lint  [5.8s]
-ok    3/7 Unit tests (599 passed, 0 failed, 0 skipped)  [69.7s]
-ok    4/7 Simulated conversations (296 passed, 0 failed, 0 skipped)  [63.2s]
-ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [68.5s]
+ok    1/7 Type check  [3.1s]
+ok    2/7 Lint  [3.4s]
+ok    3/7 Unit tests (599 passed, 0 failed, 0 skipped)  [32.6s]
+ok    4/7 Simulated conversations (296 passed, 0 failed, 0 skipped)  [46.4s]
+ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [64.0s]
 ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [42.0s]
 ok    7/7 Production build  [5.5s]
 
-Total time: 259s
+Total time: 197s
 verify exit code: 0
 ```
 
