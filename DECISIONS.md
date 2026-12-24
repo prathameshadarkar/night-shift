@@ -75,7 +75,7 @@ One line each, with why. Most important first within each group. Check the ones 
 
 Near the end I had a fresh copy of myself, with no knowledge of how the code was written, read the whole project as a sceptical stranger. It found 14 problems. All are listed here because several were real.
 
-Fixed, each with a test:
+Fixed. Eleven of these thirteen have their own tests. The two marked "no test" were checked by hand:
 - **Agreements and promises the keyword rules missed.** "Asha is happy to accept", "Asha agrees to the revised lease", "The deposit will be paid on Monday", "Yes, she can come in person instead, and Monday is fine". The rules now know the student by name, check each sentence that agrees to something on its own, and block any promise ("she can…", "Asha will…") that names no approved option or fact.
 - **Times and days in other spellings.** "Thursday at 2" with no AM or PM, "the 21st" on its own, "the 500 deposit", "five hundred dollars".
 - **Locked numbers away from their keyword.** "Passport No. K7302910", "Her account number at HDFC is 12345678", "123 45 6789".
@@ -84,11 +84,11 @@ Fixed, each with a test:
 - **"Stop everything" was lifted without a word** when a new job was approved, and jobs already marked done were not stopped. Approving is now refused while the stop is on, and done jobs are stopped too.
 - **A stranger could settle a job.** If the model answered an unknown sender's "Confirmed, no reply needed" with "nothing to answer, goal met", the job was marked done and the deadline moved. Nothing an unknown sender writes can now settle a job, change the plan or be remembered.
 - **The model was given the student ID while drafting the first email,** although its switch starts off. It now sees only facts that are on to start with.
-- **"Start over" wiped the record of money spent,** which would have reset the spending cap. The record is now kept.
+- **"Start over" wiped the record of money spent,** which would have reset the spending cap. The record is now kept. (No test: checked by reading the code. It can only matter once a real key is in use.)
 - **The six invented link visitors could be impersonated** by anyone holding the link, because their keys were predictable. They are now built from an id no page shows.
 - **A blocked person could erase the block** by asking to delete their answers. Their answers go; the block and the flag stay.
 - **The student's own words were copied onto the public link page.** A goal like "near my flat at 14 Carter Road" would have been shown to everyone. Only a plain wording of a known shape is used now.
-- **"Remind me at 9 PM" only changed its own label.** The check-in now puts that item first and says she asked for it.
+- **"Remind me at 9 PM" only changed its own label.** The check-in now says she asked for it. (No test: I pressed it in the running app, skipped to 9 PM, and saw "You asked me this morning to remind you now." on the card.)
 
 Not fixed, and you should know:
 - **(check) Word rules will always miss some phrasing.** The reviewer's examples are closed, but the approach is a list of patterns. Before any real email, the stronger design is to let the agent write only from approved words: approved fact values, approved options, and a small fixed vocabulary. Anything else is blocked by construction.

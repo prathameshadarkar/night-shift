@@ -13,7 +13,7 @@ npm run dev
 Open http://localhost:3000. It opens on Thursday 9 PM, the evening check-in of an invented student, Asha.
 
 1. Tap **Look it over** on the first card. The box already holds a short version of the request. Replace it with: `Ask the registrar if I can submit my final transcript on Monday. My college releases it on Saturday.` Tap **Make a plan**, then **Set my limits**, switch on **Student ID number**, then **Approve and go to sleep**.
-2. In the **Simulation** bar (top of the page on a phone, right-hand side on a laptop) press **Skip to morning**. Time only moves when you skip.
+2. In the **Simulation** bar (right-hand side on a laptop; on a phone, tap **Controls** at the top) press **Skip to morning**. Time only moves when you skip. You land on the morning report: "One decision needs you".
 3. On the morning report tap **Ask for a secure upload link**, then **Send this as me**.
 4. The public demo is at `/demo`. Test results are at `/results`. The other screens are linked from the Simulation bar.
 
@@ -37,6 +37,9 @@ The three screens that had no design:
 - **The AI is a stand-in.** Keyword rules and templates. It reads only the kinds of sentences it was built for.
 - **The checker is a list of word rules, and word rules miss things.** An independent review found a dozen phrasings that slipped through. Those are fixed and tested, but there will be others. Do not connect real email until this is redesigned (see "What to do next").
 - **No sign-in.** Anyone who can reach the running app is Asha. Keep it on your own machine.
+- **A friend link's limits follow a browser cookie.** A blocked visitor can come back in a private window as someone new, and a script could use up a link's allowance.
+- **"Never sent twice after a crash" is proven only for the local test outbox.** A real mail service needs its own send-once key.
+- **One checker rule can't fire in the app:** "the agent may not write a first message to a professor". First messages always go out as the student's own, so the rule is a second lock behind that.
 - **Playbooks 4 to 8 are not in demo night.** The brief asks for that. Utilities handles the landlord by email and a call plan, not all three sides.
 - **Bank finder has invented banks and no map.** The "10 banks checked by hand" test was not done: there is no live data to check.
 - **Visa: only three official links could be checked.** The State Department site refused the automated check, so those steps name the site instead of linking.
@@ -78,7 +81,7 @@ What those runs measured, with every miss:
 
 No. `.env.local` does not exist, so no model was called and **$0 was spent**. The adapter for the real model is written, with a $5 cap enforced before every call, and has only been run against a fake. Nothing yet runs the 120 conversations against a real model: that switch is not built.
 
-Estimates from prompt sizes, not measurements, on the default model (Claude Opus 5.6): about $0.05 a reply, $0.14 a conversation, $0.17 per student per day. One pass of the 120 would cost about $7, which is over the $5 cap.
+Estimates from prompt sizes, not measurements, on the default model (Claude Opus 5.6): about $0.05 a reply, $0.14 a conversation, $0.17 per student per day. One pass of the 120 would cost about $7, which is over the $5 cap. One thing to change before a key goes in: the handoff screen asks the model for its question each time you pause typing, which would cost a little on every pause.
 
 ## Skipped, and why
 
@@ -87,7 +90,7 @@ Estimates from prompt sizes, not measurements, on the default model (Claude Opus
 
 ## Decisions to check, most important first
 
-1. **I ran copies of myself side by side** to finish in one night. It used far more tokens than one worker would have.
+1. **I ran copies of myself side by side** to finish in one night. It used far more tokens than one worker would have. I checked their work with a full verify, an independent review and my own reading, but I did not read every line they wrote.
 2. **Part B was started while demo night, the last Part A item, was still being built.** Nothing in Part B was ticked before all of Part A.
 3. **The checker stays a word-rule checker tonight.** I fixed what the review found and wrote down what it can't do.
 4. **The default real model is Claude Opus 5.6.** The docs say it needs 30-day data retention on the account.
