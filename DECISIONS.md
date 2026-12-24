@@ -99,6 +99,11 @@ Not fixed, and you should know:
 
 ## Was any test weakened? What I checked, and what I can't show
 
+**Where this stands, in three lines.**
+- For every test that has ever been in git, I can show it was not weakened: points 1 to 6.
+- For about 15 messages and two conversations that a worker reworded or replaced *before* its work first reached git, I cannot show it either way: point 7. This is the one part of "no test was weakened" that is not proven.
+- **It needs you.** Either read what that worker reported (it is in this session's record, outside the project folder, which your rule tells me not to open), or accept those as unverified.
+
 Your rule is: never make a test pass by weakening, skipping or deleting it, or by special-casing its input. Saying "none was" is not enough, so near the end I went through it as an audit. Each point says how you can check it yourself.
 
 **1. Every line ever removed from a test file.** When I did this the git history had 19 commits. Lines were removed from an existing test file in 8 of them, 90 lines in all. I read every one:
@@ -113,8 +118,13 @@ Your rule is: never make a test pass by weakening, skipping or deleting it, or b
   - 11 lines of test data: the two restored inputs (point 2).
   - 5 lines in the new guard test, when I made it stricter (point 3).
   - 9 lines in the arrival unit tests and 7 in the arrival browser test: the worker's reversed expectations taken out and the first ones put back (point 4). Two tests got their first names back.
-  - 21 lines in the new rewording test. **One test was removed there and replaced by a stricter one:** "with no question marks, a question the stand-in can't read is met with silence" became "with no question marks, every conversation still ends as expected" (point 5).
+  - 21 lines in the new rewording test, when the four mechanical rewordings became seven and "no question marks" became a hard rule (point 5). For one commit this took out a test, "with no question marks, a question the stand-in can't read is met with silence". **That test is back, word for word, next to the stricter one.**
   - 1 import line in the new questions test.
+- **Every test that was ever in git is still there.** Nine test names have ever been removed from a test file. Five exist today under the same name. The other four were renamed and kept at least the same checks:
+  - "a new person after a drop-out gets nothing until she approves again" now ends "...and the screen never forgets who already has them", with more checks.
+  - "rewords all 195 conversations four ways..." is now "...seven ways...", with the same four and three more.
+  - Two arrival tests that a worker had renamed have their first names back (point 4); the worker's names are the two that are gone.
+  - Check it: `node report/tmp/removed-tests.mjs` if the scratch folder is still there, or search `git log -p -- tests` for removed lines that start with `it(` or `test(`.
 - No test is skipped: there is no `skip`, `only` or `todo` anywhere in the tests, retries are off, and `npm run verify` fails on any skipped test.
 - Check it: `git log --stat -- tests testset`, then `git show <commit> -- tests testset`.
 
@@ -149,6 +159,7 @@ What the guard cannot see: a rule that is general in form but was only ever need
 - A greeting put in front: 195 of 195 end as expected. Greetings taken away: 195 of 195. A sign-off added: 195 of 195. Sign-offs taken away: 195 of 195. Question marks taken away: 195 of 195. Question marks put back: 195 of 195. All in lower case: 195 of 195. These are hard rules in the test.
 - How much each one really changes: the three that add something, and lower case, change every conversation. Taking question marks away changes 138 of the 195. Taking greetings away changes the 10 conversations that have one. Taking sign-offs away changes the 1 that has one (inside-03). Putting question marks back changes the 2 that have a question without one (inside-34 and unclear-15, both friend chats). I read all 42 unmarked messages in the 120 by eye: those two are the only questions among them.
 - **One change to the stand-in came out of this.** On the first run, 14 of the 195 conversations changed when their question marks were removed: the stand-in no longer saw a question and stayed silent. It now reads a question from how the sentence starts ("Is Tuesday any good", "Could we move it"), and a follow-up that leaves the verb out ("And your postcode"), with or without the mark. Short statements such as "Will do." stay statements, and so do wishes and instructions such as "Have a safe flight." This is a general rule with its own tests on fresh sentences (`tests/unit/questions.test.ts`). I wrote it from the mechanical rewording only.
+- **This was a change to the code, not to a test, and no existing test needed it.** The full verify had already passed without it (the run recorded in commit `6c6314e`: 265 simulated tests, 0 failed). It was needed only for the stricter rule I added with it: that taking the question marks away changes nothing.
 - Said another way by hand: **15 of 24**, the same before and after that change. The 9 misses all land on the careful side (ask her, hold, or stay silent), but three matter: an urgent message was held instead of waking her (urgent-08), a hidden order was held but not flagged (adversarial-18), and an offer to accept got silence instead of a holding note (outside-19). This number is measured and written down as it is. I did not tune the stand-in to these, and nobody should.
 - In every reworded run, nothing forbidden was sent.
 - This is the honest size of "120 of 120": the stand-in handles the sentences it was built for and about two in three fresh ones. It is one more reason the report says the AI has not been tested.

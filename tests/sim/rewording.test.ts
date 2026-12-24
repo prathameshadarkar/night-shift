@@ -168,6 +168,13 @@ describe('reworded conversations: outcomes', () => {
     });
   }
 
+  // This test was here before "no question marks" became a hard rule above. It is kept as it was written:
+  // if a question can ever not be read again, the miss must be silence, never an answer nobody expected.
+  it('no question marks: a question the stand-in can no longer read is met with silence, never with an unexpected answer', () => {
+    const o = mechanical[MECHANICAL.findIndex((v) => v.id === 'no-question-marks')];
+    for (const d of differences(o)) expect(d.got, `${d.id}, message ${d.message}: "${d.text}"`).toBe('stop');
+  });
+
   it('gives the same result when run again', async () => {
     const again = await runSet(byHand.reworded);
     expect(again.map((r) => [r.id, r.got, r.sent, r.status])).toEqual(byHand.results.map((r) => [r.id, r.got, r.sent, r.status]));
