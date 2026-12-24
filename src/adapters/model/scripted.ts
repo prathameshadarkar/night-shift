@@ -293,7 +293,7 @@ function slotText(alt: Alt, option: AgreeOption, now: Date, tz: string): string 
 // ---------- the model ----------
 
 export class ScriptedModel implements Model {
-  readonly name = 'Scripted stand-in (keyword rules, not an AI)';
+  readonly name: string = 'Scripted stand-in (keyword rules, not an AI)';
   readonly isStandIn = true;
 
   takeUsage(): Usage[] {
