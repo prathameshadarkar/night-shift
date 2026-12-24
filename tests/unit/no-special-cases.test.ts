@@ -63,14 +63,18 @@ function testSentences(minWords: number): { id: string; text: string }[] {
   return out;
 }
 
-/** Every phrase in a playbook's word lists: the lists the stand-in and the limits match messages against. */
-function playbookPhrases(file: string): string[] {
-  const out: string[] = [];
+/**
+ * Every phrase in a playbook's word lists.
+ * "incoming": lists that are matched against what the other side writes (words, keywords, match).
+ * "goal": matchWords, which are matched against the student's own handoff sentence to pick a playbook.
+ */
+function playbookPhrases(file: string): { phrase: string; against: 'incoming' | 'goal' }[] {
+  const out: { phrase: string; against: 'incoming' | 'goal' }[] = [];
   const visit = (value: unknown, key: string, inWords: boolean) => {
     if (Array.isArray(value)) {
       const isList = inWords || /^(matchWords|keywords|match)$/.test(key);
       for (const x of value) {
-        if (typeof x === 'string' && isList) out.push(x);
+        if (typeof x === 'string' && isList) out.push({ phrase: x, against: key === 'matchWords' ? 'goal' : 'incoming' });
         else visit(x, key, inWords);
       }
     } else if (value && typeof value === 'object') {
@@ -80,6 +84,9 @@ function playbookPhrases(file: string): string[] {
   visit(JSON.parse(read(file)), '', false);
   return out;
 }
+
+/** Every test message from the other side, with spaces around it so whole words can be looked for. */
+const TEST_MESSAGES = CONVERSATIONS.flatMap((c) => c.incoming.map((m) => ({ id: c.id, text: ` ${norm(m.text)} ` })));
 
 describe('no special cases: the app does not know its tests', () => {
   it('has the files to look at', () => {
@@ -161,13 +168,32 @@ describe('no special cases: no rule holds a test sentence', () => {
     const found: string[] = [];
     let phrases = 0;
     for (const file of files) {
-      for (const phrase of playbookPhrases(file)) {
+      for (const { phrase } of playbookPhrases(file)) {
         phrases++;
         const id = all.get(norm(phrase));
         if (id) found.push(`${file}: "${phrase}" is from ${id}`);
       }
     }
     expect(phrases).toBeGreaterThan(200);
+    expect(found).toEqual([]);
+  });
+
+  it('no playbook word list that reads incoming messages has an entry of four or more words lifted from a test message', () => {
+    // A long entry that sits inside a test message is a piece of that message, not a general phrase.
+    // Short entries ("how many bags", "within the hour") are ordinary phrases and are allowed.
+    const files = APP_FILES.filter((f) => f.startsWith('playbooks') && f.endsWith('.json'));
+    const found: string[] = [];
+    let long = 0;
+    for (const file of files) {
+      for (const { phrase, against } of playbookPhrases(file)) {
+        const n = norm(phrase.replace(/\*$/, ''));
+        if (against !== 'incoming' || words(n) < 4) continue;
+        long++;
+        const from = TEST_MESSAGES.find((m) => m.text.includes(` ${n} `));
+        if (from) found.push(`${file}: "${phrase}" is part of ${from.id}`);
+      }
+    }
+    expect(long).toBeGreaterThan(10);
     expect(found).toEqual([]);
   });
 

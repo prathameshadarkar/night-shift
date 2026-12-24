@@ -8,7 +8,7 @@
   "matchWords": ["professor", "teaching assistant", "ta position", "ta job", "ta role", "research assistant", "grader", "course assistant"],
   "words": {
     "ta_experience": ["teaching experience", "have you taught", "taught before", "tutored", "tutoring experience", "graded before", "grading experience", "experience"],
-    "courses_done": ["courses have you taken", "relevant courses", "coursework", "which courses", "courses"],
+    "courses_done": ["relevant courses", "coursework", "which courses", "courses"],
     "gpa": ["gpa", "cgpa", "grade point average", "grades"],
     "weekly_hours": ["hours per week", "hours a week", "how many hours"],
     "semester": ["which semester", "which term", "fall or spring"]
@@ -40,7 +40,7 @@
       { "id": "pay", "label": "Anything about pay or hours", "keywords": ["stipend", "salary", "pay", "paid", "wage", "wages", "hourly rate", "hours per week", "hours a week", "tuition waiver", "compensation"] }
     ],
     "wakeIf": [
-      { "id": "today", "label": "They need an answer today", "keywords": ["by end of day today", "by the end of today", "by close of business today", "before we close today", "within the hour", "in the next hour"] }
+      { "id": "today", "label": "They need an answer today", "keywords": ["by the end of today", "by close of business today", "before we close today", "within the hour", "in the next hour"] }
     ]
   },
   "never": [

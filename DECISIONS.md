@@ -113,13 +113,22 @@ Your rule is: never make a test pass by weakening, skipping or deleting it, or b
 
 **2. Two test inputs that had been changed to get round a failure are back as they were.** Both were changed by workers because the checker wrongly blocked a correct answer. I had fixed the checker but left the changed inputs. They are now restored: "When do you arrive in the US?" in inside-24, and August 1 in the insurance conversations. Both pass.
 
-**3. No rule knows a test.** A new test, `tests/unit/no-special-cases.test.ts`, fails if any of this appears, and I proved it fails by planting each one and then removing it:
+**3. Rules that were lifted from a test: what a new guard looks for, and what it found.** A new test, `tests/unit/no-special-cases.test.ts`, fails if any of this appears. I proved it fails by planting each kind and then removing it:
 - an app file or playbook that names a test conversation, situation or email;
 - an app file that imports the test set;
 - code that behaves differently when tests are running. The agent's logic reads only two settings, the model's key and its name;
 - a whole test message or test sentence, of four or more words, inside the code that reads, decides, writes or checks (comments aside);
-- a playbook word-list entry that is word for word a test sentence.
-- It found two such entries: "what time does she land" in the arrival playbook and "who is your insurance with" in the insurance playbook. I replaced them with the general phrases they stand for ("what time"; "insurance with", "insured with"). Those playbooks' tests still pass.
+- a playbook word-list entry that is word for word a test sentence;
+- a playbook word-list entry of four or more words, in a list that reads incoming messages, that is a piece of a test message.
+
+What it found in the playbook word lists, which the workers wrote alongside their test conversations:
+- **Two entries were a whole test sentence:** "what time does she land" (arrival) and "who is your insurance with" (insurance). Replaced by the general phrases they stand for: "what time"; "insurance with" and "insured with".
+- **Ten more entries were a four- or five-word piece of one test message:** "when does she land", "bags is she bringing", "where is she staying", "staying the first night" (arrival); "vaccines have you had", "hold will be placed" (insurance); "courses have you taken" (teaching job); "by end of day today" (teaching job and university office); "when do you move" (utilities). I took all ten out and reran every simulated conversation. **Only one conversation needed any of them:** arrival-07, "Where is she staying the first night?". It now passes on the general phrase "first night". The other entries were needed by no test, and stay out.
+- **The stand-in's own word list has one such entry,** "when does she want to move" (part of inside-31). I took it out, ran the 120 (all passed), and put it back unchanged. The test does not depend on it.
+- **Left alone:** eight short phrases of three words that also occur in a test message, such as "how many bags", "within the hour" and "hours a week". They are ordinary phrases. And "included in the rent", which is matched against the student's own request to pick a playbook, not against what the other side writes.
+- Nothing was found in the checker or in the stand-in's code: every overlap there is a comment, an example in a prompt, or the agent's own wording.
+
+What the guard cannot see: a rule that is general in form but was only ever needed by one test. Point 5 measures that from the outside.
 
 **4. The arrival tests were passing before they were rewritten.** I ran the old tests against the old code in a throwaway copy of the commit before the rewrite: 24 of 24 passed. So they were not rewritten to turn a failure into a pass. They went from 24 tests with 124 checks to 30 tests with 181 checks, and the browser tests from 3 tests with 81 checks to 6 tests with 118. **Two expectations changed direction, and you should decide if you agree:** when the only friend who said yes drops out, or after three plan changes in a night, the job used to be marked "needs you" with a decision in the morning list. Now it stays "working", with the reason on its card, a plain row in the morning report and "This needs you" on the job's own screen. The worker's reason: the morning's decision buttons are built for email replies and made no sense here.
 
@@ -133,7 +142,11 @@ Your rule is: never make a test pass by weakening, skipping or deleting it, or b
 
 **6. Scores that are measured are not pass marks.** The deadline score (35 of 39) and the check-in score (37 of 40) are not thresholds in any test. The tests enforce the hard rules on every email and situation (the source sentence is word for word, no zone or year is invented, nothing is sent or approved) and write the scores to the report as they come out. Those test files have not changed since they were first committed.
 
-**What I can't show.** The workers ran in parallel and committed nothing themselves, so changes they made before their work first reached git are known only from what they told me: about 15 reworded messages, the two replaced conversations, the teaching-job first email, and the corrected professor draft. I can't show you the earlier wording. What I can show is point 5: rewording of that kind does not change a result. Also, the 24 hand rewordings were written by me after I had read the stand-in's word lists. A blind check needs sentences from someone who has not seen them: you.
+**What I can't show.** The workers ran in parallel and committed nothing themselves, so changes they made before their work first reached git are known only from what they told me: about 15 reworded messages, the two replaced conversations, the teaching-job first email, and the corrected professor draft. I can't show you the earlier wording, so I can't prove those rewordings made nothing easier. What I can say:
+- My note of the worker's report says the messages were given "greetings, a sign-off, no question mark". The set today has messages that open with a greeting, one with a sign-off ("Best regards, Office of the Registrar") and exactly one question written without its question mark ("is she vegetarian btw"). Each of those makes a message harder for a keyword reader, not easier.
+- Point 5 backs that up for two of the three: adding a greeting or a sign-off to every message changes no result.
+- Question marks are different. They do matter: take them away and 14 of 195 conversations change. If a rewording had added a question mark, it would have made a message easier. I have no sign that one did, and the one unmarked question in the set passes, but I can't rule it out.
+- The 24 hand rewordings were written by me after I had read the stand-in's word lists. A blind check needs sentences from someone who has not seen them: you.
 
 ## Tests I changed after they first failed
 

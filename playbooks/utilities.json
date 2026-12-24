@@ -8,7 +8,7 @@
   "counterpart": "landlord's office",
   "matchWords": ["utility", "utilities", "electricity", "internet", "landlord", "included in our rent", "included in the rent", "gas bill", "power company"],
   "words": {
-    "move_in_date": ["move in date", "moving in", "move in", "when do you move", "moving day", "move in day"],
+    "move_in_date": ["move in date", "moving in", "move in", "moving day", "move in day"],
     "unit": ["which apartment", "apartment number", "which unit", "unit number", "unit", "apt"],
     "household": ["how many of you", "how many people", "how many tenants", "who else is moving in", "who is moving in"]
   },

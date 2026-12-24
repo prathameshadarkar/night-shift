@@ -9,10 +9,10 @@
   "matchWords": ["airport", "pick me up", "pickup", "pick-up", "meet me at", "leave my bags", "my bags", "arrival day", "first night"],
   "words": {
     "arrival_airport": ["which airport", "what airport", "airport"],
-    "arrival_date": ["what day", "which day", "what date", "which date", "when does she land", "when is she landing", "when does he land", "when do they land"],
-    "luggage": ["how many bags", "how much luggage", "luggage", "suitcases", "bags is she bringing"],
+    "arrival_date": ["what day", "which day", "what date", "which date", "when is she landing", "when does he land", "when do they land"],
+    "luggage": ["how many bags", "how much luggage", "luggage", "suitcases"],
     "flight_details": ["flight number", "what flight", "which flight", "what time", "landing time", "terminal", "flight details"],
-    "first_night": ["where is she staying", "where will she stay", "where is she sleeping", "staying the first night"]
+    "first_night": ["first night", "where will she stay", "where is she sleeping"]
   },
   "sample": null,
   "things": ["pickup", "airport"],

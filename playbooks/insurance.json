@@ -9,7 +9,7 @@
   "matchWords": ["insurance", "vaccine", "vaccines", "vaccination", "immunization", "immunisation", "student health", "waive", "waiver"],
   "words": {
     "insurer_name": ["insurance with", "insured with", "insurance company", "insurance provider", "insurer", "who insures you", "name of your plan"],
-    "vaccine_history": ["which vaccines", "what vaccines", "vaccines you have had", "vaccines have you had", "vaccination history", "immunization history", "immunisation history", "shots you have had"]
+    "vaccine_history": ["which vaccines", "what vaccines", "vaccines you have had", "vaccination history", "immunization history", "immunisation history", "shots you have had"]
   },
   "sample": {
     "contact": {
@@ -43,7 +43,7 @@
       {
         "id": "registration-hold",
         "label": "A hold on my registration or enrollment",
-        "keywords": ["registration hold", "hold on your registration", "hold on your account", "hold will be placed", "not be able to register", "cannot register", "dropped from your classes", "enrollment will be cancelled", "enrollment will be canceled"]
+        "keywords": ["registration hold", "hold on your registration", "hold on your account", "not be able to register", "cannot register", "dropped from your classes", "enrollment will be cancelled", "enrollment will be canceled"]
       }
     ]
   },

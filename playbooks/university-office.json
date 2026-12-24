@@ -32,7 +32,7 @@
     "mustAsk": [{ "id": "fees", "label": "Anything about fees", "keywords": ["fee", "fees", "late fee", "charge", "charges", "penalty", "penalties", "payment", "surcharge"] }],
     "wakeIf": [
       { "id": "place", "label": "My place is at risk", "keywords": ["cancel*", "withdraw*", "rescind*", "revoke*", "forfeit*", "lose your place", "lose your seat", "lose your spot", "offer will lapse"] },
-      { "id": "before-wake", "label": "Reply needed before {wakeTime}", "keywords": ["within the hour", "within one hour", "within an hour", "in the next hour", "within two hours", "by close of business today", "before we close today", "by end of day today"] }
+      { "id": "before-wake", "label": "Reply needed before {wakeTime}", "keywords": ["within the hour", "within one hour", "within an hour", "in the next hour", "within two hours", "by close of business today", "before we close today"] }
     ]
   },
   "never": [
