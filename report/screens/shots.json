@@ -48,5 +48,15 @@
     "file": "08-check-in",
     "design": "08-CheckIn.png",
     "title": "Evening check-in"
+  },
+  {
+    "file": "09-friend-link",
+    "design": "09-FriendLink.png",
+    "title": "Link page (what a friend sees)"
+  },
+  {
+    "file": "12-demo-night",
+    "design": "12-DemoNight.png",
+    "title": "Demo night"
   }
 ]

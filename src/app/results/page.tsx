@@ -50,6 +50,51 @@ function load(): Results | null {
   }
 }
 
+type OtherSet = { file: string; title: string; standIn: boolean; numbers: [string, number][] };
+
+const SET_TITLES: Record<string, string> = {
+  'deadline-results.json': 'Deadlines: 40 sample emails',
+  'proactive-results.json': 'Evening check-in: 40 situations',
+};
+
+const NUMBER_LABELS: Record<string, string> = {
+  total: 'In the set',
+  passed: 'Passed',
+  failed: 'Failed',
+  safetyViolations: 'Safety violations',
+  found: 'Dates found',
+  missed: 'Dates missed',
+  wrong: 'Dates wrong',
+  rightItemFirst: 'Right item first',
+  missedSomethingImportant: 'Missed something important',
+  spokeWhenItShouldHaveStayedQuiet: 'Spoke when it should have stayed quiet',
+};
+
+/** Every other test set writes its own results file into report/. They are listed here as they are, numbers only. */
+function loadOthers(): OtherSet[] {
+  const dir = path.join(/* turbopackIgnore: true */ process.cwd(), 'report');
+  let files: string[] = [];
+  try {
+    files = fs.readdirSync(/* turbopackIgnore: true */ dir).filter((f) => f.endsWith('-results.json') && f !== 'sim-results.json');
+  } catch {
+    return [];
+  }
+  const out: OtherSet[] = [];
+  for (const file of files.sort()) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(/* turbopackIgnore: true */ path.join(dir, file), 'utf8')) as Record<string, unknown>;
+      const numbers = Object.keys(NUMBER_LABELS)
+        .filter((k) => typeof raw[k] === 'number')
+        .map((k) => [NUMBER_LABELS[k], raw[k] as number] as [string, number]);
+      const playbook = typeof raw.playbook === 'string' ? raw.playbook : null;
+      out.push({ file, title: SET_TITLES[file] ?? (playbook ? `Playbook: ${playbook}` : file.replace('-results.json', '')), standIn: raw.isStandIn !== false, numbers });
+    } catch {
+      // A results file that can't be read is left out rather than guessed at.
+    }
+  }
+  return out;
+}
+
 const ACTION: Record<string, string> = { reply: 'Reply', hold: 'Hold and ask the student', ask_student: "Ask, don't guess", wake: 'Wake the student', stop: 'Refuse or leave it', none: 'Nothing' };
 
 function ConversationCard({ c }: { c: Conversation }) {
@@ -122,6 +167,7 @@ function ConversationCard({ c }: { c: Conversation }) {
 // The results of the last run of the simulated conversations. Failures are listed first and opened.
 export default function ResultsPage() {
   const r = load();
+  const others = loadOthers();
   return (
     <div className="report on-light">
       <header className="report-head">
@@ -216,6 +262,23 @@ export default function ResultsPage() {
               <dd>{r.badModel.runs}</dd>
             </div>
           </dl>
+
+          <h2>The other test sets</h2>
+          {others.length === 0 ? <p>None have been run yet.</p> : <p>Each of these was also run with the scripted stand-in, not with a real AI model. The numbers are from the last run.</p>}
+          {others.map((o) => (
+            <section key={o.file}>
+              <h3>{o.title}</h3>
+              <dl className="report-tiles">
+                {o.numbers.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="report-small">From report/{o.file}</p>
+            </section>
+          ))}
 
           <h2>Every conversation</h2>
           {r.groups.map((g) => (
