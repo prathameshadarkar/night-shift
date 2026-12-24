@@ -102,6 +102,17 @@ img {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* Opened from a phone's home screen there are no browser bars: keep clear of the notch and the home bar. */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+/* On a touch screen, an iPhone zooms the whole page in when a field's text is smaller than 16px, and does not zoom back. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
 }
 
 .screen {

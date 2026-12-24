@@ -86,9 +86,9 @@ const steps = [
   {
     name: '5/7 Browser tests',
     run: async () => {
-      const installed = await run('playwright', ['install', 'chromium']);
+      const installed = await run('playwright', ['install', 'chromium', 'webkit']);
       if (installed !== 0) return installed;
-      return run('playwright', ['test', '--project=flow', '--forbid-only'], { PLAYWRIGHT_JSON_OUTPUT_NAME: flowJson });
+      return run('playwright', ['test', '--project=flow', '--project=android', '--project=ios', '--forbid-only'], { PLAYWRIGHT_JSON_OUTPUT_NAME: flowJson });
     },
     after: () => playwrightProblem(flowJson),
     summary: () => count(flowJson, 'playwright'),

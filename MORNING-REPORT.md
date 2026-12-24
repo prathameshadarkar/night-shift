@@ -18,6 +18,7 @@ Open http://localhost:3000. It opens on Thursday 9 PM, the evening check-in of a
 2. In the **Simulation** bar (right-hand side on a laptop; on a phone, tap **Controls** at the top) press **Skip to morning**. Time only moves when you skip. You land on the morning report: "One decision needs you".
 3. On the morning report tap **Ask for a secure upload link**, then **Send this as me**.
 4. The public demo is at `/demo`. Test results are at `/results`. The other screens are linked from the Simulation bar.
+5. How to put it on a phone is at `/install`. Read "On a phone" below first: it can't be done from this computer yet.
 
 To run every check: `npm run verify` (three to six minutes).
 
@@ -33,6 +34,18 @@ The three screens that had no design:
 | Deadlines | Visa | My facts and limits |
 |---|---|---|
 | ![Deadlines](report/screens/13-deadlines.png) | ![Visa](report/screens/14-visa.png) | ![My facts](report/screens/15-facts.png) |
+
+## On a phone (added the next day)
+
+You asked for it to be installable on Android and iOS. It is built as a home-screen web app: the kind a phone installs from its browser, with its own icon, full screen, no browser bars. It is not an App Store or Google Play package; those need developer accounts, signing and a server, which your rules keep me off.
+
+- **What is in place:** the manifest, PNG icons at the sizes Android and iPhone ask for, the iPhone tags, a layout that keeps clear of the notch and home bar, form fields that don't make an iPhone zoom, and a help page at `/install`.
+- **What was tested:** the phone tests run on an Android profile (Chrome's engine) and an iPhone profile (Safari's engine), 15 tests in all, inside `npm run verify`. Chrome's own install check finds nothing wrong with the app. The whole night can be done by touch on both.
+- **What was not, and can't be from here: a real phone.** Those profiles are stand-ins on this Mac.
+- **A phone can't install it yet.** A phone installs only from an https address. The app runs on this one computer and has no sign-in, so I did not open it to your Wi-Fi or the internet: anyone who reached it would be Asha.
+- **Nothing works offline,** on purpose: nothing of yours is kept on the phone.
+
+![Put it on your phone](report/screens/16-install.png)
 
 ## What doesn't
 
@@ -132,8 +145,9 @@ All are in `testset/conversations/`. Each line: what they write, then what the a
 1. **Review the ten conversations above,** then skim the rest of the expected answers. If you can, write ten messages of your own for the agent: that is the blind check I can't do myself.
 2. **Give me a Claude API key** in `.env.local` as `NIGHT_SHIFT_API_KEY`, and say which model and what cap. Then I build the switch that runs the 120 against the real model and report real accuracy and cost.
 3. **Redesign the checker before any real email:** let the agent write only approved facts, approved options and a small fixed vocabulary, so anything else is blocked by construction.
-4. **Add sign-in.**
+4. **Add sign-in.** This now also blocks the phone: the app can't be given a web address until it has one.
 5. **Gmail sending and inbound replies.** I need a Google Cloud project with the Gmail API (send only), and an account with an inbound email provider. Also a real PostgreSQL database.
 6. **Test the friend link in five real chats,** one of them a student group. This is the biggest unknown in the brief.
 7. **Check the visa links by hand** and read the State Department's terms on automated reading.
-8. **Then:** playbooks 4 to 8 in demo night, the other sides of utilities, a way to wake the student.
+8. **Put it on two real phones,** once it has a sign-in and an https address (that is hosting, which needs your account and your say-so). On an Android phone in Chrome and an iPhone in Safari, check: it offers to install; the icon and name look right on the home screen; it opens full screen; nothing sits under the notch or home bar; tapping a field doesn't zoom the page; the whole night can be done by touch; and leaving the app and coming back keeps your place.
+9. **Then:** playbooks 4 to 8 in demo night, the other sides of utilities, a way to wake the student (on a phone that means push notifications, which need the sign-in and hosting too).

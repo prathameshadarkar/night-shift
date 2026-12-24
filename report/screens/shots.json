@@ -60,6 +60,11 @@
     "title": "My facts and limits (not designed)"
   },
   {
+    "file": "16-install",
+    "design": null,
+    "title": "Put it on your phone (not designed)"
+  },
+  {
     "file": "08-check-in",
     "design": "08-CheckIn.png",
     "title": "Evening check-in"

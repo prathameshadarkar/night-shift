@@ -95,6 +95,7 @@ test('screenshots of every screen, in the states the designs show', async ({ pag
     { path: '/deadlines', file: '13-deadlines', design: null, title: 'Deadlines (not designed)', height: 900 },
     { path: '/visa', file: '14-visa', design: null, title: 'Visa alerts (not designed)', height: 900 },
     { path: '/facts', file: '15-facts', design: null, title: 'My facts and limits (not designed)', height: 900 },
+    { path: '/install', file: '16-install', design: null, title: 'Put it on your phone (not designed)', height: 900 },
   ]) {
     const response = await page.goto(extra.path);
     if (response && response.status() === 200 && (await page.locator('main.screen').count()) > 0) await capture(page, extra.file, extra.design, extra.title, extra.height);

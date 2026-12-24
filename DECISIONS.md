@@ -61,6 +61,19 @@ One line each, with why. Most important first within each group. Check the ones 
 - **Teaching job.** At most three new professors a day, counted from her last wake-up. If the professor proposes a time she didn't approve, the agent offers her approved times once, then holds.
 - **Playbooks.** Phone: any message about price, fees or a contract is held for the student. Insurance: vaccine history is never offered for sharing. Utilities: she is woken if the lease is at risk. A message with a hidden instruction gets no answer at all, including its harmless question.
 
+## Installing on a phone (asked for the next day)
+
+- **I built it as a home-screen web app, not a store app.** You asked for Android and iOS installable. A phone can install a web app straight from its browser ("Install app" in Chrome, "Add to Home Screen" in Safari). App Store and Google Play packages need Apple's and Google's build tools, paid developer accounts, signing keys and a server on the internet. Your rules keep me off all of those. Nothing here is wasted if you want store apps later: they would wrap these same screens.
+- **No service worker, so nothing is kept on the phone and nothing works offline.** Chrome's install check no longer asks for one, and I tested that. Every screen here is live private data, and a friend link's address is a secret; the safest cache is none. The install help page says so.
+- **The icon is the design's moon character on the sky blue,** drawn by `npm run icons` from `public/art/moon-wave.svg`. On the dark teal its dark legs and cap would disappear.
+- **The home-screen icon always opens the front door (`/`),** never a job or a friend link.
+- **Phone numbers are not turned into tap-to-call links.**
+- **On a touch screen, form fields are at least 16px.** Below that an iPhone zooms the whole page in when you tap a field and does not zoom back. Screens photographed at their design size are unchanged.
+- **There is no "Install" button of ours.** The phone's browser does the installing; a button could only pretend to on an iPhone. The page "Put it on your phone" gives the steps instead.
+- **What the tests are, and are not.** They run on Chrome's engine with an Android phone's profile and on Safari's engine (WebKit) with an iPhone's, on this Mac. That shows the app has what a phone asks for and can be used by touch on both engines. It does not show a real phone installing it. Playwright's WebKit is not iOS Safari and desktop Chromium is not Android Chrome.
+- **I did not make it reachable from a phone.** That would mean opening it to your Wi-Fi or the internet, and with no sign-in anyone who reached it would be Asha. I also did not start a tunnel (that is deploying) or switch on Next's local https (it installs a certificate outside this folder).
+- **`npm run verify` now also downloads the Safari-engine test browser** (about 80 MB, into this project's cache folder) and runs the phone tests in its browser step.
+
 ## Technical
 
 - **Browser tests run against a production build in `.next-e2e`,** then the last verify step builds again into `.next`. Slower, but the tests see what a visitor would see and the two builds can't collide.

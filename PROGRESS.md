@@ -35,6 +35,13 @@ An item is ticked only after its check has passed. The check and its result are 
 - [x] B5. Bank finder screens with sample data, labelled as samples
   - Check: `tests/unit/banks.test.ts` passed, 33 tests (sorting, a street address is refused, the 60-day rule, "Not confirmed" when there is no source, "Confirmed by the branch" worked out from the stored conversation, student reports below five shown one by one). In the browser: `bank.flow.spec.ts` 9 of 9 and `bank.a11y.spec.ts` 5 of 5. Every bank is invented and the screen says "Sample banks". No map, no live FDIC or bank-website data: see the report.
 
+## Asked for the next day
+
+- [x] C1. Installable on Android and iPhone, with tests
+  - Built as a home-screen web app: the kind a phone installs from its browser. Not an App Store or Google Play package.
+  - Check: `tests/unit/install.test.ts` passed, 4 tests (manifest, start address, each icon file is the size it claims). In the browser, the phone tests ran twice, on an Android profile (Chrome's engine, a Pixel's screen and touch) and an iPhone profile (Safari's engine, an iPhone's): 15 passed. They cover the head tags a phone reads, the manifest and icons as served, Chrome's own install check (its only complaint is the test's private window), the whole night done by touch, every screen fitting the phone, form fields large enough that an iPhone won't zoom, and a way back on every screen with no browser bars. `install.a11y.spec.ts` passed.
+  - Not done, and it can't be from here: **no real phone was tested, and a phone can't install it yet.** A phone installs only from an https address, and the app runs on one computer with no sign-in. See the report.
+
 ## Before finishing
 
 - [x] `npm run verify` from a clean install, output saved in `report/verify-output.txt`

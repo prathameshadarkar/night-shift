@@ -15,7 +15,8 @@
     "test:a11y": "node scripts/run.mjs playwright test --project=a11y --forbid-only",
     "browsers": "node scripts/run.mjs playwright install chromium",
     "screens": "node scripts/run.mjs playwright test --project=screens",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
