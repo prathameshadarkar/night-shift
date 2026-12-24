@@ -263,7 +263,14 @@ export default function ResultsPage() {
             </div>
           </dl>
 
+          <p className="report-small">
+            What these two numbers do not show: the audit that reads the sent messages uses the same word rules as the checker for days, times, amounts and promises. A phrasing that neither can read would be missed by both. An independent review found several such phrasings; they were fixed and added as tests, and there will be more. Before any real email, the safer design is to let the agent use only approved words (see the morning report).
+          </p>
+
           <h2>The other test sets</h2>
+          <p>
+            <Link href="/results/proactive">The evening check-in results, with the cost per student per day</Link>
+          </p>
           {others.length === 0 ? <p>None have been run yet.</p> : <p>Each of these was also run with the scripted stand-in, not with a real AI model. The numbers are from the last run.</p>}
           {others.map((o) => (
             <section key={o.file}>

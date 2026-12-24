@@ -122,6 +122,10 @@ describe('friend link: the address', () => {
     expect(whatFromGoal(ROOMMATE_GOAL)).toBe('two roommates for August');
     expect(whatFromGoal('Looking for one roommate near campus')).toBe('one roommate near campus');
     expect(whatFromGoal('Roommates please')).toBe('roommates');
+    // The link page is public: an address, a phone number or anything else unusual is never copied onto it.
+    expect(whatFromGoal('Looking for 2 roommates near my flat at 14 Carter Road. Call me.')).toBe('roommates');
+    expect(whatFromGoal('Find me two roommates, text +91 98200 00000')).toBe('roommates');
+    expect(whatFromGoal('Find me two roommates for August near campus')).toBe('two roommates for August near campus');
   });
 });
 

@@ -61,7 +61,7 @@ export async function nextAction(token: string, form: FormData): Promise<void> {
     if (ask) {
       const r = await mutate((a) => askOnLink(a.ctx, visitorId, ask));
       if (r.blocked) return '';
-      if (!r.reply) note = '?n=noanswer';
+      if (!r.reply) note = r.woke ? '?n=woke' : '?n=noanswer';
     }
     if (answer) await mutate((a) => saveAnswer(a.ctx, visitorId, text(form, 'question'), answer));
     return note;
@@ -74,7 +74,7 @@ export async function askAction(token: string, form: FormData): Promise<void> {
   if (!visitorId) redirect(page(token));
   const query = await attempt(async () => {
     const r = await mutate((a) => askOnLink(a.ctx, visitorId, text(form, 'ask')));
-    return !r.reply && !r.blocked ? '?n=noanswer' : '';
+    return !r.reply && !r.blocked ? (r.woke ? '?n=woke' : '?n=noanswer') : '';
   });
   redirect(page(token, query));
 }

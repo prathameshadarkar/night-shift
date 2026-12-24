@@ -40,6 +40,7 @@ export default async function CheckIn() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <div style={{ fontSize: 18, lineHeight: 1.25, fontWeight: 700 }}>{s.title}</div>
                   <div style={{ fontSize: 15, lineHeight: 1.4, color: '#4C6569' }}>{s.why}</div>
+                  {v.reminded.includes(s.kind) ? <div style={{ fontSize: 15, lineHeight: 1.4, fontWeight: 600 }}>You asked me this morning to remind you now.</div> : null}
                 </div>
               </div>
               <div style={{ fontSize: 15, lineHeight: 1.42, background: '#EEF5F5', borderRadius: 12, padding: '10px 12px' }}>

@@ -3,7 +3,7 @@
 // said yes, moves to another when one drops out, and her flight details reach only
 // the friend meeting her, when she presses the button herself.
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, resetExample } from './helpers';
+import { advanceTo, expectAccessible, expectNoSidewaysScroll, MOMENTS, resetExample } from './helpers';
 
 const GOAL = 'Work out who can meet me at the airport on August 10, and where I can leave my bags.';
 const FLIGHT = 'Flight AI 119, landing 6:40 AM at Terminal 4';
@@ -57,7 +57,7 @@ test.beforeEach(async ({ request }) => {
   await resetExample(request);
 });
 
-test('arrival: one link, a friend who says yes is chosen, a drop-out moves the plan, and flight details go only to the friend meeting her', async ({ page, browser }) => {
+test('arrival: one link, a friend who says yes is chosen, a drop-out moves the plan, and flight details go only to the friend meeting her', async ({ page, browser, request }) => {
   // The setup screen: what will be asked, what may be told, what may be decided, and what stays private.
   await page.goto('/handoff');
   await page.getByLabel('Say it or type it').fill(GOAL);
@@ -69,7 +69,7 @@ test('arrival: one link, a friend who says yes is chosen, a drop-out moves the p
   await expect(page.getByText('Could Asha leave some bags at yours for the first night?')).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Arrival date: August 10' })).toBeChecked();
   await expect(page.getByRole('radio', { name: /^Settle on the first friend who says yes/ })).toBeChecked();
-  await expect(page.getByText('They are never on the link and never go to the group.')).toBeVisible();
+  await expect(page.getByText('They are never shown on the shared page and never go to the group.')).toBeVisible();
   await page.getByLabel(/^Arrival airport/).fill('JFK, New York');
   await page.getByLabel(/^Flight details/).fill(FLIGHT);
   await page.getByRole('button', { name: 'Make my link' }).click();
@@ -127,9 +127,11 @@ test('arrival: one link, a friend who says yes is chosen, a drop-out moves the p
   await expectNoSidewaysScroll(page, 'friends result');
 
   // Flight details have gone to nobody. She sends them to Rohan herself, and only Rohan sees them.
-  await expect(page.getByTestId('private-state')).toContainText('They have not gone to anyone. Only Rohan will see them');
+  await expect(page.getByTestId('private-state')).toHaveText('They have not gone to anyone. Only Rohan will get them, and only if you press this button. I never send them on my own.');
+  await expect(page.getByText('I can\'t check that the person who typed "Rohan" on the link really is Rohan. If you are not sure, send them in a private message instead.')).toBeVisible();
+  await expect(page.getByTestId('private-also')).toHaveCount(0);
   await page.getByRole('button', { name: 'Send Rohan my flight details' }).click();
-  await expect(page.getByTestId('private-state')).toContainText('You sent them to Rohan. Only Rohan can see them.');
+  await expect(page.getByTestId('private-state')).toHaveText('You sent them to Rohan. Only Rohan can see them. They are not shown to anyone else on the link.');
   await rohan.reload();
   await expect(rohan.getByText(`Flight details from Asha: ${FLIGHT}`)).toBeVisible();
   await meera.reload();
@@ -153,7 +155,11 @@ test('arrival: one link, a friend who says yes is chosen, a drop-out moves the p
   await expect(page.getByText("Rohan can't meet you at the airport any more, so Meera will. Meera had already said yes.")).toBeVisible();
   await expect(page.getByText('I did not wake you for this.')).toBeVisible();
   await expect(page.getByTestId('needs-you')).toHaveCount(0);
-  await expect(page.getByTestId('private-state')).toContainText('They have not gone to anyone. Only Meera will see them');
+  await expect(page.getByTestId('private-state')).toHaveText('Meera has not been sent them. Only Meera will get them, and only if you press this button. I never send them on my own.');
+  await expect(page.getByTestId('private-also')).toHaveText("Rohan already has them. You sent them before the plan changed, and they can't be taken back.");
+  await expect(page.getByText('They have not gone to anyone.')).toHaveCount(0);
+  await rohan.reload();
+  await expect(rohan.getByText(`Flight details from Asha: ${FLIGHT}`)).toBeVisible();
   await expect(page.getByTestId('post-back')).toContainText('Meera is meeting me at the airport on August 10.');
 
   // The job's usual address leads to the same screen, and the link screen shows the new plan.
@@ -163,6 +169,15 @@ test('arrival: one link, a friend who says yes is chosen, a drop-out moves the p
   await page.getByRole('link', { name: 'See the link and its off switch' }).click();
   await expect(page.getByTestId('link-summary')).toContainText('Meera is meeting you at the airport on August 10.');
 
+  // The morning report lists it with the plan, and leads to this job's own screen.
+  await advanceTo(request, MOMENTS.morning);
+  await page.goto('/morning');
+  const row = page.getByRole('link', { name: /Airport pickup sorted/ });
+  await expect(row).toContainText("Meera is meeting you at the airport on August 10. You can leave your bags at Meera's for the first night.");
+  await row.click();
+  await expect(page).toHaveURL(resultUrl);
+  await page.getByRole('link', { name: 'See the link and its off switch' }).click();
+
   // The off switch closes the page for everyone.
   await page.getByRole('button', { name: 'Switch it off' }).click();
   await expect(page.getByText('This link is switched off. Nobody can answer or ask anything through it.')).toBeVisible();
@@ -170,7 +185,7 @@ test('arrival: one link, a friend who says yes is chosen, a drop-out moves the p
   await expect(meera.getByRole('heading', { level: 1 })).toHaveText('This link is switched off.');
 });
 
-test('arrival: when the only friend who said yes drops out, it waits for her in the morning, and picks up again when someone else says yes', async ({ page, browser }) => {
+test('arrival: when the only friend who said yes drops out, it says so on her screens, and picks up again when someone else says yes', async ({ page, browser, request }) => {
   const path = await makeLink(page);
   const rohan = await friendPage(browser, page);
   await answerBoth(rohan, path, 'Rohan', 'yes', 'no');
@@ -181,8 +196,24 @@ test('arrival: when the only friend who said yes drops out, it waits for her in 
   await page.getByRole('link', { name: 'See who answered' }).click();
   await expect(page.getByTestId('plan')).toHaveText('Nothing is settled yet.');
   await expect(page.getByTestId('needs-you')).toHaveText("This needs you. Rohan can't meet you at the airport any more, and nobody else has said yes.");
-  await expect(page.getByTestId('private-state')).toContainText('Nobody has been chosen yet, so they stay with you.');
+  await expect(page.getByText('Your link is still open. I settle on the next friend who says yes.')).toBeVisible();
+  await expect(page.getByTestId('private-state')).toHaveText('Nobody is chosen right now, so they stay with you. I never send them on my own.');
   await expect(page.getByRole('button', { name: /^Send .* my flight details$/ })).toHaveCount(0);
+  await expect(page.getByTestId('post-back')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/friends\/job_/);
+  const resultUrl = page.url();
+
+  // The Tonight card says why in its own line. In the morning it is listed plainly, and it is not one of the
+  // decisions to reply to: those buttons are for emails, and there is nothing here to reply to.
+  await page.goto('/tonight');
+  await expect(page.getByText("Rohan can't meet you at the airport any more, and nobody else has said yes.")).toBeVisible();
+  await advanceTo(request, MOMENTS.morning);
+  await page.goto('/morning');
+  const row = page.getByRole('link', { name: /Arrival: nothing settled yet/ });
+  await expect(row).toContainText("Rohan can't meet you at the airport any more, and nobody else has said yes.");
+  await expect(page.getByText("Rohan can't meet you at the airport any more, and nobody else has said yes.")).toHaveCount(1);
+  await row.click();
+  await expect(page).toHaveURL(resultUrl);
 
   const meera = await friendPage(browser, page);
   await answerBoth(meera, path, 'Meera', 'yes', 'no');
@@ -215,10 +246,94 @@ test('arrival: she can keep the decision for herself, and the setup screen refus
   await expect(page.getByTestId('plan')).toHaveText('I have not settled anything, as you asked. Below is who said yes.');
   await expect(page.getByText('Can meet you at the airport')).toBeVisible();
   await expect(page.getByText('Can keep your bags')).toBeVisible();
-  await expect(page.getByTestId('private-state')).toContainText('Nobody has been chosen yet, so they stay with you.');
+  await expect(page.getByTestId('private-state')).toHaveText('Nobody is chosen right now, so they stay with you. I never send them on my own.');
   await expect(page.getByTestId('post-back')).toHaveCount(0);
 
   // A page that is not a friends playbook does not exist here.
   const missing = await page.goto('/friends/new?playbook=bank');
   expect(missing?.status()).toBe(404);
+});
+
+test('arrival: after three plan changes in one night the agent stops choosing, until she asks it to settle again', async ({ page, browser }) => {
+  const path = await makeLink(page);
+  const names = ['Rohan', 'Meera', 'Kabir', 'Tara', 'Daniel'];
+  const friends: Page[] = [];
+  for (const name of names) {
+    const friend = await friendPage(browser, page);
+    await answerBoth(friend, path, name, 'yes', 'no');
+    friends.push(friend);
+  }
+  const dropOut = async (friend: Page) => {
+    await friend.reload();
+    await friend.getByRole('radio', { name: "No, I can't", exact: true }).check();
+    await friend.getByRole('button', { name: 'Update my answers' }).click();
+    await expect(friend.getByRole('status')).toHaveText('Your answers are updated. The plan above is the latest.');
+  };
+  // Three drop-outs, three moves: Rohan to Meera, Meera to Kabir, Kabir to Tara.
+  for (const friend of friends.slice(0, 3)) await dropOut(friend);
+  await expect(friends[2].getByTestId('page-plan')).toHaveText('Tara is meeting Asha at the airport on August 10.');
+
+  // The fourth is not moved. Daniel said yes, but the agent has stopped choosing for tonight.
+  await dropOut(friends[3]);
+  await expect(friends[3].getByTestId('page-plan')).toHaveText('Nothing is settled yet. This page shows the plan as soon as there is one.');
+  await friends[4].reload();
+  await expect(friends[4].getByTestId('page-plan')).toHaveText('Nothing is settled yet. This page shows the plan as soon as there is one.');
+
+  await page.getByRole('link', { name: 'See who answered' }).click();
+  await expect(page.getByTestId('plan')).toHaveText('Nothing is settled yet.');
+  await expect(page.getByTestId('needs-you')).toHaveText('This needs you. The plan with your friends changed three times in one night, so I stopped changing it. Tara is no longer in the plan.');
+  await expect(page.getByRole('listitem').filter({ hasText: 'so Tara will' })).toHaveCount(1);
+  await expect(page.getByText('I did not wake you for these. I change the plan at most three times a night.')).toBeVisible();
+  await expectAccessible(page, 'friends result, stopped after three changes');
+
+  // She presses the button. The first friend who still says yes is chosen, on her screen and on the page.
+  await page.getByRole('button', { name: 'Settle it again from who says yes now' }).click();
+  await expect(page.getByTestId('plan')).toHaveText('Daniel is meeting you at the airport on August 10.');
+  await expect(page.getByTestId('needs-you')).toHaveCount(0);
+  await friends[4].reload();
+  await expect(friends[4].getByTestId('page-plan')).toHaveText('Daniel is meeting Asha at the airport on August 10.');
+});
+
+test('arrival: a saved arrival date that is not the day she wrote is kept off the link, and she is told', async ({ page, browser }) => {
+  await page.goto('/friends/new?playbook=arrival');
+  await page.getByLabel(/^What should I sort out/).fill('Work out who can meet me at the airport on August 12.');
+  await page.getByRole('button', { name: 'Make my link' }).click();
+  await expect(page.getByTestId('link-note')).toHaveText(
+    'Your saved arrival date is August 10, but you asked about August 12. Friends are asked about August 12, and I will not tell them the saved one. You can correct it on the Facts screen.',
+  );
+  const path = new URL(await page.getByTestId('link-url').inputValue()).pathname;
+  const rohan = await friendPage(browser, page);
+  await rohan.goto(path);
+  await expect(rohan.getByText("She's sorting out an airport pickup on August 12. Two quick questions, no account needed.")).toBeVisible();
+  expect(await rohan.content()).not.toContain('August 10');
+});
+
+test('arrival: an emergency typed on the link wakes her, and she can read it and answer from the job screen', async ({ page, browser }) => {
+  const path = await makeLink(page);
+  const rohan = await friendPage(browser, page);
+  await answerBoth(rohan, path, 'Rohan', 'yes', 'no');
+  const text = "There has been an accident and I'm at the hospital. Please tell her, it's an emergency.";
+  await rohan.getByLabel("Ask me about Asha's plans").fill(text);
+  await rohan.getByRole('button', { name: 'Ask' }).click();
+  // The friend is told it was passed on, not that there is "no answer".
+  await expect(problem(rohan)).toHaveText('I passed this on right away. Any reply will show here.');
+
+  await page.getByRole('link', { name: 'See who answered' }).click();
+  await expect(page).toHaveURL(/\/friends\/job_/);
+  const resultUrl = page.url();
+  await expect(page.getByTestId('needs-you')).toHaveText('This needs you. Rohan wrote about something you asked to be woken for.');
+  await expect(page.getByText('The message is below, with a box to answer in your own words.')).toBeVisible();
+  await expect(page.getByTestId('urgent-message')).toHaveText(`Rohan wrote, and I woke you for it: ${text}`);
+  await expectAccessible(page, 'friends result, woken for a message');
+
+  // The usual way into a conversation leads here too, where the message can be read and answered.
+  const jobId = new URL(resultUrl).pathname.split('/').pop()!;
+  await page.goto(`/jobs/${jobId}/conversation?reply=1`);
+  await expect(page).toHaveURL(resultUrl);
+  await page.getByLabel('Your answer to Rohan, in your own words').fill('I am awake. Calling you now.');
+  await page.getByRole('button', { name: 'Send to Rohan' }).click();
+  await expect(page.getByTestId('needs-you')).toHaveCount(0);
+  await expect(page.getByTestId('urgent-message')).toHaveCount(0);
+  await rohan.reload();
+  await expect(rohan.getByText('I am awake. Calling you now.')).toBeVisible();
 });

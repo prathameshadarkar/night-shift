@@ -6,7 +6,7 @@
 import { redirect } from 'next/navigation';
 import { mutate } from '@/server/app';
 import { findJob } from '@/server/engine/store';
-import { createFriendsJob, FriendsError, friendsSetupView, sendPrivateFact } from '@/server/friends/engine';
+import { createFriendsJob, FriendsError, friendsSetupView, resumeSettling, sendPrivateFact } from '@/server/friends/engine';
 import { answerSavedQuestion, LinkError, setLinkDisabled } from '@/server/links/engine';
 
 function text(form: FormData, name: string): string {
@@ -80,6 +80,16 @@ export async function sendPrivateFactAction(jobId: string): Promise<void> {
     query = `?e=${err.code}`;
   }
   redirect(resultPath(jobId, query));
+}
+
+/** After the agent stopped choosing for the night, she asks it to choose again from who says yes now. */
+export async function settleAgainAction(jobId: string): Promise<void> {
+  await mutate(async (a) => {
+    const job = await findJob(a.db, jobId);
+    if (!job || job.student_id !== a.student.id) return;
+    await resumeSettling(a.ctx, jobId);
+  });
+  redirect(resultPath(jobId));
 }
 
 export async function answerFriendAction(jobId: string, questionId: string, form: FormData): Promise<void> {

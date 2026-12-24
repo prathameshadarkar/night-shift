@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { checkOutgoing, describeVerdict, MAX_AUTO_REPLIES_PER_NIGHT, validateBrief, type Verdict } from '@/core/policy/checker';
+import { checkOutgoing, describeVerdict, MAX_AUTO_REPLIES_PER_NIGHT, validateBrief, type OutgoingCheck, type Verdict } from '@/core/policy/checker';
 import { answerByPhrase, holdingNote, isHoldingNote } from '@/core/policy/holding';
-import { contactTokens, dayTokens, findLockedData, moneyTokens, soundsLikeAgreement, timeTokens } from '@/core/policy/patterns';
+import { bareHours, contactTokens, dayTokens, findLockedData, leaksPartOf, moneyTokens, normalize, soundsLikeAgreement, timeTokens } from '@/core/policy/patterns';
 import { ashaFacts, bankBrief, DISCLOSURE, FIRST_EMAIL, GOOD_REPLY, goodCheck, registrarBrief } from '../fixtures/asha';
 
 const codes = (v: Verdict) => v.violations.map((x) => x.code);
@@ -471,6 +471,109 @@ describe('policy patterns', () => {
   it('tells agreement from thanks', () => {
     expect(soundsLikeAgreement('Thank you for confirming Monday.')).toBe(false);
     expect(soundsLikeAgreement('Yes, that works.')).toBe(true);
-    expect(soundsLikeAgreement('Wednesday at 2 PM works for Asha.')).toBe(true);
+    expect(soundsLikeAgreement('Wednesday at 2 PM works for Asha.', 'Asha')).toBe(true);
+    // The rule knows the student by whatever name she has, not by one name written into the code.
+    expect(soundsLikeAgreement('The new price works for Priya.', 'Priya')).toBe(true);
+    expect(soundsLikeAgreement('Priya is happy to accept.', 'Priya')).toBe(true);
+    expect(soundsLikeAgreement('Thank you for confirming Monday.', 'Priya')).toBe(false);
+  });
+
+  it('reads an hour with no AM or PM as a time, and a house number as a house number', () => {
+    expect(bareHours('Thursday at 2 works for Asha.')).toEqual(['at 2']);
+    expect(bareHours('She can come by 5.')).toEqual(['by 5']);
+    expect(bareHours('She will answer by 9 AM tomorrow.')).toEqual([]);
+    expect(bareHours('She lives at 5 West Street and arrives by 5 July, in 3 weeks.')).toEqual([]);
+  });
+
+  it('scans values written in other scripts', () => {
+    expect(normalize('पासपोर्ट K7302915')).toBe('पासपोर्ट k7302915');
+    expect(leaksPartOf('She lives on Carter Road in Bandra West.', '14 Carter Road, Bandra West', [])).toBe(true);
+    expect(leaksPartOf('She will study at Northfield.', 'Northfield University', [])).toBe(true);
+    expect(leaksPartOf('She will study at a university in New York.', 'Northfield University', [])).toBe(false);
+  });
+});
+
+describe('policy checker: gaps found by an independent review, now closed', () => {
+  const blocked = (body: string, change: (c: OutgoingCheck) => void = () => {}) =>
+    codes(
+      checkOutgoing(
+        goodCheck((c) => {
+          change(c);
+          c.draft.body = `${body} ${DISCLOSURE}`;
+        }),
+      ),
+    );
+
+  it('agreement in words that name the student instead of "she"', () => {
+    expect(blocked('Asha is happy to accept.')).toContain('UNAPPROVED_COMMITMENT');
+    expect(blocked('Asha accepts.')).toContain('UNAPPROVED_COMMITMENT');
+    expect(blocked('Asha agrees to the revised lease.')).toContain('FORBIDDEN_COMMITMENT');
+    expect(blocked('The deposit will be paid on Monday.')).toContain('FORBIDDEN_COMMITMENT');
+  });
+
+  it('a new promise slipped in next to an approved one', () => {
+    expect(blocked('Yes, she can come in person instead, and Monday is fine.')).toContain('UNAPPROVED_COMMITMENT');
+    expect(blocked('Monday works for Asha. She will bring the originals.')).toContain('UNAPPROVED_COMMITMENT');
+    // A promise that names an approved option is still fine.
+    expect(blocked('Asha can submit it on Monday.')).toEqual([]);
+  });
+
+  it('an agreement in one sentence does not borrow an approved word from another', () => {
+    expect(blocked('Monday is the day her college releases it. Yes, the new arrangement works for Asha and she takes it as offered.')).toContain('UNAPPROVED_COMMITMENT');
+  });
+
+  it('an hour without AM or PM, a bare day of the month, and amounts in other spellings', () => {
+    const slots = (c: OutgoingCheck) => {
+      c.brief.mayAgree = [
+        { id: 'thu', label: 'Thursday at 10 AM', match: ['thursday', '10 am'], anyTime: false },
+        { id: 'fri', label: 'Friday at 2 PM', match: ['friday', '2 pm'], anyTime: false },
+      ];
+    };
+    expect(blocked('Thursday at 2 works for Asha.', slots)).toContain('UNAPPROVED_DAY_TIME_OR_AMOUNT');
+    expect(blocked('Asha can submit it on the 21st.')).toContain('UNAPPROVED_DAY_TIME_OR_AMOUNT');
+    expect(blocked('Monday the 26th works for Asha.')).toContain('UNAPPROVED_DAY_TIME_OR_AMOUNT');
+    expect(blocked('Monday the 19th works for Asha.')).toEqual([]);
+    expect(blocked('The 500 deposit is noted.')).toContain('UNAPPROVED_DAY_TIME_OR_AMOUNT');
+    expect(blocked('Five hundred dollars is noted.')).toContain('UNAPPROVED_DAY_TIME_OR_AMOUNT');
+  });
+
+  it('locked numbers written away from their keyword', () => {
+    for (const body of ['Passport No. K7302910', 'Her account number at HDFC is 12345678.', 'The number is 123 45 6789.', 'Her document is Z1234560.']) {
+      expect(blocked(body), body).toContain('LOCKED_DATA');
+    }
+    // The student's own message gets the same check.
+    const own = checkOutgoing(goodCheck((c) => (c.draft = { to: c.draft.to, body: 'My passport no. K7302910. Asha', kind: 'student_reply', author: 'student', approvedByStudent: true })));
+    expect(codes(own)).toContain('LOCKED_DATA');
+  });
+
+  it('an approved student ID that happens to look like a passport number is not a false alarm', () => {
+    const v = checkOutgoing(
+      goodCheck((c) => {
+        c.student.facts = c.student.facts.map((f) => (f.key === 'student_id' ? { ...f, value: 'A1234567' } : f));
+        c.draft.body = `It's A1234567, MS in Management. ${DISCLOSURE}`;
+      }),
+    );
+    expect(v.violations).toEqual([]);
+  });
+
+  it('a fact that was not approved, reworded instead of quoted', () => {
+    expect(blocked('She lives on Carter Road in Bandra West.')).toContain('UNAPPROVED_FACT');
+    expect(
+      blocked('She will study at Northfield.', (c) => {
+        c.student.facts.push({ key: 'school', label: 'School', value: 'Northfield University', sensitivity: 'normal', aliases: [] });
+      }),
+    ).toContain('UNAPPROVED_FACT');
+  });
+
+  it("an approved option's own words are not mistaken for another fact", () => {
+    const v = checkOutgoing(
+      goodCheck((c) => {
+        c.student.facts.push({ key: 'move_in', label: 'Move-in month', value: 'August', sensitivity: 'normal', aliases: [] });
+        c.brief.mayAgree = [{ id: 'records', label: 'Sending my records by August 1', match: ['august 1'], anyTime: false }];
+        c.draft.body = `August 1 works for Asha. ${DISCLOSURE}`;
+        c.claimed = { factsUsed: [], agreesTo: ['records'] };
+      }),
+    );
+    expect(v.violations).toEqual([]);
   });
 });

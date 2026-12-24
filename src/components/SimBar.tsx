@@ -53,6 +53,7 @@ export function SimBar({ when, standIn }: { when: string; standIn: boolean }) {
           <Link href="/handoff">Handoff</Link>
           <Link href="/deadlines">Deadlines</Link>
           <Link href="/banks">Banks</Link>
+          <Link href="/phone">Phone plans</Link>
           <Link href="/visa">Visa</Link>
           <Link href="/facts">My facts</Link>
           <Link href="/demo">Demo night</Link>

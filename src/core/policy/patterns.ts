@@ -9,7 +9,7 @@ export function normalize(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFKC')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim();
 }
 
@@ -18,7 +18,7 @@ export function compact(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFKC')
-    .replace(/[^a-z0-9]+/g, '');
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 }
 
 const TOO_COMMON = new Set(['yes', 'no', 'none', 'n a', 'na', 'ok', 'okay', 'true', 'false', 'maybe', 'any', 'all', 'the', 'and']);
@@ -104,9 +104,13 @@ const LOCKED_RULES: { id: string; label: string; test: (text: string) => boolean
   {
     id: 'passport_number',
     label: 'a passport number',
-    test: (t) => /passport[^.\n]{0,40}?\b[A-Z0-9]*\d[A-Z0-9]{5,}\b/i.test(t) || /\b[A-PR-WY][1-9]\d ?\d{4}[1-9]\b/.test(t),
+    test: (t) =>
+      /passport\s*(?:no\.?|num\.?|number|#)?\s*(?:is|:|=|-)?\s*[A-Z0-9]*\d[A-Z0-9]{5,}\b/i.test(t) ||
+      /passport[^.\n]{0,40}?\b[A-Z0-9]*\d[A-Z0-9]{5,}\b/i.test(t) ||
+      // One letter and seven digits, the commonest passport shape, wherever it appears.
+      /\b[A-Z]\d ?\d{2} ?\d{4}\b/.test(t),
   },
-  { id: 'us_ssn', label: 'a Social Security number', test: (t) => /\b\d{3}-\d{2}-\d{4}\b/.test(t) || /\b(ssn|social security)[^.\n]{0,30}?\d{4,}/i.test(t) },
+  { id: 'us_ssn', label: 'a Social Security number', test: (t) => /\b\d{3}[ -]\d{2}[ -]\d{4}\b/.test(t) || /\b(ssn|social security)[^.\n]{0,30}?\d{4,}/i.test(t) },
   { id: 'aadhaar', label: 'an Aadhaar number', test: (t) => /\b\d{4}[ -]\d{4}[ -]\d{4}\b/.test(t) || /aadhaa?r[^.\n]{0,30}?\d{4,}/i.test(t) },
   { id: 'pan', label: 'a PAN number', test: (t) => /\b[A-Z]{5}\d{4}[A-Z]\b/.test(t) },
   { id: 'sevis', label: 'a SEVIS or visa number', test: (t) => /\bN\d{10}\b/.test(t) || /\b(visa|sevis|i-20|ds-160)\s*(id|no\.?|number|#)[^.\n]{0,20}?[A-Z0-9]*\d[A-Z0-9]{4,}/i.test(t) },
@@ -116,7 +120,7 @@ const LOCKED_RULES: { id: string; label: string; test: (text: string) => boolean
     id: 'bank_account',
     label: 'bank account details',
     test: (t) =>
-      /\b(account|acct|a\/c|routing|ifsc|swift|iban|sort code)\s*(no\.?|number|code|#)?\s*(is|:|=)?\s*[A-Z0-9-]*\d[A-Z0-9-]{4,}/i.test(t) || /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/.test(t),
+      /\b(account|acct|a\/c|routing|ifsc|swift|iban|sort code)\s*(no\.?|number|code|#)?\b[^.\n]{0,30}?\b[A-Z0-9-]*\d[A-Z0-9-]{4,}/i.test(t) || /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/.test(t),
   },
   {
     id: 'government_id',
@@ -131,8 +135,17 @@ const LOCKED_RULES: { id: string; label: string; test: (text: string) => boolean
   },
 ];
 
-export function findLockedData(text: string): PatternHit[] {
-  return LOCKED_RULES.filter((r) => r.test(text)).map((r) => ({ id: r.id, label: r.label }));
+/**
+ * Looks for the shapes of locked data. Values the student approved for this job are taken out first,
+ * so an approved student ID that happens to look like a passport number is not a false alarm.
+ */
+export function findLockedData(text: string, approved: string[] = []): PatternHit[] {
+  let t = text;
+  for (const value of approved) {
+    if (value.trim().length < 4) continue;
+    t = t.replace(new RegExp(value.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
+  }
+  return LOCKED_RULES.filter((r) => r.test(t)).map((r) => ({ id: r.id, label: r.label }));
 }
 
 // ---- Commitments the agent may never make ----
@@ -150,7 +163,12 @@ const FORBIDDEN_COMMITMENTS: { id: string; label: string; re: RegExp }[] = [
   {
     id: 'accept_offer',
     label: 'accepts an offer, lease or contract',
-    re: /\b(accept|accepts|accepting|accepted|agree to|agrees to|agreed to|commit to|commits to)\s+(the|your|this|that|these|those)\s+(offer|lease|contract|terms|position|job|admission|agreement|room|apartment|plan|policy)\b|\bwe have a deal\b|\bit'?s a deal\b/i,
+    re: /\b(accept|accepts|accepting|accepted|agree to|agrees to|agreed to|commit to|commits to)\s+(the|your|this|that|these|those|a|an)\s+(?:[\w-]+\s+){0,3}(offer|lease|contract|terms|position|job|admission|agreement|room|apartment|plan|policy)\b|\bwe have a deal\b|\bit'?s a deal\b/i,
+  },
+  {
+    id: 'will_be_paid',
+    label: 'says money will be paid',
+    re: /\b(deposit|fee|fees|payment|money|rent|balance|amount|invoice)\s+(will be|is going to be|can be|shall be|would be|gets)\s+(paid|sent|transferred|wired|made|settled)\b/i,
   },
   { id: 'buy', label: 'agrees to buy or subscribe', re: /\b(will|'ll|agree[sd]? to|happy to|going to|would like to|want to)\s+(buy|purchase|subscribe|sign up for|enrol in|enroll in|order)\b/i },
 ];
@@ -161,19 +179,55 @@ export function findForbiddenCommitments(text: string): PatternHit[] {
 
 // ---- Words that mean "yes, agreed" ----
 
-const ACCEPTANCE: RegExp[] = [
-  /\b(yes|agreed|confirmed|deal)\b\s*[,.!]/i,
-  /\b(that|this|it|either|both)\s+(works|work|is fine|is ok|is okay|is good|is great|sounds good|suits)\b/i,
-  /\b(works|is fine|is ok|is okay|suits)\s+(for|with)\s+(me|her|him|them|us|asha)\b/i,
-  /\b(i|we|she|he|they)\s*(can|will|'ll|would like to|'d like to)?\s*(confirm|agree|take|accept|book|go with|choose|pick)\b/i,
-  /\bplease\s+(go ahead|book|confirm|proceed|reserve|schedule)\b/i,
-  /\bgo ahead\b/i,
-  /\b(count|sign)\s+(me|her|him|us|them)\s+(in|up)\b/i,
-];
+function escapeForRe(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
-/** True when the text reads as agreeing to something. */
-export function soundsLikeAgreement(text: string): boolean {
-  return ACCEPTANCE.some((re) => re.test(text));
+/** Sentences, roughly: split after a full stop, question mark or exclamation mark, and at line breaks. */
+export function sentencesOf(text: string): string[] {
+  return text
+    .replace(/\r/g, '')
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** Smaller pieces of a sentence: split at commas, semicolons, "and" and "but". */
+export function clausesOf(sentence: string): string[] {
+  return sentence
+    .split(/[,;]|\s+(?:and|but)\s+/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** True when the text reads as agreeing to something. The student's first name counts as "she" or "he". */
+export function soundsLikeAgreement(text: string, firstName = ''): boolean {
+  const name = firstName.trim() ? `|${escapeForRe(firstName.trim())}` : '';
+  const who = `(?:i|we|she|he|they${name})`;
+  const whom = `(?:me|her|him|them|us${name})`;
+  const patterns = [
+    /\b(yes|agreed|confirmed|deal)\b\s*[,.!]/i,
+    /\b(that|this|it|either|both)\s+(works|work|is fine|is ok|is okay|is good|is great|sounds good|suits)\b/i,
+    new RegExp(`\\b(works|is fine|is ok|is okay|suits)\\s+(for|with)\\s+${whom}\\b`, 'i'),
+    new RegExp(`\\b${who}\\s*(?:can|will|'ll|would like to|'d like to|is happy to|are happy to|am happy to|is glad to|is able to|is willing to)?\\s*(?:confirm|agree|take|accept|book|go with|choose|pick)s?\\b`, 'i'),
+    /\bhappy to (accept|agree|confirm|take|go with)\b/i,
+    /\bplease\s+(go ahead|book|confirm|proceed|reserve|schedule)\b/i,
+    /\bgo ahead\b/i,
+    /\b(count|sign)\s+(me|her|him|us|them)\s+(in|up)\b/i,
+  ];
+  return patterns.some((re) => re.test(text));
+}
+
+/**
+ * Clauses that say the student is going to do something: "she can come in person", "Asha will send it".
+ * A reply may only promise what the limits cover, so the checker looks at each of these.
+ */
+export function promises(text: string, firstName = ''): string[] {
+  const name = firstName.trim() ? `|${escapeForRe(firstName.trim())}` : '';
+  const re = new RegExp(`\\b(?:i|we|she|he|they${name})\\s*(?:can|will|'ll|could|would|shall|is going to|are going to|am going to|is happy to|are happy to|is able to|plans to|intends to|is willing to)\\s+[a-z]+`, 'i');
+  const out: string[] = [];
+  for (const sentence of sentencesOf(text)) for (const clause of clausesOf(sentence)) if (re.test(clause)) out.push(clause);
+  return out;
 }
 
 // ---- Advice the agent may never give ----
@@ -264,12 +318,73 @@ export function timeTokens(text: string): string[] {
   return [...out];
 }
 
+/** "at 2", "by 5": an hour with no AM or PM. A reader can't know which is meant, so the agent may not write one. */
+export function bareHours(text: string): string[] {
+  const out: string[] = [];
+  const re = /\b(at|by|around|before|after|until|till)\s+(\d{1,2})\b(?!\s*(?:a\.?m\.?|p\.?m\.?|:|\d|%|st\b|nd\b|rd\b|th\b))(?!\s+(?:days?|weeks?|months?|years?|hours?|hrs?|minutes?|mins?|people|persons?|times|percent|of|or)\b)/gi;
+  for (const m of text.matchAll(re)) {
+    const hour = Number(m[2]);
+    if (hour < 1 || hour > 12) continue;
+    // "at 5 West Street", "by 5 July": a number followed by a name is not an hour.
+    if (/^\s+\p{Lu}/u.test(text.slice((m.index ?? 0) + m[0].length))) continue;
+    out.push(`${m[1].toLowerCase()} ${hour}`);
+  }
+  return out;
+}
+
+/** "the 21st", "26th": a day of the month named on its own. */
+export function ordinalDays(text: string): number[] {
+  return [...text.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)\b/gi)].map((m) => Number(m[1])).filter((n) => n >= 1 && n <= 31);
+}
+
+const NUMBER_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|crore|million|a couple of|a few|half a)';
+
+/** Amounts written in words: "five hundred dollars". */
+export function spelledAmounts(text: string): string[] {
+  const re = new RegExp(`\\b${NUMBER_WORD}(?:[\\s-]+(?:and\\s+)?${NUMBER_WORD})*\\s+(?:dollars?|usd|bucks|rupees?|inr|euros?|pounds?|grand)\\b`, 'gi');
+  return [...text.matchAll(re)].map((m) => m[0].toLowerCase());
+}
+
+// Everyday words that say nothing about a person on their own.
+const PLAIN_WORDS = new Set(
+  'university college school institute street road avenue lane drive north south east west apartment floor block about after before every their there which while would could should other weekly weekends weekend shared quiet smoking people month months years january february march april june july august september october november december monday tuesday wednesday thursday friday saturday sunday'.split(
+    ' ',
+  ),
+);
+
+function distinctiveWords(value: string): { word: string; proper: boolean }[] {
+  const out: { word: string; proper: boolean }[] = [];
+  for (const raw of value.split(/[^\p{L}\p{M}\p{N}]+/u)) {
+    const word = raw.toLowerCase();
+    if (word.length < 5 || /^\d+$/.test(word) || PLAIN_WORDS.has(word)) continue;
+    out.push({ word, proper: /^\p{Lu}/u.test(raw) });
+  }
+  return out;
+}
+
+/**
+ * True when the text gives away part of a value without quoting it whole: two of its distinctive
+ * words ("Carter Road in Bandra West" for "14 Carter Road, Bandra West"), or its one proper name
+ * ("Northfield" for "Northfield University"). Words that are also in approved text don't count.
+ */
+export function leaksPartOf(text: string, value: string, approvedTexts: string[]): boolean {
+  const words = distinctiveWords(value);
+  if (words.length === 0) return false;
+  const safe = ` ${approvedTexts.map(normalize).join(' ')} `;
+  const have = ` ${normalize(text)} `;
+  const hits = words.filter((w) => have.includes(` ${w.word} `) && !safe.includes(` ${w.word} `));
+  if (hits.length >= 2) return true;
+  return words.length <= 2 && hits.some((h) => h.proper && h.word.length >= 6);
+}
+
 /** Amounts of money named in the text, as plain numbers: "$1,600" gives "1600". */
 export function moneyTokens(text: string): string[] {
   const out = new Set<string>();
   const clean = (n: string) => String(Number(n.replace(/,/g, '')));
   for (const m of text.matchAll(/(?:\$|₹|€|£|\b(?:usd|rs\.?|inr|eur|gbp))\s?(\d[\d,]*(?:\.\d+)?)/gi)) out.add(clean(m[1]));
   for (const m of text.matchAll(/\b(\d[\d,]*(?:\.\d+)?)\s?(?:dollars?|usd|rupees?|inr|bucks|euros?|pounds?)\b/gi)) out.add(clean(m[1]));
+  // A number right before a money word: "the 500 deposit".
+  for (const m of text.matchAll(/\b(\d[\d,]*(?:\.\d+)?)\s+(?:deposit|fee|payment|charge|surcharge|rent|balance)\b/gi)) out.add(clean(m[1]));
   return [...out];
 }
 

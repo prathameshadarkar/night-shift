@@ -335,7 +335,7 @@ export default async function LinkPage({ params, searchParams }: { params: Promi
               Ask me about {view.studentName}&apos;s plans
             </label>
             <input id="q" name="ask" type="text" className={styles.input} placeholder={friends ? undefined : 'Which areas is she looking in?'} maxLength={500} autoComplete="off" style={{ marginTop: -6 }} />
-            <Problem code={offer && !offer.agreed ? undefined : friends ? (e === 'question' ? undefined : (e ?? (n === 'noanswer' ? n : undefined))) : (e ?? n)} />
+            <Problem code={offer && !offer.agreed ? undefined : friends ? (e === 'question' ? undefined : (e ?? (n === 'noanswer' || n === 'woke' ? n : undefined))) : (e ?? n)} />
             <button type="submit" className={styles.primary}>
               Ask
             </button>

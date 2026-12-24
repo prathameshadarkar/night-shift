@@ -16,6 +16,7 @@ import {
   getFacts,
   getJob,
   getStudent,
+  isStopAll,
   latestPlan,
   newId,
   newToken,
@@ -85,7 +86,9 @@ export async function createJob(ctx: Ctx, input: { studentId: string; playbookId
   const startAt = nextOpen(now, contact.hours);
   const followUpAt = followUpTime(startAt, contact.hours);
   const offered = new Set([...playbook.defaults.mayShare, ...playbook.defaults.offerShare]);
-  const usable: SharedFact[] = facts.filter((f) => offered.has(f.key) && f.sensitivity !== 'locked').map((f) => ({ key: f.key, label: f.label, value: f.value }));
+  // The model sees only facts that are switched on to start with. A fact the student has to turn on
+  // herself (her student ID) is never handed to it while the first message is being drafted.
+  const usable: SharedFact[] = facts.filter((f) => playbook.defaults.mayShare.includes(f.key) && f.sensitivity === 'normal').map((f) => ({ key: f.key, label: f.label, value: f.value }));
 
   const out = await ctx.model.plan({
     goal,
@@ -197,6 +200,8 @@ export async function approveBrief(ctx: Ctx, jobId: string, choice: { share: str
   const now = ctx.clock.now();
   const job = await getJob(db, jobId);
   if (job.status !== 'planned') throw new HandoffError('This job was already approved.');
+  // Stop everything is never lifted quietly. The student turns it back on herself, from the Tonight screen.
+  if (await isStopAll(db)) throw new HandoffError('Stop everything is on, so nothing new can start. Turn it back on from the Tonight screen first.');
   const playbook = getPlaybook(job.playbook_id);
   const proposed = job.detail.proposed;
   if (!proposed) throw new HandoffError('This job has no plan yet.');
@@ -228,7 +233,6 @@ export async function approveBrief(ctx: Ctx, jobId: string, choice: { share: str
   if (firstMessage.length > 4000) throw new HandoffError('The first message is too long.');
 
   await db.query('UPDATE jobs SET brief = $2::jsonb, first_message = $3, approved_at = $4, status = $5, updated_at = $4 WHERE id = $1', [jobId, json(brief), firstMessage, ts(now), 'running']);
-  await db.query('UPDATE control SET stop_all = FALSE, stopped_at = NULL WHERE id = 1 AND stop_all = TRUE AND FALSE');
   const shared = brief.mayShare.length;
   const agreed = brief.mayAgree.length;
   await addLog(db, {
@@ -253,7 +257,8 @@ export async function stopEverything(ctx: Ctx, studentId: string): Promise<void>
   await ctx.db.tx(async (db) => {
     await db.query('UPDATE control SET stop_all = TRUE, stopped_at = $1 WHERE id = 1', [ts(now)]);
     await db.query("UPDATE queue SET status = 'cancelled', finished_at = $1, last_error = 'Stop everything was pressed.' WHERE status = 'pending' AND kind <> 'inbound'", [ts(now)]);
-    const jobs = await db.query<{ id: string }>("SELECT id FROM jobs WHERE student_id = $1 AND status IN ('running', 'needs_you')", [studentId]);
+    // Finished jobs are stopped too, so a late message in one of them is never answered after the stop is lifted.
+    const jobs = await db.query<{ id: string }>("SELECT id FROM jobs WHERE student_id = $1 AND status IN ('running', 'needs_you', 'done')", [studentId]);
     for (const j of jobs) {
       const job = await getJob(db, j.id);
       const detail = { ...job.detail, stopHeadline: 'You stopped everything.' };

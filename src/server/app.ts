@@ -44,7 +44,8 @@ async function saveClock(s: State): Promise<void> {
 }
 
 async function rebuild(s: State): Promise<void> {
-  const tables = await s.db.query<{ tablename: string }>("SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'meta'");
+  // The record of money spent on the model survives "Start over", so the spending cap can't be reset by it.
+  const tables = await s.db.query<{ tablename: string }>("SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('meta', 'model_usage')");
   await s.db.exec(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(', ')} RESTART IDENTITY CASCADE`);
   await s.db.exec('INSERT INTO control (id, stop_all) VALUES (1, FALSE)');
   s.clock.restart(new Date(EXAMPLE_START));

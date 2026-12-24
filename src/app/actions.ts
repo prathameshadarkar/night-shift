@@ -77,7 +77,6 @@ export async function approveAction(jobId: string, choice: { share: string[]; ag
       const job = await ownJob(a, jobId);
       if (!job) throw new HandoffError('That job was not found.');
       const list = (x: unknown) => (Array.isArray(x) ? x.map(String).slice(0, 50) : []);
-      await allowAgain(a.ctx);
       await approveBrief(a.ctx, job.id, { share: list(choice.share), agree: list(choice.agree), wake: list(choice.wake), firstMessage: String(choice.firstMessage ?? '') });
     });
     refresh();

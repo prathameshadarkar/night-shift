@@ -365,7 +365,7 @@ export async function morningView(a: App): Promise<MorningView> {
 
 // ---------- The evening check-in ----------
 
-export type CheckInView = { zones: Zones; firstName: string; heading: string; officeLine: string; ahead: LookAhead; greeting: string };
+export type CheckInView = { zones: Zones; firstName: string; heading: string; officeLine: string; ahead: LookAhead; greeting: string; /** Kinds of suggestion the student asked to be reminded of at this check-in. */ reminded: string[] };
 
 export async function checkInView(a: App): Promise<CheckInView> {
   const ahead = await lookAhead(a.db, a.student, a.now);
@@ -373,7 +373,11 @@ export async function checkInView(a: App): Promise<CheckInView> {
   const hour = zonedParts(a.now, a.student.home_tz).hour;
   const greeting = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
   const noticed = ahead.mode === 'wait' ? "I haven't looked ahead." : n === 0 ? 'Nothing needs you tonight.' : n === 1 ? 'I noticed one thing.' : 'I noticed a few things.';
-  return { zones: zones(a), firstName: a.student.first_name, heading: `${greeting}, ${a.student.first_name}. ${noticed}`, officeLine: officeLine(a.now, a.student), ahead, greeting };
+  const due = await a.db.query<{ about: string }>("SELECT about FROM reminders WHERE student_id = $1 AND about LIKE 'suggestion:%' AND remind_at <= $2 AND remind_at > $3", [a.student.id, a.now.toISOString(), new Date(a.now.getTime() - 12 * 3_600_000).toISOString()]);
+  const reminded = due.map((r) => r.about.slice('suggestion:'.length));
+  // What she asked to be reminded of comes first.
+  ahead.tonight.sort((x, y) => Number(reminded.includes(y.kind)) - Number(reminded.includes(x.kind)));
+  return { zones: zones(a), firstName: a.student.first_name, heading: `${greeting}, ${a.student.first_name}. ${noticed}`, officeLine: officeLine(a.now, a.student), ahead, greeting, reminded };
 }
 
 /** "you said I may share both." Built from what the limits check recorded for that message. */

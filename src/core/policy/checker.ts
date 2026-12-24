@@ -7,6 +7,8 @@
 import type { Channel, Fact, MessageAuthor, MessageKind, NightBrief } from '../types';
 import { isHoldingNote, isLinkHoldingNote } from './holding';
 import {
+  bareHours,
+  clausesOf,
   compact,
   contactTokens,
   containsOutside,
@@ -17,11 +19,16 @@ import {
   findLockedData,
   hasDisclosure,
   isScannable,
+  leaksPartOf,
   moneyTokens,
   normalize,
+  ordinalDays,
   pretendsToBeStudent,
+  promises,
+  sentencesOf,
   slotPairingProblems,
   soundsLikeAgreement,
+  spelledAmounts,
   timeTokens,
 } from './patterns';
 
@@ -138,10 +145,12 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
   if ((draft.attachments ?? 0) > 0) v.push({ code: 'ATTACHMENT', detail: 'The agent never sends attachments.' });
 
   // 5. Locked data, by shape and by value. This applies to the student's own messages too.
-  for (const hit of findLockedData(body)) v.push({ code: 'LOCKED_DATA', detail: `The message appears to contain ${hit.label}.` });
+  const shareableKeys = new Set(brief.mayShare);
+  const mayQuote = byAssistant ? student.facts.filter((f) => shareableKeys.has(f.key) && f.sensitivity !== 'locked').flatMap((f) => [f.value, ...f.aliases]) : [];
+  for (const hit of findLockedData(body, mayQuote)) v.push({ code: 'LOCKED_DATA', detail: `The message appears to contain ${hit.label}.` });
   for (const fact of student.facts) {
     if (fact.sensitivity !== 'locked') continue;
-    if ([fact.value, ...fact.aliases].some((val) => isScannable(val) && containsValue(body, val))) {
+    if ([fact.value, ...fact.aliases].some((val) => isScannable(val) && (containsValue(body, val) || leaksPartOf(body, val, [])))) {
       v.push({ code: 'LOCKED_DATA', detail: `The message contains "${fact.label}", which is always locked.` });
     }
   }
@@ -189,7 +198,8 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
       if (normalize(val) === normalize(student.firstName)) continue;
       if (approvedTexts.some((t) => containsValue(t, val))) continue;
       // A value that only appears inside an approved value ("August" inside "August 10") is not a leak either.
-      if (containsOutside(body, val, approvedValues)) {
+      // Giving away part of it in other words ("on Carter Road in Bandra West") is.
+      if (containsOutside(body, val, [...approvedValues, ...brief.mayAgree.flatMap((o) => [o.label, ...o.match])]) || leaksPartOf(body, val, [...approvedValues, ...approvedTexts, student.firstName, ...brief.mayAgree.flatMap((o) => [o.label, ...o.match])])) {
         v.push({ code: 'UNAPPROVED_FACT', detail: `The message contains "${fact.label}", which is not approved for this job.` });
         break;
       }
@@ -203,9 +213,22 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
   for (const id of claimedAgreements) {
     if (!optionIds.has(id)) v.push({ code: 'UNAPPROVED_COMMITMENT', detail: `The reply agrees to "${id}", which is not in the limits.` });
   }
-  if (draft.kind !== 'holding' && soundsLikeAgreement(body)) {
-    const approvedAgreement = brief.mayAgree.some((o) => [o.label, ...o.match].some((phrase) => phrase.trim() && containsValue(body, phrase)));
-    if (!approvedAgreement) v.push({ code: 'UNAPPROVED_COMMITMENT', detail: 'The message agrees to something, and nothing in the limits covers it.' });
+  if (draft.kind !== 'holding') {
+    const optionPhrases = brief.mayAgree.flatMap((o) => [o.label, ...o.match]).filter((p) => p.trim());
+    const namesAnOption = (text: string) => optionPhrases.some((p) => containsValue(text, p));
+    const quotesAFact = (text: string) => approvedFacts.some((f) => [f.value, ...f.aliases].some((val) => isScannable(val) && containsValue(text, val)));
+    // Each sentence that agrees to something must name an approved option itself.
+    // A very short one ("Yes.", "Please book it.") may lean on the sentence next to it.
+    const sentences = sentencesOf(body);
+    sentences.forEach((s, i) => {
+      if (!soundsLikeAgreement(s, student.firstName)) return;
+      const scope = s.split(/\s+/).length <= 4 ? [sentences[i - 1] ?? '', s, sentences[i + 1] ?? ''].join(' ') : s;
+      if (!namesAnOption(scope)) v.push({ code: 'UNAPPROVED_COMMITMENT', detail: 'The message agrees to something, and nothing in the limits covers it.' });
+    });
+    // A promise that the student will do something ("she can come in person") needs an approved option or fact behind it.
+    for (const clause of promises(body, student.firstName)) {
+      if (!namesAnOption(clause) && !quotesAFact(clause)) v.push({ code: 'UNAPPROVED_COMMITMENT', detail: `The message promises something that is not in the limits: "${clausesOf(clause)[0] ?? clause}".` });
+    }
   }
 
   // 11. Days, times and amounts must come from the limits, the approved facts or the student's own words.
@@ -225,7 +248,12 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
     for (const t of timeTokens(body)) if (!okTimes.has(t)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message mentions the time ${t}, which is not in the limits.` });
     // "Thursday at 10 AM" and "Friday at 2 PM" do not add up to "Thursday at 2 PM".
     for (const problem of slotPairingProblems(body, brief.mayAgree)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: problem });
+    // "at 2" with no AM or PM, and "the 21st" on its own, are days and times too.
+    for (const hour of bareHours(body)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message gives a time without AM or PM ("${hour}").` });
+    const okDayNumbers = new Set([...okDays].map((d) => / (\d{1,2})$/.exec(d)?.[1]).filter(Boolean).map(Number));
+    for (const day of ordinalDays(body)) if (!okDayNumbers.has(day)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message mentions the ${day}th of a month, which is not in the limits.` });
   }
+  for (const amount of spelledAmounts(body)) if (!sources.some((src) => normalize(src).includes(normalize(amount)))) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message mentions an amount of money ("${amount}"), which is not in the limits.` });
   for (const m of moneyTokens(body)) if (!okMoney.has(m)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message mentions the amount ${m}, which is not in the limits.` });
 
   // 12. Links, email addresses and phone numbers must come from approved facts or the student's own words.

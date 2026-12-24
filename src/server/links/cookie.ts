@@ -21,6 +21,7 @@ export const LINK_MESSAGES: Record<string, string> = {
   contact: 'Type a phone number or a handle, up to 80 characters.',
   not_offered: 'There is no call to say yes to.',
   noanswer: "I don't have an answer to that one.",
+  woke: 'I passed this on right away. Any reply will show here.',
   changed: 'Your answers are updated. The plan above is the latest.',
   same: 'Nothing changed. Your answers are the same as before.',
 };

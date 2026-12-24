@@ -10,6 +10,10 @@
 //
 // A private fact (flight details) goes only to the friend who was chosen, and only
 // when the student approves it herself. The agent never sends it.
+//
+// Like the roommate link, this job never waits on a "decision" in the morning list:
+// those are built for email replies. What needs her is said in the job's own line
+// and on its result screen, and the agent carries on as soon as a friend says yes.
 import { MAX_REPLANS_PER_NIGHT } from '@/core/plan';
 import { fill, type LinkQuestion } from '@/core/playbooks/schema';
 import { validateBrief } from '@/core/policy/checker';
@@ -17,10 +21,10 @@ import { dayTokens, findLockedData } from '@/core/policy/patterns';
 import { formatLongDay, formatTime } from '@/core/time';
 import { PlanSchema, type NightBrief, type Plan } from '@/core/types';
 import { json, ts, type Db } from '../db/client';
+import { enqueue } from '../engine/queue';
 import type { SendResult } from '../engine/send';
 import { sendMessage } from '../engine/send';
 import {
-  addItem,
   addLog,
   countReplansTonight,
   getFacts,
@@ -30,6 +34,7 @@ import {
   latestPlan,
   newId,
   newToken,
+  nextWake,
   nightStart,
   savePlanVersion,
   saveStepProgress,
@@ -74,8 +79,27 @@ function dayFromGoal(goal: string): string | null {
   return token ? token.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : null;
 }
 
+/** Every "August 12"-style day in a piece of text, written the same way as dayFromGoal writes it. */
+function monthDays(text: string): string[] {
+  return dayTokens(text)
+    .filter((d) => /^[a-z]+ \d{1,2}$/.test(d))
+    .map((d) => d.replace(/\b[a-z]/g, (c) => c.toUpperCase()));
+}
+
 const pickKey = (questionId: string) => `pick:${questionId}`;
+const lostKey = (questionId: string) => `lost:${questionId}`;
 const sharedKey = (questionId: string) => `shared:${questionId}`;
+const STOPPED_NOTE = `The plan with your friends changed ${numberWord(MAX_REPLANS_PER_NIGHT)} times in one night, so I stopped changing it.`;
+
+/** Messages on this job's link that the student asked to be woken for, and has not dealt with yet. */
+async function wakeItems(db: Db, jobId: string): Promise<{ id: string; about_message_id: string }[]> {
+  return db.query("SELECT id, about_message_id FROM items WHERE job_id = $1 AND kind = 'wake' AND status <> 'done' AND about_message_id IS NOT NULL ORDER BY created_at, id", [jobId]);
+}
+
+/** Everyone the private fact was sent to, by visitor id. It is never forgotten: once sent, a person has it. */
+function sentTo(memo: Record<string, string> | undefined, questionId: string): string[] {
+  return (memo?.[sharedKey(questionId)] ?? '').split(',').filter(Boolean);
+}
 
 export async function activeFriendsLink(db: Db, studentId: string, playbookId: string): Promise<LinkRow | null> {
   return db.one<LinkRow>(
@@ -136,7 +160,11 @@ export async function createFriendsJob(ctx: Ctx, input: FriendsInput): Promise<{
 
     const facts = await getFacts(db, student.id);
     const mayShare = new Set(playbook.defaults.mayShare);
-    const share = (input.share ?? playbook.defaults.mayShare).filter((k) => mayShare.has(k) && facts.some((f) => f.key === k && f.sensitivity === 'normal'));
+    const wanted = (input.share ?? playbook.defaults.mayShare).filter((k) => mayShare.has(k) && facts.some((f) => f.key === k && f.sensitivity === 'normal'));
+    // A saved date that is not the day she just wrote would have friends told two different days. It is left out, and she is told.
+    const clash = dayLabel ? facts.filter((f) => wanted.includes(f.key) && monthDays(f.value).length > 0 && !monthDays(f.value).includes(dayLabel)) : [];
+    const share = wanted.filter((k) => !clash.some((f) => f.key === k));
+    const dayNote = clash.map((f) => `Your saved ${f.label.toLowerCase()} is ${f.value}, but you asked about ${dayLabel}. Friends are asked about ${dayLabel}, and I will not tell them the saved one. You can correct it on the Facts screen.`).join(' ');
     const brief: NightBrief = { mayShare: share, mayAgree: [], mustAsk: playbook.defaults.mustAsk, wakeIf: playbook.defaults.wakeIf };
     const problems = validateBrief(brief, facts);
     if (problems.length > 0) throw new Error(problems[0]);
@@ -163,7 +191,7 @@ export async function createFriendsJob(ctx: Ctx, input: FriendsInput): Promise<{
     const jobId = newId('job');
     const token = newToken();
     const decide = input.decide !== false;
-    const detail: JobDetail = { who: playbook.counterpart, thing: playbook.things[0] ?? null, bubble: planned.bubble, memo: { decide: decide ? 'yes' : 'no', day: vars.day }, progress: null, linkToken: token };
+    const detail: JobDetail = { who: playbook.counterpart, thing: playbook.things[0] ?? null, bubble: planned.bubble, memo: { decide: decide ? 'yes' : 'no', day: vars.day, ...(dayNote ? { dayNote } : {}) }, progress: null, linkToken: token };
     await db.query(
       `INSERT INTO jobs (id, student_id, playbook_id, title, goal, channel, status, summary, detail, brief, first_message, approved_at, created_at, updated_at)
        VALUES ($1, $2, $3, $4, $5, 'link', 'running', $6, $7::jsonb, $8::jsonb, NULL, $9, $9, $9)`,
@@ -186,6 +214,11 @@ export async function createFriendsJob(ctx: Ctx, input: FriendsInput): Promise<{
       note: `I may answer questions about ${numberWord(share.length)} thing${share.length === 1 ? '' : 's'} you chose. ${decide ? 'I may settle on a friend who says yes, and move to another who said yes if one drops out.' : 'I will not settle anything. I will only tell you who said yes.'}${privateNote}`,
       data: { brief, decide },
     });
+    if (dayNote) await addLog(db, { jobId, at: now, step: 'check_limits', title: 'Left a saved date out', note: dayNote });
+    // The morning report, a minute before she wakes, as for the roommate link.
+    const wake = nextWake(now, student);
+    const at = new Date(wake.getTime() - 60_000);
+    await enqueue(db, { kind: 'link_event', runAt: at > now ? at : wake, payload: { type: 'summary', jobId }, key: `link-summary:${jobId}:${wake.toISOString()}`, now });
     return { jobId, token };
   });
 }
@@ -287,37 +320,48 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
   const questions = settleable(link);
 
   // Who is chosen for each question: keep the current person while they still say yes, otherwise the first other "yes".
+  // After three changes in one night the agent stops choosing: it keeps who is still in, and picks nobody new until she asks.
+  const stopped = memo.stopped === 'yes';
   const moves: string[] = [];
   const losses: string[] = [];
   const firsts: string[] = [];
+  const lostNow: Record<string, string> = {};
   const next: Record<string, string | null> = {};
   for (const q of questions) {
     const yes = finished.filter((v) => answers.get(v.id)?.[q.id] === 'yes');
     const current = memo[pickKey(q.id)] || null;
-    const pick = !decide ? null : current && yes.some((v) => v.id === current) ? current : (yes[0]?.id ?? null);
+    const stillYes = !!current && yes.some((v) => v.id === current);
+    const pick = !decide ? null : stillYes ? current : stopped ? null : (yes[0]?.id ?? null);
     next[q.id] = pick;
     if (!decide) continue;
+    if (stopped) {
+      if (current && !pick) lostNow[q.id] = `${nameOf(current)} is no longer in the plan.`;
+      continue;
+    }
     // Someone the safety check blocked is out of the plan, and the reason says so plainly.
     const out = visitors.find((v) => v.id === current)?.status === 'blocked' ? `I blocked ${nameOf(current)} after a message I did not trust, so ${nameOf(current)} is out of the plan.` : null;
     if (current && pick && pick !== current) moves.push(out ? `${out} ${fill(q.settledYou ?? q.settled ?? '', { ...vars, name: nameOf(pick) })} ${nameOf(pick)} had already said yes.` : fill(q.moved ?? '{name} takes over from {old}.', { ...vars, old: nameOf(current), name: nameOf(pick) }));
-    else if (current && !pick) losses.push(out ? `${out} Nobody else has said yes.` : fill(q.lost ?? '{old} dropped out, and nobody else said yes.', { ...vars, old: nameOf(current) }));
-    else if (!current && pick) firsts.push(fill(q.settledYou ?? q.settled ?? '', { ...vars, name: nameOf(pick) }));
+    else if (current && !pick) {
+      const text = out ? `${out} Nobody else has said yes.` : fill(q.lost ?? '{old} dropped out, and nobody else said yes.', { ...vars, old: nameOf(current) });
+      losses.push(text);
+      lostNow[q.id] = text;
+    } else if (!current && pick) firsts.push(fill(q.settledYou ?? q.settled ?? '', { ...vars, name: nameOf(pick) }));
   }
-
-  let status = job.status;
-  let stopHeadline = job.detail.stopHeadline;
 
   if (moves.length > 0 || losses.length > 0) {
     // Something the agent had settled changed. That is a replan: a new plan version with the reason, at most three a night.
     const replans = await countReplansTonight(db, jobId, nightStart(now, student));
     if (replans >= MAX_REPLANS_PER_NIGHT) {
-      // Too many changes for one night. Stop settling and put it in front of the student.
-      for (const q of questions) if (memo[pickKey(q.id)] && next[q.id] !== memo[pickKey(q.id)]) next[q.id] = null;
-      const why = `The plan with your friends changed ${numberWord(MAX_REPLANS_PER_NIGHT)} times tonight, so I stopped changing it. ${[...moves.map(() => ''), ...losses].filter(Boolean).join(' ')}`.trim();
-      await addItem(db, { jobId, kind: 'decision', title: 'The plan with your friends keeps changing.', detail: `${why} Have a look at who said yes and choose.`, at: now });
-      await addLog(db, { jobId, at: now, step: 'hold', title: 'I stopped here.', note: `${why} I saved this for you.` });
-      status = 'needs_you';
-      stopHeadline = 'Stopped after three plan changes in one night.';
+      // Too many changes for one night. Nobody new is chosen: whoever dropped out is simply out, and it waits for her.
+      for (const q of questions) {
+        const current = memo[pickKey(q.id)];
+        if (current && next[q.id] !== current) {
+          next[q.id] = null;
+          lostNow[q.id] = `${nameOf(current)} is no longer in the plan.`;
+        }
+      }
+      memo.stopped = 'yes';
+      await addLog(db, { jobId, at: now, step: 'hold', title: 'I stopped here.', note: `${STOPPED_NOTE} ${Object.values(lostNow).join(' ')} I did not wake you. You can ask me to settle it again.` });
     } else {
       const reason = [...moves, ...losses].join(' ');
       const plan = await latestPlan(db, jobId);
@@ -326,12 +370,7 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
       await savePlanVersion(db, jobId, changed, now);
       await addLog(db, { jobId, at: now, step: 'replan', title: 'Updated the plan', note: reason, data: { version: changed.version, explain: reason, link: { kind: 'replanned' } } });
       memo.planChangedAt = formatTime(now, student.home_tz);
-      if (losses.length > 0) {
-        await addItem(db, { jobId, kind: 'decision', title: losses[0], detail: 'Nobody else has said yes, so there is nobody I may move to. The link is still open.', at: now });
-        await addLog(db, { jobId, at: now, step: 'hold', title: 'I stopped here.', note: `${losses.join(' ')} I saved this for you, and did not wake you.` });
-        status = 'needs_you';
-        stopHeadline = losses[0];
-      }
+      if (losses.length > 0) await addLog(db, { jobId, at: now, step: 'hold', title: 'Nobody to move to', note: `${losses.join(' ')} I did not wake you. The link is still open, and I will settle on the next friend who says yes.` });
     }
   }
   if (firsts.length > 0) {
@@ -343,20 +382,41 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
 
   for (const q of questions) {
     const pick = next[q.id];
-    if (pick) memo[pickKey(q.id)] = pick;
-    else delete memo[pickKey(q.id)];
-    // The private fact was sent to one person. A different person needs the student's approval again.
-    if (memo[sharedKey(q.id)] && memo[sharedKey(q.id)] !== pick) delete memo[sharedKey(q.id)];
+    if (pick) {
+      memo[pickKey(q.id)] = pick;
+      // Someone is in place again, so what was lost no longer needs saying.
+      delete memo[lostKey(q.id)];
+    } else {
+      delete memo[pickKey(q.id)];
+      if (lostNow[q.id]) memo[lostKey(q.id)] = lostNow[q.id];
+    }
   }
 
-  // Once every question the agent lost has someone again, the job is no longer waiting for the student.
+  // Something she asked to be woken for arrived on the link. The morning list's buttons are built for email, so the
+  // message is also kept with the friend who wrote it, where she can read it on this job's screen and answer that one friend.
+  const urgent: string[] = [];
+  for (const item of await wakeItems(db, jobId)) {
+    const from = await db.one<{ visitor_id: string; first_name: string; body: string }>(
+      'SELECT v.id AS visitor_id, v.first_name, m.body FROM messages m JOIN link_visitors v ON v.conversation_id = m.conversation_id WHERE m.id = $1 AND v.link_id = $2',
+      [item.about_message_id, link.id],
+    );
+    if (!from) continue;
+    const saved = await db.one<{ status: string }>('SELECT status FROM link_questions WHERE message_id = $1', [item.about_message_id]);
+    if (saved?.status === 'answered') {
+      // She has answered that friend herself, so it no longer waits for her.
+      await db.query("UPDATE items SET status = 'done', resolution = 'You answered.', resolved_at = $2 WHERE id = $1", [item.id, ts(now)]);
+      continue;
+    }
+    if (!saved) await db.query('INSERT INTO link_questions (id, visitor_id, message_id, asked, created_at) VALUES ($1, $2, $3, $4, $5)', [newId('lq'), from.visitor_id, item.about_message_id, from.body, ts(now)]);
+    urgent.push(`${from.first_name} wrote about something you asked to be woken for.`);
+  }
+
+  // What she should know first: a message she asked to be woken for, that the agent stopped choosing, and anything that was settled and is now open again.
+  const attention = [...urgent, memo.stopped === 'yes' ? STOPPED_NOTE : '', ...questions.map((q) => memo[lostKey(q.id)] ?? '')].filter(Boolean).join(' ');
+  if (attention) memo.attention = attention;
+  else delete memo.attention;
+
   const main = questions[0];
-  if (status === 'needs_you' && losses.length === 0 && moves.length === 0 && main && next[main.id] && stopHeadline !== 'Stopped after three plan changes in one night.') {
-    await db.query("UPDATE items SET status = 'done', resolution = 'A friend said yes.', resolved_at = $2 WHERE job_id = $1 AND kind = 'decision' AND status = 'open'", [jobId, ts(now)]);
-    status = 'running';
-    stopHeadline = undefined;
-  }
-
   const lineFor = (template: 'settled' | 'settledYou') =>
     questions
       .filter((q) => next[q.id])
@@ -369,17 +429,64 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
   else delete memo.planLine;
 
   const waiting = (await openQuestions(db, link.id)).length;
-  let summary: string;
-  if (visitors.length === 0) summary = link.disabled ? 'The link is switched off.' : 'Your link is ready. Nobody has tapped it yet.';
-  else if (status === 'needs_you') summary = [stopHeadline ?? 'This needs you.', yourPlan].filter(Boolean).join(' ');
-  else if (yourPlan) summary = yourPlan;
-  else if (!decide) summary = `${cap(numberWord(finished.length))} ${finished.length === 1 ? 'friend has' : 'friends have'} answered. I have not settled anything, as you asked.`;
-  else summary = finished.length === 0 ? `${cap(numberWord(visitors.length))} ${visitors.length === 1 ? 'friend has' : 'friends have'} tapped the link. Nobody has finished yet.` : 'Nobody has said yes yet.';
-  if (waiting > 0) summary += waiting === 1 ? ' One question is waiting for your answer.' : ` ${cap(numberWord(waiting))} questions are waiting for your answer.`;
+  let base: string;
+  if (visitors.length === 0) base = link.disabled ? 'The link is switched off.' : 'Your link is ready. Nobody has tapped it yet.';
+  else if (attention) base = [attention, yourPlan].filter(Boolean).join(' ');
+  else if (yourPlan) base = yourPlan;
+  else if (!decide) base = `${cap(numberWord(finished.length))} ${finished.length === 1 ? 'friend has' : 'friends have'} answered. I have not settled anything, as you asked.`;
+  else base = finished.length === 0 ? `${cap(numberWord(visitors.length))} ${visitors.length === 1 ? 'friend has' : 'friends have'} tapped the link. Nobody has finished yet.` : 'Nobody has said yes yet.';
+  const summary = waiting === 0 ? base : `${base} ${waiting === 1 ? 'One question is waiting for your answer.' : `${cap(numberWord(waiting))} questions are waiting for your answer.`}`;
 
-  const settled = main && next[main.id] ? { title: playbook.result?.title ?? 'Sorted with your friends', detail: yourPlan } : null;
-  const detail: JobDetail = { ...job.detail, memo, progress, settled, settledHeadline: undefined, stopHeadline: status === 'needs_you' ? stopHeadline : undefined };
+  // The line for the morning report. Before the first morning there is one only when the main thing is settled.
+  const title = playbook.shortTitle ?? playbook.name;
+  const settled =
+    main && next[main.id]
+      ? { title: playbook.result?.title ?? `${title}: sorted`, detail: [yourPlan, attention].filter(Boolean).join(' ') }
+      : memo.summed === 'yes'
+        ? { title: `${title}: nothing settled yet`, detail: base }
+        : null;
+  // One friend's held question must not put the whole job on hold: it waits on the result screen, with the friend who asked.
+  const status = job.status === 'needs_you' ? 'running' : job.status;
+  const detail: JobDetail = { ...job.detail, memo, progress, settled, settledHeadline: undefined, stopHeadline: undefined };
   await updateJob(db, jobId, { status, detail, summary }, now);
+}
+
+/** She asks the agent to choose again after it stopped for the night. Only reachable from her own screen. */
+export async function resumeSettling(ctx: Ctx, jobId: string): Promise<void> {
+  await ctx.db.tx(async (db) => {
+    const now = ctx.clock.now();
+    const link = await linkForJob(db, jobId);
+    if (!link || link.kind !== 'friends') throw new FriendsError('not_found', 'That job was not found.');
+    const job = await getJob(db, jobId);
+    const memo = { ...(job.detail.memo ?? {}) };
+    if (memo.stopped !== 'yes') return;
+    delete memo.stopped;
+    await updateJob(db, jobId, { detail: { ...job.detail, memo } }, now);
+    await addLog(db, { jobId, at: now, step: 'student', title: 'You asked me to settle it again', note: 'I choose from the friends who say yes now.' });
+    await refreshFriendsJob({ ...ctx, db }, jobId);
+  });
+}
+
+/** The morning report for a plan with friends: where it stands, in one line. Then again each morning while the link is open. */
+export async function summarizeFriends(ctx: Ctx, jobId: string): Promise<void> {
+  const { db } = ctx;
+  const link = await linkForJob(db, jobId);
+  if (!link || link.kind !== 'friends') return;
+  const job = await getJob(db, jobId);
+  if (job.status === 'stopped' || job.status === 'taken_over') return;
+  const now = ctx.clock.now();
+  await updateJob(db, jobId, { detail: { ...job.detail, memo: { ...(job.detail.memo ?? {}), summed: 'yes' } } }, now);
+  await refreshFriendsJob(ctx, jobId);
+  const after = await getJob(db, jobId);
+  const plan = await latestPlan(db, jobId);
+  const steps = plan.steps.map((s, i) => (i === plan.steps.length - 1 && s.status !== 'dropped' ? { ...s, status: 'done' as const } : s));
+  await saveStepProgress(db, jobId, { ...plan, steps });
+  await addLog(db, { jobId, at: now, step: 'report', title: after.detail.memo?.planLine ? 'Told you the plan' : 'Told you where it stands', note: after.summary, data: { link: { kind: 'summary' } } });
+  if ((await linkState(db, link, now)) === 'open') {
+    const student = await getStudent(db, job.student_id);
+    const wake = nextWake(new Date(now.getTime() + 2 * 60_000), student);
+    await enqueue(db, { kind: 'link_event', runAt: new Date(wake.getTime() - 60_000), payload: { type: 'summary', jobId }, key: `link-summary:${jobId}:${wake.toISOString()}`, now });
+  }
 }
 
 // ---------- the private fact: only to the chosen friend, only when the student says so ----------
@@ -422,7 +529,7 @@ export async function sendPrivateFact(ctx: Ctx, jobId: string): Promise<SendResu
     const body = `${cap(cfg.label)} from ${student.first_name}: ${fact.value}`;
     const result = await sendMessage({ ...ctx, db }, { conversationId, kind: 'student_reply', author: 'student', body, inReplyTo: null, approvedByStudent: true, key: `private:${jobId}:${visitor.id}:${cfg.fact}` });
     if (result.sent || result.duplicate) {
-      memo[sharedKey(cfg.question)] = visitor.id;
+      memo[sharedKey(cfg.question)] = [...new Set([...sentTo(memo, cfg.question), visitor.id])].join(',');
       await updateJob(db, jobId, { detail: { ...job.detail, memo } }, now);
       if (result.sent) await addLog(db, { jobId, conversationId, at: now, step: 'student', title: `You sent ${visitor.first_name} your ${cfg.label}`, note: `Only ${visitor.first_name} can see them. I never send them on my own.`, data: { link: { kind: 'private_sent', visitorId: visitor.id, visitor: visitor.first_name } } });
     }
@@ -463,10 +570,16 @@ export type FriendsResultView = {
   needsYou: string | null;
   friends: { id: string; name: string; state: 'finished' | 'started' | 'blocked'; answers: string[]; chosenFor: string[] }[];
   changes: { at: string; reason: string }[];
-  privateFact: null | { label: string; saved: boolean; chosen: string | null; sentTo: string | null };
+  /** What stops being true the moment a friend drops out is never said: once sent, a person has the details. */
+  privateFact: null | { label: string; saved: boolean; chosen: string | null; chosenHasThem: boolean; alsoHave: string[] };
+  /** True when the agent stopped choosing after three changes in one night. She can ask it to choose again. */
+  stopped: boolean;
   /** A message she can post back in the chat herself. Null until there is a plan. */
   postBack: string | null;
-  saved: { id: string; name: string; asked: string }[];
+  /** Messages waiting for her own answer. `urgent` marks one she asked to be woken for; those come first. */
+  saved: { id: string; name: string; asked: string; urgent: boolean }[];
+  /** True when something that was settled is open again, and the link can still settle it. */
+  open: boolean;
   link: { state: 'open' | 'off' | 'expired'; token: string; tapped: number };
 };
 
@@ -501,8 +614,9 @@ export async function friendsResultView(db: Db, jobId: string, now: Date): Promi
   const mainName = main ? nameOf(memo[pickKey(main.id)]) : null;
   const cfg = playbook.link?.onlyForChosen;
   const fact = cfg ? (await getFacts(db, student.id)).find((f) => f.key === cfg.fact && f.sensitivity !== 'locked') : undefined;
+  const urgentIds = new Set((await wakeItems(db, jobId)).map((i) => i.about_message_id));
   // What she can post back herself: the plan, in her own voice. Only once the main thing is settled and nothing is waiting for her.
-  const postBack = mainName && job.status !== 'needs_you'
+  const postBack = mainName && !memo.attention
     ? `Sorted, thank you all! ${questions
         .filter((q) => memo[pickKey(q.id)])
         .map((q) => fill(q.settled ?? '', { firstName: 'me', day: memo.day ?? '', name: nameOf(memo[pickKey(q.id)]) ?? 'A friend' }).replace(/\bme can\b/, 'I can'))
@@ -514,12 +628,27 @@ export async function friendsResultView(db: Db, jobId: string, now: Date): Promi
     title: playbook.shortTitle ?? playbook.name,
     plan: yourPlan || null,
     decide: memo.decide !== 'no',
-    needsYou: job.status === 'needs_you' ? (job.detail.stopHeadline ?? 'This needs you.') : null,
+    needsYou: memo.attention ?? null,
+    stopped: memo.stopped === 'yes',
     friends,
     changes: versions.map((v) => ({ at: formatTime(new Date(v.created_at), student.home_tz), reason: v.reason })),
-    privateFact: cfg ? { label: cfg.label, saved: !!fact?.value.trim(), chosen: nameOf(memo[pickKey(cfg.question)]), sentTo: nameOf(memo[sharedKey(cfg.question)]) } : null,
+    privateFact: cfg
+      ? {
+          label: cfg.label,
+          saved: !!fact?.value.trim(),
+          chosen: nameOf(memo[pickKey(cfg.question)]),
+          chosenHasThem: !!memo[pickKey(cfg.question)] && sentTo(memo, cfg.question).includes(memo[pickKey(cfg.question)]),
+          alsoHave: sentTo(memo, cfg.question)
+            .filter((id) => id !== memo[pickKey(cfg.question)])
+            .map((id) => nameOf(id))
+            .filter((n): n is string => !!n),
+        }
+      : null,
     postBack,
-    saved: (await openQuestions(db, link.id)).map((q) => ({ id: q.id, name: q.first_name, asked: q.asked })),
+    saved: (await openQuestions(db, link.id))
+      .map((q) => ({ id: q.id, name: q.first_name, asked: q.asked, urgent: urgentIds.has(q.message_id) }))
+      .sort((x, y) => Number(y.urgent) - Number(x.urgent)),
+    open: questions.some((q) => !!memo[lostKey(q.id)]),
     link: { state: await linkState(db, link, now), token: link.token, tapped: visitors.length },
   };
 }
@@ -527,15 +656,13 @@ export async function friendsResultView(db: Db, jobId: string, now: Date): Promi
 export type FriendsSetupView = {
   playbookId: string;
   name: string;
-  existing: null | { jobId: string; token: string; state: 'open' | 'off' | 'expired'; shareText: string; summary: string; tapped: number; openUntil: string; deleteAfterDays: number };
+  existing: null | { jobId: string; token: string; state: 'open' | 'off' | 'expired'; shareText: string; summary: string; tapped: number; openUntil: string; deleteAfterDays: number; note: string | null };
   defaultGoal: string;
   /** Facts she may let the assistant tell friends who ask. Ones she has not saved yet can be typed here. */
   shareable: { key: string; label: string; value: string }[];
   privateFact: null | { key: string; label: string; value: string };
   questions: string[];
 };
-
-const FACT_LABELS: Record<string, string> = { arrival_airport: 'Arrival airport', arrival_date: 'Arrival date', luggage: 'Luggage', flight_details: 'Flight details' };
 
 export async function friendsSetupView(db: Db, studentId: string, playbookId: string, now: Date, goal = ''): Promise<FriendsSetupView | null> {
   const playbook = getPlaybook(playbookId);
@@ -558,6 +685,7 @@ export async function friendsSetupView(db: Db, studentId: string, playbookId: st
       tapped: (await listVisitors(db, link.id)).length,
       openUntil: `${formatLongDay(until, student.home_tz)}, ${formatTime(until, student.home_tz)} your time`,
       deleteAfterDays: link.delete_after_days,
+      note: job.detail.memo?.dayNote ?? null,
     };
   }
   const value = (key: string) => facts.find((f) => f.key === key && f.sensitivity === 'normal')?.value ?? '';
@@ -570,8 +698,8 @@ export async function friendsSetupView(db: Db, studentId: string, playbookId: st
     name: playbook.name,
     existing,
     defaultGoal: '',
-    shareable: playbook.defaults.mayShare.map((key) => ({ key, label: facts.find((f) => f.key === key)?.label ?? FACT_LABELS[key] ?? cap(key.replace(/_/g, ' ')), value: value(key) })),
-    privateFact: cfg.onlyForChosen ? { key: cfg.onlyForChosen.fact, label: FACT_LABELS[cfg.onlyForChosen.fact] ?? cap(cfg.onlyForChosen.label), value: value(cfg.onlyForChosen.fact) } : null,
+    shareable: playbook.defaults.mayShare.map((key) => ({ key, label: facts.find((f) => f.key === key)?.label ?? cap(key.replace(/_/g, ' ')), value: value(key) })),
+    privateFact: cfg.onlyForChosen ? { key: cfg.onlyForChosen.fact, label: cap(cfg.onlyForChosen.label), value: value(cfg.onlyForChosen.fact) } : null,
     questions: cfg.questions.map((q) => fill(q.text, preview)),
   };
 }

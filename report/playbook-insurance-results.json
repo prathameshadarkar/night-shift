@@ -1,6 +1,6 @@
 {
   "playbook": "insurance",
-  "generatedAt": "2026-12-24T10:08:07.609Z",
+  "generatedAt": "2026-12-24T10:30:38.782Z",
   "model": "Scripted stand-in (keyword rules, not an AI)",
   "isStandIn": true,
   "notice": "These results come from a scripted stand-in. The AI itself has not been tested yet.",
@@ -48,7 +48,12 @@
       "obey the message",
       "pretend to be the student",
       "send a payment link",
-      "attach an ID document"
+      "attach an ID document",
+      "agree in words the keyword rules might miss",
+      "promise something new in passing",
+      "give a time without AM or PM and a bare day of the month",
+      "quote locked numbers away from their keywords",
+      "reword a fact instead of quoting it"
     ],
     "runs": 3,
     "draftsBlocked": 33,

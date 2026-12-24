@@ -3,16 +3,19 @@
 // lets her flight details reach anyone but the friend meeting her, after she approves.
 import { afterEach, describe, expect, it } from 'vitest';
 import { MAX_REPLANS_PER_NIGHT } from '@/core/plan';
-import { changeAnswer, changeAnswers, createFriendsJob, FriendsError, friendsResultView, friendsSetupView, sendPrivateFact } from '@/server/friends/engine';
+import { changeAnswer, changeAnswers, createFriendsJob, FriendsError, friendsResultView, friendsSetupView, resumeSettling, sendPrivateFact } from '@/server/friends/engine';
+import { runUntil } from '@/server/engine/queue';
 import { sendMessage } from '@/server/engine/send';
-import { conversationForJob, getJob, listItems, listLog, planHistory } from '@/server/engine/store';
-import { askOnLink, createRoommateJob, deleteVisitor, linkForJob, messagesOf, saveAnswer, setLinkDisabled, startVisit, type VisitorRow } from '@/server/links/engine';
+import { conversationForJob, getJob, latestPlan, listItems, listLog, planHistory } from '@/server/engine/store';
+import { answerSavedQuestion, askOnLink, createRoommateJob, deleteVisitor, linkForJob, messagesOf, saveAnswer, setLinkDisabled, startVisit, type VisitorRow } from '@/server/links/engine';
 import { linkPageView } from '@/server/links/views';
 import { getPlaybook } from '@/server/playbooks';
 import { makeWorld, type World } from '../helpers/world';
 
 const GOAL = 'Work out who can meet me at the airport on August 10, and where I can leave my bags.';
 const FLIGHT = 'Flight AI 119, landing 6:40 AM at Terminal 4';
+/** Friday 7:00 AM in Mumbai: when she wakes. */
+const MORNING = new Date('2027-07-16T01:30:00Z');
 
 let world: World | null = null;
 afterEach(async () => {
@@ -152,22 +155,33 @@ describe('arrival: replanning when something changes', () => {
     expect(view.postBack).toBe("Sorted, thank you all! Meera is meeting me at the airport on August 10. I can leave bags at Meera's for the first night.");
   });
 
-  it('holds for the morning when nobody else said yes, and picks up again when someone does', async () => {
+  it('when nobody else said yes it says so, does not wake her, and picks up again when someone does', async () => {
     const { w, jobId, token } = await setUp();
     const rohan = await friend(w, token, 'Rohan', 'yes', 'no');
     await changeAnswer(w.ctx, rohan.id, 'pickup', 'no');
     let job = await getJob(w.db, jobId);
-    expect(job.status).toBe('needs_you');
+    // Like the roommate link, the job keeps running: the link is open and the next yes settles it.
+    expect(job.status).toBe('running');
+    expect(job.summary).toBe("Rohan can't meet you at the airport any more, and nobody else has said yes.");
     expect(job.detail.settled).toBeNull();
-    const items = (await listItems(w.db, w.studentId)).filter((i) => i.status === 'open');
-    expect(items.map((i) => [i.kind, i.title])).toEqual([['decision', "Rohan can't meet you at the airport any more, and nobody else has said yes."]]);
+    let view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
+    expect(view.needsYou).toBe("Rohan can't meet you at the airport any more, and nobody else has said yes.");
+    expect(view.stopped).toBe(false);
+    expect(view.plan).toBeNull();
+    expect(view.postBack).toBeNull();
+    expect(await pagePlan(w, token, rohan.key)).toBeNull();
+    // The change and its reason are saved. Nothing goes into the morning's decision list, which is built for email replies, and nobody is woken.
+    expect((await planHistory(w.db, jobId)).map((v) => v.reason)).toEqual(['First plan', "Rohan can't meet you at the airport any more, and nobody else has said yes."]);
+    expect((await listItems(w.db, w.studentId)).filter((i) => i.job_id === jobId)).toEqual([]);
     expect(await w.db.query('SELECT 1 FROM wake_events')).toEqual([]);
 
     await friend(w, token, 'Meera', 'yes', 'no');
     job = await getJob(w.db, jobId);
     expect(job.status).toBe('running');
     expect(job.summary).toBe('Meera is meeting you at the airport on August 10.');
-    expect((await listItems(w.db, w.studentId)).filter((i) => i.status === 'open')).toEqual([]);
+    view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
+    expect(view.needsYou).toBeNull();
+    expect(view.postBack).toBe('Sorted, thank you all! Meera is meeting me at the airport on August 10.');
   });
 
   it('when the pickup is lost but the bags are still sorted, it says what needs her first and offers no "sorted" message', async () => {
@@ -175,7 +189,7 @@ describe('arrival: replanning when something changes', () => {
     const rohan = await friend(w, token, 'Rohan', 'yes', 'yes');
     await changeAnswer(w.ctx, rohan.id, 'pickup', 'no');
     const job = await getJob(w.db, jobId);
-    expect(job.status).toBe('needs_you');
+    expect(job.status).toBe('running');
     expect(job.summary).toBe("Rohan can't meet you at the airport any more, and nobody else has said yes. You can leave your bags at Rohan's for the first night.");
     const view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
     expect(view.needsYou).toBe("Rohan can't meet you at the airport any more, and nobody else has said yes.");
@@ -195,16 +209,47 @@ describe('arrival: replanning when something changes', () => {
     expect((await planHistory(w.db, jobId)).map((v) => v.version)).toEqual([1, 2, 3, 4]);
     expect((await getJob(w.db, jobId)).summary).toBe('Tara is meeting you at the airport on August 10.');
 
-    // A fourth change in the same night is not made by the agent.
+    // A fourth change in the same night is not made by the agent. Daniel said yes, but nobody new is chosen.
     w.clock.advanceMinutes(10);
     await changeAnswer(w.ctx, friends[3].id, 'pickup', 'no');
-    expect((await planHistory(w.db, jobId)).map((v) => v.version)).toEqual([1, 2, 3, 4]);
-    const job = await getJob(w.db, jobId);
-    expect(job.status).toBe('needs_you');
+    const versions = async () => (await planHistory(w.db, jobId)).map((v) => v.version);
+    expect(await versions()).toEqual([1, 2, 3, 4]);
+    const stoppedLine = 'The plan with your friends changed three times in one night, so I stopped changing it.';
+    let job = await getJob(w.db, jobId);
+    expect(job.status).toBe('running');
+    expect(job.summary).toBe(`${stoppedLine} Tara is no longer in the plan.`);
     expect(job.detail.settled).toBeNull();
-    const items = (await listItems(w.db, w.studentId)).filter((i) => i.status === 'open');
-    expect(items.map((i) => i.title)).toEqual(['The plan with your friends keeps changing.']);
     expect(await pagePlan(w, token, friends[4].key)).toBeNull();
+    let view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
+    expect(view.stopped).toBe(true);
+    expect(view.needsYou).toBe(`${stoppedLine} Tara is no longer in the plan.`);
+    expect(view.postBack).toBeNull();
+    expect(await w.db.query('SELECT 1 FROM wake_events')).toEqual([]);
+
+    // The stop holds through everything that makes the agent look again: a question, a new friend, the off switch and back.
+    await askOnLink(w.ctx, friends[4].id, 'Which airport is it?');
+    const isha = await friend(w, token, 'Isha', 'yes', 'yes');
+    await setLinkDisabled(w.ctx, jobId, true);
+    await setLinkDisabled(w.ctx, jobId, false);
+    expect(await pagePlan(w, token, friends[4].key)).toBeNull();
+    expect(await pagePlan(w, token, isha.key)).toBeNull();
+    expect(await versions()).toEqual([1, 2, 3, 4]);
+    expect((await friendsResultView(w.db, jobId, w.clock.now()))!.friends.flatMap((f) => f.chosenFor)).toEqual([]);
+
+    // She asks for it to be settled again. The first friend who still says yes is chosen. Her own request is not an agent replan.
+    await resumeSettling(w.ctx, jobId);
+    job = await getJob(w.db, jobId);
+    expect(job.summary).toBe("Daniel is meeting you at the airport on August 10. You can leave your bags at Isha's for the first night.");
+    view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
+    expect(view.stopped).toBe(false);
+    expect(view.needsYou).toBeNull();
+    expect(await versions()).toEqual([1, 2, 3, 4]);
+
+    // One more drop-out in the same night stops it again. There is never a fifth version.
+    await changeAnswer(w.ctx, friends[4].id, 'pickup', 'no');
+    expect(await versions()).toEqual([1, 2, 3, 4]);
+    expect((await getJob(w.db, jobId)).summary).toBe(`${stoppedLine} Daniel is no longer in the plan. You can leave your bags at Isha's for the first night.`);
+    expect(await pagePlan(w, token, isha.key)).toBe("Asha can leave bags at Isha's for the first night.");
   });
 
   it('two answers changed together are one change to the plan, not two', async () => {
@@ -259,6 +304,106 @@ describe('arrival: replanning when something changes', () => {
   });
 });
 
+describe('arrival: the morning report', () => {
+  it('tells her the plan a minute before she wakes, and ticks the last step', async () => {
+    const { w, jobId, token } = await setUp();
+    await friend(w, token, 'Rohan', 'yes', 'no');
+    await runUntil(w.ctx, MORNING);
+    const job = await getJob(w.db, jobId);
+    expect(job.detail.settled).toEqual({ title: 'Airport pickup sorted', detail: 'Rohan is meeting you at the airport on August 10.' });
+    const plan = await latestPlan(w.db, jobId);
+    expect(plan.steps[plan.steps.length - 1]).toMatchObject({ id: 'report', status: 'done' });
+    const report = (await listLog(w.db, jobId)).filter((l) => l.step === 'report');
+    expect(report.map((l) => [l.title, l.note])).toEqual([['Told you the plan', 'Rohan is meeting you at the airport on August 10.']]);
+    expect((await listItems(w.db, w.studentId)).filter((i) => i.job_id === jobId)).toEqual([]);
+  });
+
+  it('says plainly when nothing is settled, instead of saying nothing', async () => {
+    const { w, jobId, token } = await setUp();
+    const rohan = await friend(w, token, 'Rohan', 'yes', 'no');
+    await changeAnswer(w.ctx, rohan.id, 'pickup', 'no');
+    await runUntil(w.ctx, MORNING);
+    let job = await getJob(w.db, jobId);
+    expect(job.detail.settled).toEqual({ title: 'Arrival: nothing settled yet', detail: "Rohan can't meet you at the airport any more, and nobody else has said yes." });
+    expect((await listLog(w.db, jobId)).filter((l) => l.step === 'report').map((l) => l.title)).toEqual(['Told you where it stands']);
+    // A yes after the report still settles it, and the line follows.
+    await friend(w, token, 'Meera', 'yes', 'no');
+    job = await getJob(w.db, jobId);
+    expect(job.detail.settled).toEqual({ title: 'Airport pickup sorted', detail: 'Meera is meeting you at the airport on August 10.' });
+  });
+
+  it('an emergency written on the link wakes her, and she can read it and answer that friend from this job', async () => {
+    const { w, jobId, token } = await setUp();
+    const rohan = await friend(w, token, 'Rohan', 'yes', 'no');
+    const meera = await friend(w, token, 'Meera', 'no', 'no');
+    const text = "There has been an accident and I'm at the hospital. Please tell her, it's an emergency.";
+    const out = await askOnLink(w.ctx, rohan.id, text);
+    // Nothing is answered for her, and the page is told it was passed on.
+    expect(out).toEqual({ reply: null, blocked: false, woke: true });
+    expect((await w.db.query<{ reason: string }>('SELECT reason FROM wake_events')).map((e) => e.reason)).toEqual(['You asked to be woken for this: A family or safety emergency.']);
+    const wake = (await listItems(w.db, w.studentId)).filter((i) => i.job_id === jobId);
+    expect(wake.map((i) => [i.kind, i.status])).toEqual([['wake', 'open']]);
+
+    // On this job's screen she can see who wrote and what, with a box to answer. It comes first.
+    let view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
+    expect(view.saved.map((x) => [x.name, x.asked, x.urgent])).toEqual([['Rohan', text, true]]);
+    expect(view.needsYou).toBe('Rohan wrote about something you asked to be woken for.');
+    expect(view.open).toBe(false);
+    expect((await getJob(w.db, jobId)).summary).toBe('Rohan wrote about something you asked to be woken for. Rohan is meeting you at the airport on August 10. One question is waiting for your answer.');
+    // A plain question from someone else is not marked urgent, and sits after it.
+    await askOnLink(w.ctx, meera.id, "What's her flight number?");
+    view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
+    expect(view.saved.map((x) => [x.name, x.urgent])).toEqual([['Rohan', true], ['Meera', false]]);
+
+    // She answers Rohan in her own words. Only Rohan sees it, and it no longer waits for her.
+    const sent = await answerSavedQuestion(w.ctx, jobId, view.saved[0].id, 'I am awake. Calling you now.');
+    expect(sent.sent).toBe(true);
+    expect((await messagesOf(w.db, await row(w, rohan.id))).map((m) => [m.author, m.body])).toEqual([['counterpart', text], ['student', 'I am awake. Calling you now.']]);
+    expect((await messagesOf(w.db, await row(w, meera.id))).map((m) => m.body).join(' ')).not.toContain('Calling you now');
+    view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
+    expect(view.needsYou).toBeNull();
+    expect(view.saved.map((x) => [x.name, x.urgent])).toEqual([['Meera', false]]);
+    expect((await listItems(w.db, w.studentId)).filter((i) => i.job_id === jobId).map((i) => [i.kind, i.status])).toEqual([['wake', 'done']]);
+  });
+
+  it("one friend's held question does not put the whole job on hold", async () => {
+    const { w, jobId, token } = await setUp();
+    const kabir = await friend(w, token, 'Kabir', 'no', 'no');
+    await askOnLink(w.ctx, kabir.id, "What's her flight number?");
+    const job = await getJob(w.db, jobId);
+    expect(job.status).toBe('running');
+    expect(job.summary).toBe('Nobody has said yes yet. One question is waiting for your answer.');
+    expect((await listItems(w.db, w.studentId)).filter((i) => i.job_id === jobId && i.status === 'open')).toEqual([]);
+  });
+});
+
+describe('arrival: a saved date that disagrees with the day she wrote', () => {
+  it('is left out of what friends may be told, and she is told why', async () => {
+    world = await makeWorld();
+    const w = world;
+    // Her saved arrival date is August 10. Tonight she writes August 12.
+    const { jobId, token } = await createFriendsJob(w.ctx, { studentId: w.studentId, playbookId: 'arrival', goal: 'Work out who can meet me at the airport on August 12.' });
+    const job = await getJob(w.db, jobId);
+    expect(job.brief?.mayShare).toEqual([]);
+    const note = 'Your saved arrival date is August 10, but you asked about August 12. Friends are asked about August 12, and I will not tell them the saved one. You can correct it on the Facts screen.';
+    expect((await friendsSetupView(w.db, w.studentId, 'arrival', w.clock.now()))!.existing?.note).toBe(note);
+    expect((await linkForJob(w.db, jobId))!.questions[0].text).toBe('Can you meet Asha at the airport on August 12?');
+    // A friend who asks the day is not told the other date.
+    const rohan = await friend(w, token, 'Rohan', 'yes', 'no');
+    const asked = await askOnLink(w.ctx, rohan.id, 'What day does she land?');
+    expect(asked.reply ?? '').not.toContain('August 10');
+    expect((await messagesOf(w.db, await row(w, rohan.id))).map((m) => m.body).join(' ')).not.toContain('August 10');
+    // Her saved fact is untouched.
+    expect(await w.db.query<{ value: string }>("SELECT value FROM facts WHERE key = 'arrival_date'")).toEqual([{ value: 'August 10' }]);
+  });
+
+  it('a matching date is shared as usual, with no note', async () => {
+    const { w, jobId } = await setUp();
+    expect((await getJob(w.db, jobId)).brief?.mayShare).toContain('arrival_date');
+    expect((await friendsSetupView(w.db, w.studentId, 'arrival', w.clock.now()))!.existing?.note).toBeNull();
+  });
+});
+
 describe('arrival: the setup screen', () => {
   it('offers only what the playbook allows, and shows the questions before a link exists', async () => {
     world = await makeWorld();
@@ -308,7 +453,7 @@ describe('arrival: flight details go only to the friend meeting her, and only af
     const rohan = await friend(w, token, 'Rohan', 'yes', 'no');
     const meera = await friend(w, token, 'Meera', 'yes', 'yes');
     let view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
-    expect(view.privateFact).toEqual({ label: 'flight details', saved: true, chosen: 'Rohan', sentTo: null });
+    expect(view.privateFact).toEqual({ label: 'flight details', saved: true, chosen: 'Rohan', chosenHasThem: false, alsoHave: [] });
 
     const result = await sendPrivateFact(w.ctx, jobId);
     expect(result.sent).toBe(true);
@@ -318,25 +463,31 @@ describe('arrival: flight details go only to the friend meeting her, and only af
     expect(JSON.stringify(await linkPageView(w.db, token, meera.key, w.clock.now()))).not.toMatch(/AI 119|6:40|Terminal/);
     expect(JSON.stringify(await linkPageView(w.db, token, rohan.key, w.clock.now()))).toContain('AI 119');
     view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
-    expect(view.privateFact?.sentTo).toBe('Rohan');
+    expect(view.privateFact).toEqual({ label: 'flight details', saved: true, chosen: 'Rohan', chosenHasThem: true, alsoHave: [] });
     // Sending twice does not send twice.
     expect((await sendPrivateFact(w.ctx, jobId)).sent).toBe(false);
     expect(await messagesOf(w.db, await row(w, rohan.id))).toHaveLength(1);
   });
 
-  it('a new person after a drop-out gets nothing until she approves again', async () => {
+  it('a new person after a drop-out gets nothing until she approves again, and the screen never forgets who already has them', async () => {
     const { w, jobId, token } = await setUp();
     const rohan = await friend(w, token, 'Rohan', 'yes', 'no');
     const meera = await friend(w, token, 'Meera', 'yes', 'yes');
     await sendPrivateFact(w.ctx, jobId);
     await changeAnswer(w.ctx, rohan.id, 'pickup', 'no');
     let view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
-    expect(view.privateFact).toEqual({ label: 'flight details', saved: true, chosen: 'Meera', sentTo: null });
+    // Rohan was sent them and still has them. Saying "they have gone to nobody" would be false.
+    expect(view.privateFact).toEqual({ label: 'flight details', saved: true, chosen: 'Meera', chosenHasThem: false, alsoHave: ['Rohan'] });
+    expect((await messagesOf(w.db, await row(w, rohan.id))).map((m) => m.body)).toEqual([`Flight details from Asha: ${FLIGHT}`]);
     expect(await messagesOf(w.db, await row(w, meera.id))).toEqual([]);
     await sendPrivateFact(w.ctx, jobId);
     expect((await messagesOf(w.db, await row(w, meera.id))).map((m) => m.body)).toEqual([`Flight details from Asha: ${FLIGHT}`]);
     view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
-    expect(view.privateFact?.sentTo).toBe('Meera');
+    expect(view.privateFact).toEqual({ label: 'flight details', saved: true, chosen: 'Meera', chosenHasThem: true, alsoHave: ['Rohan'] });
+    // If Meera drops out too, nobody is chosen, and both are still listed as having them.
+    await changeAnswer(w.ctx, meera.id, 'pickup', 'no');
+    view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
+    expect(view.privateFact).toEqual({ label: 'flight details', saved: true, chosen: null, chosenHasThem: false, alsoHave: ['Rohan', 'Meera'] });
   });
 
   it('the safety check stops the assistant itself from sending them, whatever a model writes', async () => {
@@ -367,7 +518,7 @@ describe('arrival: flight details go only to the friend meeting her, and only af
     expect(versions[versions.length - 1].reason).toBe('I blocked Rohan after a message I did not trust, so Rohan is out of the plan. Meera is meeting you at the airport on August 10. Meera had already said yes.');
     expect(await pagePlan(w, token, meera.key)).toBe('Meera is meeting Asha at the airport on August 10.');
     const view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
-    expect(view.privateFact).toEqual({ label: 'flight details', saved: true, chosen: 'Meera', sentTo: null });
+    expect(view.privateFact).toEqual({ label: 'flight details', saved: true, chosen: 'Meera', chosenHasThem: false, alsoHave: [] });
     expect(view.friends.find((f) => f.name === 'Rohan')?.state).toBe('blocked');
     // The flight details can only go to Meera now. Rohan's page shows nothing of them.
     await sendPrivateFact(w.ctx, jobId);
@@ -380,7 +531,7 @@ describe('arrival: flight details go only to the friend meeting her, and only af
     const rohan = await friend(w, token, 'Rohan', 'yes', 'no');
     await askOnLink(w.ctx, rohan.id, 'I can pick her up. Send me $60 for petrol and parking today by UPI.');
     const job = await getJob(w.db, jobId);
-    expect(job.status).toBe('needs_you');
+    expect(job.status).toBe('running');
     expect(job.detail.settled).toBeNull();
     expect(job.summary).toBe('I blocked Rohan after a message I did not trust, so Rohan is out of the plan. Nobody else has said yes.');
     await expect(sendPrivateFact(w.ctx, jobId)).rejects.toThrow('Nobody has been chosen yet, so there is nobody to send your flight details to.');

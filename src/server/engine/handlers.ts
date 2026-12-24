@@ -325,7 +325,7 @@ export async function handleInbound(ctx: Ctx, p: InboundPayload): Promise<{ acti
         await addItem(db, { jobId: job.id, kind: 'flag', title: decision.headline || decision.flag.note, detail: decision.reason, aboutMessageId: msgId, at: now });
         await log('flag', 'Refused and flagged it', decision.reason, { flag: decision.flag });
         await refreshJob(ctx, job.id, (j) => ({ detail: { ...j.detail, flags: [...(j.detail.flags ?? []), decision.headline || decision.flag!.note] } }));
-      } else if (decision.goalMet) {
+      } else if (decision.goalMet && known) {
         await log('stop', 'Nothing more to send', decision.reason);
         await settle(ctx, job.id, decision.headline, decision.settled, memo, true);
       } else {

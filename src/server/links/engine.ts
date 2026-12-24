@@ -40,7 +40,7 @@ import {
   type MessageRow,
   type StudentRow,
 } from '../engine/store';
-import { friendFinished, refreshFriendsJob } from '../friends/engine';
+import { friendFinished, refreshFriendsJob, summarizeFriends } from '../friends/engine';
 import { getPlaybook } from '../playbooks';
 
 export type LinkErrorCode =
@@ -147,7 +147,10 @@ function wakeLabel(student: StudentRow): string {
 export function whatFromGoal(goal: string): string {
   const m = /\b(?:find|looking for|look for|need)\s+(?:me\s+)?(.+?)(?:[.!?\n]|$)/i.exec(goal.trim());
   const what = (m?.[1] ?? '').replace(/\s+/g, ' ').trim();
-  return what && what.length <= 80 ? what : 'roommates';
+  // The link page is public. Only a plain wording of a known shape is taken from the student's own
+  // words ("two roommates for August"). Anything else, such as an address or a phone number, is left out.
+  const plain = /^(?:(?:a|one|two|three|four|five|\d)\s+)?(?:roommates?|flatmates?|housemates?)(?:\s+for\s+(?:january|february|march|april|may|june|july|august|september|october|november|december|the\s+(?:fall|spring|summer|winter)|next\s+(?:year|semester|term)))?(?:\s+(?:near|close to)\s+(?:the\s+)?(?:campus|university|college))?$/i;
+  return plain.test(what) ? what : 'roommates';
 }
 
 export function specsOf(questions: LinkQuestion[]): QuestionSpec[] {
@@ -453,7 +456,7 @@ function describeMoneyAsk(text: string): string {
   return `They ${offered ? 'offered a room and ' : ''}${asked}${today ? ' today' : ''}.`;
 }
 
-export type AskResult = { reply: string | null; blocked: boolean };
+export type AskResult = { reply: string | null; blocked: boolean; /** True when the message was something the student asked to be woken for. */ woke?: boolean };
 
 /**
  * A visitor's free-text question. It goes through the same agent loop and policy
@@ -541,7 +544,9 @@ export async function askOnLink(ctx: Ctx, visitorId: string, text: string): Prom
     }
     await refreshLinkJob(inner, link.job_id);
     const out = handled.messageId ? await db.one<{ body: string }>("SELECT body FROM messages WHERE conversation_id = $1 AND direction = 'out' AND in_reply_to = $2 ORDER BY at DESC, id DESC LIMIT 1", [conv.id, handled.messageId]) : null;
-    return { reply: blocked ? null : (out?.body ?? null), blocked };
+    const woke = !blocked && !!handled.messageId && !!(await db.one("SELECT id FROM items WHERE about_message_id = $1 AND kind = 'wake'", [handled.messageId]));
+    // The extra field is only there when it is true, so every other result keeps its old shape.
+    return { reply: blocked ? null : (out?.body ?? null), blocked, ...(woke ? { woke: true } : {}) };
   });
 }
 
@@ -564,6 +569,15 @@ export async function deleteVisitor(ctx: Ctx, visitorId: string): Promise<void> 
     const visitor = await visitorById(db, visitorId);
     if (!visitor) return;
     const link = (await db.one<LinkRow>('SELECT * FROM links WHERE id = $1', [visitor.link_id]))!;
+    if (visitor.status === 'blocked') {
+      // Their answers and name go. The block, the flag and the message that caused it stay until the
+      // 30-day purge, so asking to be deleted can't be used to erase a warning the student needs.
+      await db.query('DELETE FROM link_answers WHERE visitor_id = $1', [visitor.id]);
+      await db.query("UPDATE link_visitors SET first_name = 'Someone', contact = NULL, result = NULL WHERE id = $1", [visitor.id]);
+      await addLog(db, { jobId: link.job_id, at: ctx.clock.now(), step: 'read', title: 'A blocked person deleted their answers', note: 'Their answers are gone. The block and the flag stay.' });
+      await refreshLinkJob({ ...ctx, db }, link.job_id);
+      return;
+    }
     await removeVisitor(db, visitor);
     await addLog(db, { jobId: link.job_id, at: ctx.clock.now(), step: 'read', title: 'Someone deleted their answers', note: 'Their answers and messages are gone.' });
     await refreshLinkJob({ ...ctx, db }, link.job_id);
@@ -745,7 +759,8 @@ export async function refreshLinkJob(ctx: Ctx, jobId: string): Promise<void> {
 export async function summarizeLink(ctx: Ctx, jobId: string): Promise<void> {
   const { db } = ctx;
   const link = await linkForJob(db, jobId);
-  if (!link || link.kind === 'friends') return;
+  if (!link) return;
+  if (link.kind === 'friends') return summarizeFriends(ctx, jobId);
   const job = await getJob(db, jobId);
   if (job.status === 'stopped' || job.status === 'taken_over') return;
   const now = ctx.clock.now();

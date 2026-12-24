@@ -8,7 +8,7 @@ import { BackHeader, Screen } from '@/components/Screen';
 import { app } from '@/server/app';
 import { findJob } from '@/server/engine/store';
 import { friendsResultView } from '@/server/friends/engine';
-import { answerFriendAction, sendPrivateFactAction } from '../actions';
+import { answerFriendAction, sendPrivateFactAction, settleAgainAction } from '../actions';
 import { ShareText } from '../ShareText';
 
 export const metadata: Metadata = { title: 'Plan with friends' };
@@ -65,8 +65,20 @@ export default async function FriendsResultPage({ params, searchParams }: { para
         </section>
 
         {view.needsYou ? (
-          <div data-testid="needs-you" style={{ background: '#FF9B7D', borderRadius: 18, padding: '14px 16px', fontSize: 16, lineHeight: 1.45 }}>
-            <strong>This needs you.</strong> {view.needsYou}
+          <div style={{ background: '#FF9B7D', borderRadius: 18, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <p data-testid="needs-you" style={{ margin: 0, fontSize: 16, lineHeight: 1.45 }}>
+              <strong>This needs you.</strong> {view.needsYou}
+            </p>
+            {view.stopped ? (
+              <form action={settleAgainAction.bind(null, id)} style={{ display: 'flex', flexDirection: 'column' }}>
+                <button type="submit" style={inkButton}>
+                  Settle it again from who says yes now
+                </button>
+              </form>
+            ) : view.open ? (
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45 }}>Your link is still open. I settle on the next friend who says yes.</p>
+            ) : null}
+            {view.saved.some((x) => x.urgent) ? <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45 }}>The message is below, with a box to answer in your own words.</p> : null}
           </div>
         ) : null}
 
@@ -91,13 +103,13 @@ export default async function FriendsResultPage({ params, searchParams }: { para
             <h2 id="private-heading" style={h2}>
               Your {pf.label}
             </h2>
-            {pf.sentTo ? (
+            {pf.chosenHasThem ? (
               <p data-testid="private-state" style={body}>
-                <strong>You sent them to {pf.sentTo}.</strong> Only {pf.sentTo} can see them. They are not on the link for anyone else.
+                <strong>You sent them to {pf.chosen}.</strong> {pf.alsoHave.length === 0 ? `Only ${pf.chosen} can see them. They are not shown to anyone else on the link.` : `${pf.chosen} can see them on their own page.`}
               </p>
             ) : !pf.chosen ? (
               <p data-testid="private-state" style={body}>
-                Nobody has been chosen yet, so they stay with you. I never send them on my own.
+                {pf.alsoHave.length === 0 ? 'Nobody is chosen right now, so they stay with you.' : 'Nobody is chosen right now.'} I never send them on my own.
               </p>
             ) : !pf.saved ? (
               <p data-testid="private-state" style={body}>
@@ -106,13 +118,24 @@ export default async function FriendsResultPage({ params, searchParams }: { para
             ) : (
               <form action={sendPrivateFactAction.bind(null, id)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <p data-testid="private-state" style={body}>
-                  They have not gone to anyone. Only {pf.chosen} will see them, and only if you press this button. I never send them on my own.
+                  {pf.alsoHave.length === 0 ? 'They have not gone to anyone.' : `${pf.chosen} has not been sent them.`} Only {pf.chosen} will get them, and only if you press this button. I never send them on my own.
+                </p>
+                <p style={{ ...body, fontSize: 15, color: '#4C6569' }}>
+                  I can&apos;t check that the person who typed &quot;{pf.chosen}&quot; on the link really is {pf.chosen}. If you are not sure, send them in a private message instead.
                 </p>
                 <button type="submit" style={inkButton}>
                   Send {pf.chosen} my {pf.label}
                 </button>
               </form>
             )}
+            {pf.alsoHave.length > 0 ? (
+              <p data-testid="private-also" style={body}>
+                <strong>
+                  {pf.alsoHave.join(' and ')} already {pf.alsoHave.length === 1 ? 'has' : 'have'} them.
+                </strong>{' '}
+                You sent them before the plan changed, and they can&apos;t be taken back.
+              </p>
+            ) : null}
           </section>
         ) : null}
 
@@ -159,12 +182,12 @@ export default async function FriendsResultPage({ params, searchParams }: { para
         {view.saved.length > 0 ? (
           <section aria-labelledby="saved-heading" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
             <h2 id="saved-heading" style={h2}>
-              Questions I saved for you
+              {view.saved.some((x) => x.urgent) ? 'Messages waiting for you' : 'Questions I saved for you'}
             </h2>
             {view.saved.map((s) => (
               <form key={s.id} action={answerFriendAction.bind(null, id, s.id)} style={card}>
-                <p style={{ ...body, fontSize: 15 }}>
-                  <strong>{s.name} asked:</strong> {s.asked}
+                <p data-testid={s.urgent ? 'urgent-message' : undefined} style={{ ...body, fontSize: 15 }}>
+                  <strong>{s.urgent ? `${s.name} wrote, and I woke you for it:` : `${s.name} asked:`}</strong> {s.asked}
                 </p>
                 <label htmlFor={`answer-${s.id}`} style={{ fontSize: 15, fontWeight: 600 }}>
                   Your answer to {s.name}, in your own words

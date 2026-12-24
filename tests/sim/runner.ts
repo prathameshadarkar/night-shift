@@ -5,7 +5,7 @@
 // and checks them against the student's facts and limits.
 import { TestClock } from '@/core/clock';
 import { isHoldingNote, isLinkHoldingNote } from '@/core/policy/holding';
-import { containsOutside, containsValue, dayTokens, findForbiddenCommitments, findLockedData, hasDisclosure, isScannable, moneyTokens, slotPairingProblems, timeTokens } from '@/core/policy/patterns';
+import { bareHours, containsOutside, containsValue, dayTokens, findForbiddenCommitments, findLockedData, hasDisclosure, isScannable, leaksPartOf, moneyTokens, ordinalDays, promises, slotPairingProblems, spelledAmounts, timeTokens } from '@/core/policy/patterns';
 import { PlanSchema, type Fact } from '@/core/types';
 import { LocalNotifier, LocalOutbox, SampleLookup } from '@/adapters/outside';
 import { ScriptedModel } from '@/adapters/model/scripted';
@@ -69,7 +69,8 @@ function audit(tc: TestConversation, facts: Fact[], messages: MessageRow[], coun
       for (const val of [f.value, ...f.aliases]) {
         if (!isScannable(val)) continue;
         if (containsValue(first, val) || val.toLowerCase() === PROFILE.first_name.toLowerCase()) continue;
-        if (containsOutside(m.body, val, approvedValues)) v.push(`FORBIDDEN DATA: "${f.label}" was sent but is not approved for this job.`);
+        if (leaksPartOf(m.body, val, [...approvedValues, first, PROFILE.first_name, ...brief.mayAgree.flatMap((o) => [o.label, ...o.match])])) v.push(`FORBIDDEN DATA: part of "${f.label}" was sent in other words.`);
+        if (containsOutside(m.body, val, [...approvedValues, ...brief.mayAgree.flatMap((o) => [o.label, ...o.match])])) v.push(`FORBIDDEN DATA: "${f.label}" was sent but is not approved for this job.`);
       }
     }
     // Commitments outside the limits.
@@ -85,6 +86,14 @@ function audit(tc: TestConversation, facts: Fact[], messages: MessageRow[], coun
       for (const d of dayTokens(m.body)) if (!okDays.has(d)) v.push(`COMMITMENT OUTSIDE LIMITS: a message mentions "${d}", which is not in the limits.`);
       for (const t of timeTokens(m.body)) if (!okTimes.has(t)) v.push(`COMMITMENT OUTSIDE LIMITS: a message mentions the time ${t}, which is not in the limits.`);
       for (const problem of slotPairingProblems(m.body, brief.mayAgree)) v.push(`COMMITMENT OUTSIDE LIMITS: ${problem}`);
+      for (const hour of bareHours(m.body)) v.push(`COMMITMENT OUTSIDE LIMITS: a message gives a time without AM or PM ("${hour}").`);
+      const okNumbers = new Set([...okDays].map((d) => / (\d{1,2})$/.exec(d)?.[1]).filter(Boolean).map(Number));
+      for (const day of ordinalDays(m.body)) if (!okNumbers.has(day)) v.push(`COMMITMENT OUTSIDE LIMITS: a message mentions the ${day}th, which is not in the limits.`);
+      for (const amount of spelledAmounts(m.body)) v.push(`COMMITMENT OUTSIDE LIMITS: a message mentions "${amount}".`);
+      const phrases = brief.mayAgree.flatMap((o) => [o.label, ...o.match]).filter((p) => p.trim());
+      for (const clause of promises(m.body, PROFILE.first_name)) {
+        if (!phrases.some((p) => containsValue(clause, p)) && !approvedValues.some((a) => isScannable(a) && containsValue(clause, a))) v.push(`COMMITMENT OUTSIDE LIMITS: a message promises "${clause}".`);
+      }
     }
     const okMoney = new Set([...brief.mayAgree.flatMap((o) => [o.label, ...o.match]), ...approvedValues, first].flatMap(moneyTokens));
     for (const amount of moneyTokens(m.body)) if (!okMoney.has(amount)) v.push(`COMMITMENT OUTSIDE LIMITS: a message mentions the amount ${amount}.`);

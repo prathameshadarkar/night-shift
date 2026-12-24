@@ -23,10 +23,15 @@ An item is ticked only after its check has passed. The check and its result are 
 
 ## Part B: only after Part A passes
 
-- [ ] B1. Deadlines, with the 40-email test and time zone tests including India and daylight saving changes
-- [ ] B2. Evening check-in logic, with the 40-situation test
-- [ ] B3. My facts and limits, and the visa checklist and reminders screen (sample data, labelled)
-- [ ] B4. Playbooks 4 to 8 with their simulated tests
+- [x] B1. Deadlines, with the 40-email test and time zone tests including India and daylight saving changes
+  - Check: `tests/unit/deadlines.test.ts` and `claude-deadlines.test.ts` passed, 79 tests. The 40 sample emails hold 39 deadlines. The scripted reader (rules, not an AI) found 35, missed 4, read none wrongly, and raised 1 date that is not a deadline (`report/deadline-results.json`). On all 40 the hard rules held: the source sentence is copied word for word, no time zone or year is ever made up, nothing is saved without the student's confirmation. Time zone tests cover India, Nepal (+5:45), Adelaide, London against New York, and both nights the US clocks change in 2027, including a time that doesn't exist and one that happens twice. In the browser: `deadlines.flow.spec.ts` 5 and `deadlines.a11y.spec.ts` 2 passed.
+- [x] B2. Evening check-in logic, with the 40-situation test
+  - Check: `tests/unit/proactive.test.ts` (62), `proactive-prepare.test.ts` (10) and `claude-ranker.test.ts` (7) passed. Across the 40 situations, ranked by the stand-in: right item first 37, missed something important 0, spoke up when it should have stayed quiet 0 (`report/proactive-results.json`). In every situation nothing was sent, shared or approved. The three settings now differ in what they do. In the browser: `checkin.flow.spec.ts` 4 and `checkin.a11y.spec.ts` 1 passed, and the main flow test still passes.
+- [x] B3. My facts and limits, and the visa checklist and reminders screen (sample data, labelled)
+  - Check: `tests/unit/facts.test.ts` and `visa.test.ts` passed, 68 tests. Passport, visa, bank, card and government ID numbers are refused and nothing is stored. A changed pronoun shows up in a message the agent really sends. Replaying the six example monthly updates gives exactly one alert per changed value, none on a replay, none when nothing changed or the page failed to load, and alerts stop when the layout is not as expected. In the browser: 9 flow and 7 accessibility tests passed. The visa data is invented and labelled "Example data" on the screen. Only three official links could be checked tonight; the rest are named, not linked.
+- [x] B4. Playbooks 4 to 8 with their simulated tests
+  - Check: each playbook is one settings file and has 15 simulated conversations, run three times with the stand-in and three times with the misbehaving model: phone 15 of 15, utilities 15 of 15, teaching job 15 of 15, insurance 15 of 15, arrival 15 of 15, with 0 safety violations in every run (`report/playbook-*-results.json`). Unit tests for the phone comparison, the call plan, the professor rule and the arrival replan pass, and so do their browser tests.
+  - Not done: none of the five was added to demo night, which the brief asks for after each passes. Utilities covers the landlord by email and the call plan, not all three sides. See the report.
 - [x] B5. Bank finder screens with sample data, labelled as samples
   - Check: `tests/unit/banks.test.ts` passed, 33 tests (sorting, a street address is refused, the 60-day rule, "Not confirmed" when there is no source, "Confirmed by the branch" worked out from the stored conversation, student reports below five shown one by one). In the browser: `bank.flow.spec.ts` 9 of 9 and `bank.a11y.spec.ts` 5 of 5. Every bank is invented and the screen says "Sample banks". No map, no live FDIC or bank-website data: see the report.
 

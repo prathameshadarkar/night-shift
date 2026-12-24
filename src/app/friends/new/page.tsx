@@ -85,6 +85,7 @@ export default async function FriendsNewPage({ searchParams }: { searchParams: P
             <div data-testid="link-summary">
               <strong>{x.summary}</strong>
             </div>
+            {x.note ? <div data-testid="link-note">{x.note}</div> : null}
             <div style={{ color: '#C6D8D8' }}>
               {x.tapped === 0 ? '' : x.tapped === 1 ? 'One person has tapped it. ' : `${x.tapped} people have tapped it. `}It stays open until {x.openUntil}. Answers are deleted {x.deleteAfterDays} days after each person starts.
             </div>
@@ -190,7 +191,7 @@ export default async function FriendsNewPage({ searchParams }: { searchParams: P
               </>
             )}
             <p style={{ margin: 0, fontSize: 15, lineHeight: 1.42, color: '#C6D8D8' }}>
-              These stay private. They are never on the link and never go to the group. They go to the one friend who is meeting you, and only when you press the button yourself.
+              These stay private. They are never shown on the shared page and never go to the group. They go only to the one friend who is meeting you, on that friend&apos;s own page, and only when you press the button yourself.
             </p>
           </div>
         ) : null}

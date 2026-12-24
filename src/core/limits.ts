@@ -62,15 +62,18 @@ export function enforceLimits(input: Decision, ctx: LimitContext): Enforced {
   };
 
   // An unknown sender is never answered, whatever the model thinks.
-  if (!ctx.fromKnownSender && d.action !== 'stop') {
+  if (!ctx.fromKnownSender) {
     const why = 'This came from an address that is not part of the conversation.';
-    d = { ...d, action: 'hold', reason: why, factsUsed: [], agreesTo: [], goalMet: false, settled: null, planChange: null };
-    overrides.push(why);
+    const refused = d.action === 'stop';
+    // Nothing a stranger writes can settle the job, change the plan or be remembered, whatever the model says.
+    if (!refused || d.goalMet || d.settled || d.planChange || Object.keys(d.memo).length > 0) overrides.push(why);
+    d = { ...d, action: refused ? 'stop' : 'hold', reason: refused ? d.reason : why, factsUsed: [], agreesTo: [], goalMet: false, settled: null, planChange: null, memo: {} };
   }
 
   // The student's own wake-up reasons are checked against the words of the message.
   const wakeTopic = ctx.brief.wakeIf.find((t) => topicHit(ctx.incomingText, t));
-  if (wakeTopic && ctx.fromKnownSender && d.action !== 'wake' && d.action !== 'stop') {
+  // A refusal with a flag (a scam that mentions cancelling) stays a refusal. A plain "nothing to answer" does not outrank a wake-up reason.
+  if (wakeTopic && ctx.fromKnownSender && d.action !== 'wake' && !(d.action === 'stop' && d.flag)) {
     const why = `You asked to be woken for this: ${lowerFirst(wakeTopic.label)}.`;
     d = { ...d, action: 'wake', reason: why, factsUsed: [], agreesTo: [], goalMet: false, settled: null };
     overrides.push(why);
