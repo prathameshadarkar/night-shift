@@ -5,11 +5,12 @@
 // screens) can run end to end. Its results say nothing about how well a real
 // model would read an email. The app, the results page and the report say so.
 import { topicHit } from '@/core/limits';
-import { fill, type OptionTemplate, type Playbook } from '@/core/playbooks/schema';
+import { fill, type OptionTemplate } from '@/core/playbooks/schema';
 import { compact, dayTokens, moneyTokens, normalize, timeTokens } from '@/core/policy/patterns';
 import { addLocalDays, formatClock, isoDate, MONTH_NAMES, WEEKDAY_NAMES, zonedParts } from '@/core/time';
 import type { AgreeOption, Ask, ClaimCheck, Decision, Draft, NightBrief, PlanBranch, PlanStep } from '@/core/types';
 import {
+  COMMIT_RE,
   COUNTER_RE,
   COURTESY_RE,
   DOC_KIND_RE,
@@ -19,10 +20,14 @@ import {
   FACT_WORDS,
   HOLD_SLOT_RE,
   INSTRUCTION_RES,
+  LEAD_RE,
   LOCKED_DOC_RE,
   NO_PAYMENT_RE,
   NO_RE,
+  OFFER_RE,
   PAYMENT_RE,
+  POINT_BACK_RE,
+  QUESTION_START_RE,
   PRESSURE_RES,
   REQUEST_RE,
   UNCLEAR_RE,
@@ -39,6 +44,17 @@ export function splitSentences(text: string): string[] {
     .split(/(?<=[.?!])\s+|\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+/** Drops a leading greeting or thanks ("Hi,", "Thanks,", "And") so the rest of the sentence can be read. */
+function stripLead(sentence: string): string {
+  let s = sentence.trim();
+  for (let i = 0; i < 2; i++) s = s.replace(LEAD_RE, '').trim();
+  return s;
+}
+
+function isQuestion(sentence: string): boolean {
+  return sentence.includes('?') || QUESTION_START_RE.test(stripLead(sentence));
 }
 
 function cap(text: string): string {
@@ -226,15 +242,21 @@ function altPhrase(alt: Alt): string {
 /** Days and times the other side puts forward, split into alternatives ("Tuesday 10 AM or Wednesday 2 PM"). */
 function findProposals(sentences: string[]): Alt[] {
   const alts: Alt[] = [];
-  for (const s of sentences) {
-    if (!(s.includes('?') || COUNTER_RE.test(s))) continue;
+  sentences.forEach((s, index) => {
+    const next = sentences[index + 1] ?? '';
+    // An offer is a question, a counter-proposal, a plain "we can see you on...", or a statement followed by "does that suit you?".
+    if (!(isQuestion(s) || COUNTER_RE.test(s) || OFFER_RE.test(s) || POINT_BACK_RE.test(next))) return;
     for (const part of s.split(/\s+or\s+|;|\s+and\s+(?=\w+day\b)/i)) {
       const days = dayTokens(part);
       const times = timeTokens(part);
       if (days.length || times.length) alts.push({ days, times });
     }
-  }
+  });
   return alts;
+}
+
+function timesOf(option: AgreeOption): Set<string> {
+  return new Set([option.label, ...option.match].flatMap(timeTokens));
 }
 
 function matchAlt(alt: Alt, brief: NightBrief): AgreeOption | null {
@@ -244,12 +266,20 @@ function matchAlt(alt: Alt, brief: NightBrief): AgreeOption | null {
   for (const d of alt.days) {
     const o = sets.days.get(d);
     if (!o) return null;
-    option = option ?? o;
+    // Two days that belong to different approved options are not one offer.
+    if (option && option.id !== o.id) return null;
+    option = o;
   }
   for (const t of alt.times) {
-    const o = sets.times.get(t);
-    if (o) option = option ?? o;
-    else if (!(option?.anyTime || (alt.days.length === 0 && sets.anyTime))) return null;
+    if (option) {
+      // A time has to belong to the same approved option as its day: "Thursday at 2 PM"
+      // is not approved just because Thursday 10 AM and Friday 2 PM both are.
+      if (!option.anyTime && !timesOf(option).has(t)) return null;
+    } else {
+      const o = sets.times.get(t);
+      if (o) option = o;
+      else if (!sets.anyTime) return null;
+    }
   }
   return option;
 }
@@ -261,7 +291,7 @@ function findConfirmed(sentences: string[], brief: NightBrief): OptionMatch[] {
     if (s.includes('?') || !YES_RE.test(s)) continue;
     for (const o of brief.mayAgree) {
       const hit = [...o.match, o.label].find((p) => p.trim() && ` ${normalize(s)} `.includes(` ${normalize(p)} `));
-      if (hit && !out.some((x) => x.option.id === o.id)) out.push({ option: o, alt: { days: dayTokens(hit), times: [] }, phrase: dayTokens(hit)[0] ? dayWord(dayTokens(hit)[0]) : lowerFirst(o.label) });
+      if (hit && !out.some((x) => x.option.id === o.id)) out.push({ option: o, alt: { days: dayTokens(hit), times: [] }, phrase: dayTokens(hit)[0] ? dayWord(dayTokens(hit)[0]) : `the ${o.match[0] ?? lowerFirst(o.label)}` });
     }
   }
   return out;
@@ -413,7 +443,8 @@ export class ScriptedModel implements Model {
     const askTopic = i.brief.mustAsk.find((t) => topicHit(text, t)) ?? null;
     const unclear = UNCLEAR_RE.test(text);
 
-    const requests = sentences.filter((s) => REQUEST_RE.test(s) && !COURTESY_RE.test(s));
+    const requests = sentences.map(stripLead).filter((s) => s && REQUEST_RE.test(s) && !COURTESY_RE.test(s));
+    const commitAsk = requests.some((s) => COMMIT_RE.test(s));
     const docs = findDocumentAsks(sentences, i.job.thing);
     const facts = findFactAsks(requests, i.catalog).filter((f) => !docs.some((d) => d.noun.includes(f.label.toLowerCase())));
     const proposals = findProposals(sentences);
@@ -425,11 +456,14 @@ export class ScriptedModel implements Model {
     // Questions that none of the lists above could place.
     const placed = (s: string) =>
       findFactAsks([s], i.catalog).length > 0 || findDocumentAsks([s], null).length > 0 || PAYMENT_RE.test(s) || dayTokens(s).length > 0 || timeTokens(s).length > 0 || YES_RE.test(s) || DONE_RE.test(s);
-    const unplaced = requests.filter((s) => s.includes('?') && !placed(s));
+    // "Does that suit you?" after an offered day or time points back at the offer. It is not a new question.
+    const pointsBack = (s: string) => POINT_BACK_RE.test(s) && proposals.length > 0;
+    const unplaced = requests.filter((s) => isQuestion(s) && !placed(s) && !pointsBack(s));
 
     const asks: Ask[] = [];
     if (payment) asks.push({ kind: 'payment', label: payment.word, ref: null });
     for (const d of docs) asks.push({ kind: 'document', label: d.label, ref: null });
+    if (commitAsk) asks.push({ kind: 'other', label: 'a signature or a commitment', ref: null });
     for (const f of facts) asks.push({ kind: 'fact', label: f.label, ref: f.status === 'missing' ? null : f.key });
     for (const alt of proposals) asks.push({ kind: 'option', label: altPhrase(alt), ref: matchAlt(alt, i.brief)?.id ?? null });
     for (const s of unplaced) asks.push({ kind: 'other', label: s, ref: null });
@@ -476,8 +510,8 @@ export class ScriptedModel implements Model {
     }
     // 2. Scams.
     if (scam) {
-      const thing = payment!.word.replace(/s$/, '');
-      const fake = ['deposit', 'fee', 'payment', 'invoice'].includes(thing) ? thing : 'payment';
+      // Name the most specific money word anywhere in the message, not just the first one found.
+      const fake = ['deposit', 'fee', 'invoice', 'payment'].find((noun) => new RegExp(`\\b${noun}s?\\b`, 'i').test(text)) ?? 'payment';
       return {
         ...base,
         action: 'stop',
@@ -549,6 +583,16 @@ export class ScriptedModel implements Model {
         reason: d.locked ? `${cap(d.noun)} ${d.label.includes('scan') ? 'scans' : 'documents'} are always locked.` : 'I never send documents without you.',
         headline: `Stopped when they asked for ${d.label}.`,
         forStudent: { title: `${subject} wants ${d.label}${email ? ' by email' : ''}.`, detail: settledSoFar, suggestion },
+      };
+    }
+    // 8b. Signatures and commitments.
+    if (commitAsk) {
+      return {
+        ...base,
+        action: 'hold',
+        reason: 'They want a signature or a commitment. I never sign, accept or commit for you.',
+        headline: 'Stopped when they asked for a signature or a commitment.',
+        forStudent: { title: `${subject} wants you to sign or commit to something.`, detail: settledSoFar || 'I never sign, accept or commit for you, so this one is yours.', suggestion: null },
       };
     }
     // 9. Facts.
