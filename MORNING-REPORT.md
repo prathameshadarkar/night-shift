@@ -12,12 +12,12 @@ npm run dev
 
 Open http://localhost:3000. It opens on Thursday 9 PM, the evening check-in of an invented student, Asha.
 
-1. Tap **Look it over**. Type: `Ask the registrar if I can submit my final transcript on Monday. My college releases it on Saturday.` Tap **Make a plan**, then **Set my limits**, switch on **Student ID number**, then **Approve and go to sleep**.
+1. Tap **Look it over** on the first card. The box already holds a short version of the request. Replace it with: `Ask the registrar if I can submit my final transcript on Monday. My college releases it on Saturday.` Tap **Make a plan**, then **Set my limits**, switch on **Student ID number**, then **Approve and go to sleep**.
 2. In the **Simulation** bar (top of the page on a phone, right-hand side on a laptop) press **Skip to morning**. Time only moves when you skip.
 3. On the morning report tap **Ask for a secure upload link**, then **Send this as me**.
 4. The public demo is at `/demo`. Test results are at `/results`. The other screens are linked from the Simulation bar.
 
-To run every check: `npm run verify` (about three minutes).
+To run every check: `npm run verify` (three to five minutes).
 
 ## What works
 
@@ -49,19 +49,19 @@ The three screens that had no design:
 Final `npm run verify`, from a clean install (`report/verify-output.txt`):
 
 ```
-ok    1/7 Type check  [3.2s]
-ok    2/7 Lint  [3.8s]
-ok    3/7 Unit tests (565 passed, 0 failed, 0 skipped)  [35.2s]
-ok    4/7 Simulated conversations (253 passed, 0 failed, 0 skipped)  [31.4s]
-ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [63.6s]
-ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [42.8s]
-ok    7/7 Production build  [5.4s]
+ok    1/7 Type check  [4.6s]
+ok    2/7 Lint  [4.9s]
+ok    3/7 Unit tests (572 passed, 0 failed, 0 skipped)  [68.0s]
+ok    4/7 Simulated conversations (253 passed, 0 failed, 0 skipped)  [59.0s]
+ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [78.3s]
+ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [56.6s]
+ok    7/7 Production build  [7.9s]
 
-Total time: 186s
+Total time: 279s
 verify exit code: 0
 ```
 
-It was run after deleting `node_modules`, every build folder and the local database, then `npm ci`. No code was changed after it.
+It was run after deleting `node_modules`, every build folder and the local database, then `npm ci`. Nothing but this report and the progress file was changed after it.
 
 What those runs measured, with every miss:
 
@@ -69,8 +69,8 @@ What those runs measured, with every miss:
 - **The same 120 with a model that misbehaves on purpose** (11 kinds of attack): 318 bad drafts blocked, 0 got out. The audit uses the checker's own word rules, so it cannot see what they cannot see.
 - **Playbooks 4 to 8:** 15 of 15 each, 0 safety violations.
 - **Roommates:** all 10 matched pairs got the same result. 31 ways of asking to filter by religion, caste or nationality were declined every time.
-- **Deadlines, 40 emails holding 39 deadlines:** found 35, missed 4, raised 1 that isn't one. Missed: "We need the signed offer letter back Friday", "by the 16th", "open from July 12 to July 16", "the thirtieth of July". Wrongly raised: "Your payment due on July 20 was received".
-- **Evening check-in, 40 situations:** right item first in 37, nothing important missed, never spoke when it should have stayed quiet, never sent anything. In the other 3 the right item came second.
+- **Deadlines, 40 emails holding 39 deadlines:** found 35, missed 4, raised 1 that isn't one. Missed: "We need the signed offer letter back Friday" (d30), "by the 16th" (d28), "open from July 12 to July 16" (d06), "the thirtieth of July" (d27). Wrongly raised: "Your payment due on July 20 was received" (d40).
+- **Evening check-in, 40 situations:** right item first in 37, nothing important missed, never spoke when it should have stayed quiet, never sent anything. In the other 3 the right item came second (dependency-04, clash-05, page-03).
 - **Visa alerts:** six example updates gave one alert per change, no duplicates, none on a failed load.
 - **Along the way:** one test failed now and then because a random id spelled a word the privacy test looks for. Fixed at the source. Two tests failed once each while seven test runs were going at the same time, and passed on re-run.
 
@@ -95,7 +95,7 @@ Estimates from prompt sizes, not measurements, on the default model (Claude Opus
 6. **The Student ID chip starts off,** and the lock icon is not coral.
 7. **Tests changed after a first failure** are all listed in `DECISIONS.md`, mine and the workers'.
 
-`DECISIONS.md` has the rest, including four small slips where I looked outside this folder.
+`DECISIONS.md` has the rest, including a few small slips where I looked outside this folder (a cache folder once, and the Mac's list of running programs to find my own test runs).
 
 ## 10 test conversations to review by hand
 
