@@ -17,7 +17,7 @@ Open http://localhost:3000. It opens on Thursday 9 PM, the evening check-in of a
 3. On the morning report tap **Ask for a secure upload link**, then **Send this as me**.
 4. The public demo is at `/demo`. Test results are at `/results`. The other screens are linked from the Simulation bar.
 
-To run every check: `npm run verify` (about four minutes).
+To run every check: `npm run verify` (about three minutes).
 
 ## What works
 
@@ -48,15 +48,20 @@ The three screens that had no design:
 
 Final `npm run verify`, from a clean install (`report/verify-output.txt`):
 
-| Step | Result |
-|---|---|
-| Type check | passed |
-| Lint | passed, 0 warnings |
-| Unit tests | 564 passed, 0 failed, 0 skipped |
-| Simulated conversations | 253 passed, 0 failed, 0 skipped |
-| Browser tests | 60 passed, 0 failed, 0 skipped |
-| Accessibility on every screen | 28 passed, 0 failed, 0 skipped |
-| Production build | passed |
+```
+ok    1/7 Type check  [3.2s]
+ok    2/7 Lint  [3.8s]
+ok    3/7 Unit tests (565 passed, 0 failed, 0 skipped)  [35.2s]
+ok    4/7 Simulated conversations (253 passed, 0 failed, 0 skipped)  [31.4s]
+ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [63.6s]
+ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [42.8s]
+ok    7/7 Production build  [5.4s]
+
+Total time: 186s
+verify exit code: 0
+```
+
+It was run after deleting `node_modules`, every build folder and the local database, then `npm ci`. No code was changed after it.
 
 What those runs measured, with every miss:
 

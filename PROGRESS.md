@@ -37,7 +37,11 @@ An item is ticked only after its check has passed. The check and its result are 
 
 ## Before finishing
 
-- [ ] `npm run verify` from a clean install, output saved in `report/verify-output.txt`
-- [ ] Every screen opened and screenshotted into `report/screens/`, compared with the design
-- [ ] Self-review as a stranger: security holes, dead buttons, untrue claims
-- [ ] `MORNING-REPORT.md` complete
+- [x] `npm run verify` from a clean install, output saved in `report/verify-output.txt`
+  - `node_modules`, the build folders and the local database were deleted, then `npm ci`, then `npm run verify`. Exit code 0: 565 unit tests, 253 simulated-conversation tests, 61 browser tests, 28 accessibility tests, 0 failed, 0 skipped, 0 flaky, and the production build. No code was changed afterwards.
+- [x] Every screen opened and screenshotted into `report/screens/`, compared with the design
+  - All 15 screens are in `report/screens/`, with 360px and laptop versions in the subfolders. Each of the 12 designed screens sits next to its design in `report/screens/compare/`, and I looked at all 12 pairs. What I fixed after looking: card order and short names on Tonight, two lines that pushed Plan and Agent at work taller than designed, the Night brief's edit link, the wording of one log line, the order of the morning list. What still differs is listed in `MORNING-REPORT.md`.
+- [x] Self-review as a stranger: security holes, dead buttons, untrue claims
+  - A fresh copy of me with no knowledge of the code read the whole project and found 14 problems. 13 were fixed with tests, and what remains is written down in `DECISIONS.md` ("What an independent review found"). `npm run verify` was run again after the fixes: that is the clean-install run above.
+- [x] `MORNING-REPORT.md` complete
+  - It has every section `OVERNIGHT.md` asks for.

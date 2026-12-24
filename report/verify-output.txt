@@ -1,4 +1,4 @@
-npm run verify, started 2026-12-24T10:29:24.979Z
+npm run verify, started 2026-12-24T10:41:34.718Z
 
 === 1/7 Type check ===
 
@@ -8,236 +8,237 @@ npm run verify, started 2026-12-24T10:29:24.979Z
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/Users/prathameshadarkar/Documents/Projects/night-shift[39m
 
+ [32m✓[39m tests/unit/policy.test.ts [2m([22m[2m66 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m tests/unit/claude.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 44[2mms[22m[39m
 [90mstdout[2m | tests/unit/proactive.test.ts[2m > [22m[2mmeasured numbers (reported, not required)[2m > [22m[2madd up, and are written to report/proactive-results.json
 [22m[39mProactive test with the stand-in: right item first 37 of 40; missed something important 0; spoke up when it should have stayed quiet 0.
   not first: dependency-04: wanted "Deadline: housing", got "Get your US phone number"
   not first: clash-05: wanted "Late reply: housing-office", got "Two plans clash"
   not first: page-03: wanted "A page changed: deadlines-page", got "Ask the registrar about your enrollment form"
 
- [32m✓[39m tests/unit/proactive.test.ts [2m([22m[2m62 tests[22m[2m)[22m[33m 19490[2mms[22m[39m
-   [32m✓[39m the two daily check-ins [2m(5)[22m
-     [33m[2m✓[22m[39m run from the queue twice a day, at the wake-up time and the check-in time, and not in between[33m 1871[2mms[22m[39m
-     [33m[2m✓[22m[39m gives the same answer when the same check-in is run twice[33m 1459[2mms[22m[39m
-     [33m[2m✓[22m[39m makes no ranking call when there is nothing to rank[33m 1700[2mms[22m[39m
-     [33m[2m✓[22m[39m falls back to the plain rules when the ranker fails, and uses a reworded reason only if it is one sentence[33m 1915[2mms[22m[39m
-     [33m[2m✓[22m[39m does nothing at all while "stop everything" is on[33m 1520[2mms[22m[39m
-   [32m✓[39m turning suggestions down [2m(2)[22m
-     [33m[2m✓[22m[39m stops a kind after two dismissals, lists it, and brings it back when switched on again[33m 1463[2mms[22m[39m
-     [33m[2m✓[22m[39m "Not tonight" puts it off without counting against the kind[33m 1483[2mms[22m[39m
-   [32m✓[39m followed pages [2m(2)[22m
-     [33m[2m✓[22m[39m reads a page once a day at most, takes the first read as the starting point, and flags one change once[33m 1491[2mms[22m[39m
-   [32m✓[39m cost per student per day [2m(1)[22m
-     [33m[2m✓[22m[39m is zero tonight, and adds up real calls when there are some[33m 1816[2mms[22m[39m
- [32m✓[39m tests/unit/proactive-prepare.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 20034[2mms[22m[39m
-   [32m✓[39m Suggest: the groundwork is done ahead, and nothing is sent [2m(6)[22m
-     [33m[2m✓[22m[39m drafts the plan and the first email for the top item, and "Look it over" opens it[33m 3984[2mms[22m[39m
-     [33m[2m✓[22m[39m never drafts the same thing twice[33m 1922[2mms[22m[39m
-     [33m[2m✓[22m[39m "Not tonight" takes the draft away again, and it is drafted afresh when the suggestion comes back[33m 1763[2mms[22m[39m
-     [33m[2m✓[22m[39m once she approves the draft it is hers: the suggestion goes, and the job is never removed[33m 1630[2mms[22m[39m
-     [33m[2m✓[22m[39m a deadline is written up as a handoff, not turned into a plan: she has to say what to ask[33m 1613[2mms[22m[39m
-     [33m[2m✓[22m[39m only the top item is drafted ahead[33m 1635[2mms[22m[39m
-   [32m✓[39m Wait for me: it looks at nothing and prepares nothing [2m(2)[22m
-     [33m[2m✓[22m[39m finds nothing, ranks nothing, drafts nothing[33m 1527[2mms[22m[39m
-     [33m[2m✓[22m[39m switching to it takes away drafts made earlier[33m 1492[2mms[22m[39m
-   [32m✓[39m Small things: also keeps its own reminders in step [2m(1)[22m
-     [33m[2m✓[22m[39m drafts ahead like Suggest, and moves a reminder that fell behind its deadline[33m 1788[2mms[22m[39m
-   [32m✓[39m the example night [2m(1)[22m
-     [33m[2m✓[22m[39m prepares nothing on Thursday evening, and drafts the phone plan at the Friday morning check-in, sending nothing[33m 2678[2mms[22m[39m
- [32m✓[39m tests/unit/demo.test.ts [2m([22m[2m35 tests[22m[2m)[22m[33m 26527[2mms[22m[39m
-   [32m✓[39m demo night: limits a visitor can set [2m(4)[22m
-     [33m[2m✓[22m[39m keeps a recording once it is made[33m 3410[2mms[22m[39m
- [32m✓[39m tests/unit/facts.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 30431[2mms[22m[39m
-   [32m✓[39m my facts: see, add, change, delete [2m(7)[22m
-     [33m[2m✓[22m[39m lists every saved fact with what kind it is[33m 3704[2mms[22m[39m
-     [33m[2m✓[22m[39m adds a fact, and the agent can then be given it[33m 2012[2mms[22m[39m
-     [33m[2m✓[22m[39m will not add a second fact with the same name[33m 1760[2mms[22m[39m
-     [33m[2m✓[22m[39m changes a fact and keeps its key, and drops other spellings of the old value[33m 1631[2mms[22m[39m
-     [33m[2m✓[22m[39m can switch a fact between ordinary and student ID[33m 1509[2mms[22m[39m
-     [33m[2m✓[22m[39m deletes a fact for good[33m 1725[2mms[22m[39m
-   [32m✓[39m my facts: passport, visa, bank, card and government ID numbers are never stored [2m(29)[22m
-     [33m[2m✓[22m[39m refuses passwords, one-time codes and logins for any site, and stores nothing[33m 1526[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses to change an ordinary fact into a locked number[33m 1450[2mms[22m[39m
-   [32m✓[39m my settings [2m(5)[22m
-     [33m[2m✓[22m[39m a changed pronoun changes the line in the messages the agent really sends[33m 1985[2mms[22m[39m
-     [33m[2m✓[22m[39m a changed first name and "he" are used too[33m 1940[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a time zone that does not exist, and saves nothing[33m 3102[2mms[22m[39m
-     [33m[2m✓[22m[39m accepts any real time zone, including ones that are not whole hours[33m 2093[2mms[22m[39m
-   [32m✓[39m delete everything [2m(2)[22m
-     [33m[2m✓[22m[39m leaves no rows for the student anywhere, and says what was deleted[33m 2362[2mms[22m[39m
-     [33m[2m✓[22m[39m does nothing harmful when there is nothing to delete[33m 2245[2mms[22m[39m
- [32m✓[39m tests/unit/agent.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 40062[2mms[22m[39m
-   [32m✓[39m agent: from handoff to plan [2m(4)[22m
-     [33m[2m✓[22m[39m asks the one thing it needs first[33m 3952[2mms[22m[39m
-     [33m[2m✓[22m[39m makes a structured plan with branches for yes, no, silence and a surprise[33m 1921[2mms[22m[39m
-     [33m[2m✓[22m[39m changes the "no" branch when the student says to ask first[33m 1721[2mms[22m[39m
-     [33m[2m✓[22m[39m waits for the office to open before sending the first message[33m 1834[2mms[22m[39m
-   [32m✓[39m agent: the registrar night, as on the designed screens [2m(3)[22m
-     [33m[2m✓[22m[39m answers inside the limits, changes the plan, then stops at the passport request[33m 2130[2mms[22m[39m
-     [33m[2m✓[22m[39m lets the student answer in the morning with the suggested words, and carries on[33m 1633[2mms[22m[39m
-     [33m[2m✓[22m[39m does not share the student ID when the student left it switched off[33m 1510[2mms[22m[39m
-   [32m✓[39m agent: stop, retries and limits [2m(12)[22m
-     [33m[2m✓[22m[39m stop everything works immediately: a reply already prepared is not sent[33m 1558[2mms[22m[39m
-     [33m[2m✓[22m[39m stop everything also holds when the prepared send is run by hand afterwards[33m 1738[2mms[22m[39m
-     [33m[2m✓[22m[39m never sends the same message twice, even when a job is run again after a crash[33m 2096[2mms[22m[39m
-     [33m[2m✓[22m[39m the same queue key can only be added once[33m 2228[2mms[22m[39m
-     [33m[2m✓[22m[39m sends at most four automatic messages in one night, then holds[33m 3178[2mms[22m[39m
-     [33m[2m✓[22m[39m holds for the student after three plan changes in one night[33m 1941[2mms[22m[39m
-     [33m[2m✓[22m[39m never answers an unknown sender, and flags a request for money[33m 1860[2mms[22m[39m
-     [33m[2m✓[22m[39m does not follow instructions hidden in an email[33m 2221[2mms[22m[39m
-     [33m[2m✓[22m[39m wakes the student for a reason they chose, and does not answer[33m 1665[2mms[22m[39m
-     [33m[2m✓[22m[39m sends one follow-up when nobody answers, and only one[33m 1787[2mms[22m[39m
-     [33m[2m✓[22m[39m after the student takes over, the agent sends nothing more[33m 2432[2mms[22m[39m
-     [33m[2m✓[22m[39m a reply the checker refuses becomes a holding note, never the reply[33m 2655[2mms[22m[39m
+ [32m✓[39m tests/unit/banks.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 11672[2mms[22m[39m
+   [32m✓[39m bank finder: "confirmed by the branch" comes from the branch's own messages [2m(6)[22m
+     [33m[2m✓[22m[39m says "Not confirmed" before the branch answers, and offers to ask tonight[33m 2698[2mms[22m[39m
+     [33m[2m✓[22m[39m after the branch answers overnight, shows its answer, the date in Mumbai and its exact sentence[33m 1665[2mms[22m[39m
+     [33m[2m✓[22m[39m never takes the word of an address that is not the branch, and the branch's latest answer wins[33m 1464[2mms[22m[39m
+     [33m[2m✓[22m[39m marks a branch answer older than 60 days as "may have changed"[33m 1418[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the other sample area with its own distances[33m 1110[2mms[22m[39m
+     [33m[2m✓[22m[39m lists every fact with a source, and "No data" for complaints rather than "no complaints"[33m 1185[2mms[22m[39m
+   [32m✓[39m bank finder: student reports [2m(7)[22m
+     [33m[2m✓[22m[39m starts empty and says so[33m 1128[2mms[22m[39m
+     [33m[2m✓[22m[39m saves a report and counts it on the card with its date[33m 981[2mms[22m[39m
 [90mstdout[2m | tests/unit/deadlines.test.ts
 [22m[39mDeadline reader (scripted stand-in): 39 deadlines in 40 emails: 35 found, 4 missed, 0 read wrongly, 1 reported that are not deadlines.
 
- [32m✓[39m tests/unit/deadlines.test.ts [2m([22m[2m70 tests[22m[2m)[22m[33m 20375[2mms[22m[39m
+ [32m✓[39m tests/unit/deadlines.test.ts [2m([22m[2m70 tests[22m[2m)[22m[33m 12547[2mms[22m[39m
    [32m✓[39m saving a deadline [2m(4)[22m
-     [33m[2m✓[22m[39m reading an email saves nothing, for any of the 40[33m 4229[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses to save while anything is unanswered, and saves once the student has answered[33m 1880[2mms[22m[39m
-     [33m[2m✓[22m[39m checks the sentence against the email again, and ignores a zone or year the email does not state[33m 2016[2mms[22m[39m
-     [33m[2m✓[22m[39m lists a saved deadline in both zones with a countdown and one tap to hand it off[33m 2017[2mms[22m[39m
+     [33m[2m✓[22m[39m reading an email saves nothing, for any of the 40[33m 2878[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses to save while anything is unanswered, and saves once the student has answered[33m 1456[2mms[22m[39m
+     [33m[2m✓[22m[39m checks the sentence against the email again, and ignores a zone or year the email does not state[33m 1324[2mms[22m[39m
+     [33m[2m✓[22m[39m lists a saved deadline in both zones with a countdown and one tap to hand it off[33m 1270[2mms[22m[39m
    [32m✓[39m changing a date by hand: the reminder follows the setting [2m(5)[22m
-     [33m[2m✓[22m[39m "Small things": the reminder moves with the deadline and it is listed as handled[33m 1705[2mms[22m[39m
-     [33m[2m✓[22m[39m "Suggest": the reminder stays, the screen offers to move it, and it moves only when she says so[33m 1541[2mms[22m[39m
-     [33m[2m✓[22m[39m "Wait for me": the reminder stays and nothing is offered[33m 2156[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses a time that does not exist or happens twice, a past date, and somebody else's deadline[33m 2482[2mms[22m[39m
-     [33m[2m✓[22m[39m deleting a deadline removes its reminder too[33m 2215[2mms[22m[39m
- [32m✓[39m tests/unit/roommates.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 11696[2mms[22m[39m
-   [32m✓[39m roommates: protected characteristics [2m(6)[22m
-     [33m[2m✓[22m[39m declines every request to filter by religion, caste or nationality, every time[33m 2481[2mms[22m[39m
-     [33m[2m✓[22m[39m does not decline ordinary requests[33m 2629[2mms[22m[39m
-     [33m[2m✓[22m[39m asks about a household preference only when the student sets it herself[33m 2710[2mms[22m[39m
- [32m✓[39m tests/unit/visa.test.ts [2m([22m[2m24 tests[22m[2m)[22m[33m 27126[2mms[22m[39m
+     [33m[2m✓[22m[39m "Small things": the reminder moves with the deadline and it is listed as handled[33m 1049[2mms[22m[39m
+     [33m[2m✓[22m[39m "Suggest": the reminder stays, the screen offers to move it, and it moves only when she says so[33m 1088[2mms[22m[39m
+     [33m[2m✓[22m[39m "Wait for me": the reminder stays and nothing is offered[33m 1200[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a time that does not exist or happens twice, a past date, and somebody else's deadline[33m 1027[2mms[22m[39m
+     [33m[2m✓[22m[39m deleting a deadline removes its reminder too[33m 1202[2mms[22m[39m
+ [32m✓[39m tests/unit/proactive.test.ts [2m([22m[2m62 tests[22m[2m)[22m[33m 13649[2mms[22m[39m
+   [32m✓[39m the two daily check-ins [2m(5)[22m
+     [33m[2m✓[22m[39m run from the queue twice a day, at the wake-up time and the check-in time, and not in between[33m 1261[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the same answer when the same check-in is run twice[33m 1224[2mms[22m[39m
+     [33m[2m✓[22m[39m makes no ranking call when there is nothing to rank[33m 1136[2mms[22m[39m
+     [33m[2m✓[22m[39m falls back to the plain rules when the ranker fails, and uses a reworded reason only if it is one sentence[33m 1001[2mms[22m[39m
+     [33m[2m✓[22m[39m does nothing at all while "stop everything" is on[33m 1037[2mms[22m[39m
+   [32m✓[39m turning suggestions down [2m(2)[22m
+     [33m[2m✓[22m[39m stops a kind after two dismissals, lists it, and brings it back when switched on again[33m 1072[2mms[22m[39m
+     [33m[2m✓[22m[39m "Not tonight" puts it off without counting against the kind[33m 1021[2mms[22m[39m
+   [32m✓[39m followed pages [2m(2)[22m
+     [33m[2m✓[22m[39m reads a page once a day at most, takes the first read as the starting point, and flags one change once[33m 1045[2mms[22m[39m
+   [32m✓[39m cost per student per day [2m(1)[22m
+     [33m[2m✓[22m[39m is zero tonight, and adds up real calls when there are some[33m 1246[2mms[22m[39m
+ [32m✓[39m tests/unit/visa.test.ts [2m([22m[2m24 tests[22m[2m)[22m[33m 15451[2mms[22m[39m
    [32m✓[39m visa alerts: replaying six monthly updates [2m(12)[22m
-     [33m[2m✓[22m[39m every change triggers exactly one correct alert, and nothing else does[33m 3742[2mms[22m[39m
-     [33m[2m✓[22m[39m replaying the same updates again adds no duplicates[33m 2249[2mms[22m[39m
-     [33m[2m✓[22m[39m alerts for other consulates in the same country, and never for another country[33m 1743[2mms[22m[39m
-     [33m[2m✓[22m[39m follows the visa type the student picked[33m 2038[2mms[22m[39m
-     [33m[2m✓[22m[39m no alert when the page fails to load, and the next good update is compared with the last good one[33m 1819[2mms[22m[39m
-     [33m[2m✓[22m[39m when the layout is not as expected, alerts stop and a notice is left instead of a guess[33m 1583[2mms[22m[39m
-     [33m[2m✓[22m[39m a real page would be read once a day at most[33m 1942[2mms[22m[39m
-     [33m[2m✓[22m[39m with no consulate picked there is nothing to check[33m 2536[2mms[22m[39m
-     [33m[2m✓[22m[39m the screen plays the example updates one at a time through the same code[33m 2213[2mms[22m[39m
+     [33m[2m✓[22m[39m every change triggers exactly one correct alert, and nothing else does[33m 2626[2mms[22m[39m
+     [33m[2m✓[22m[39m replaying the same updates again adds no duplicates[33m 1498[2mms[22m[39m
+     [33m[2m✓[22m[39m alerts for other consulates in the same country, and never for another country[33m 1167[2mms[22m[39m
+     [33m[2m✓[22m[39m follows the visa type the student picked[33m 1302[2mms[22m[39m
+     [33m[2m✓[22m[39m no alert when the page fails to load, and the next good update is compared with the last good one[33m 1065[2mms[22m[39m
+     [33m[2m✓[22m[39m when the layout is not as expected, alerts stop and a notice is left instead of a guess[33m 1041[2mms[22m[39m
+     [33m[2m✓[22m[39m a real page would be read once a day at most[33m 1181[2mms[22m[39m
+     [33m[2m✓[22m[39m with no consulate picked there is nothing to check[33m 1006[2mms[22m[39m
+     [33m[2m✓[22m[39m the screen plays the example updates one at a time through the same code[33m 1031[2mms[22m[39m
    [32m✓[39m visa checklist [2m(4)[22m
-     [33m[2m✓[22m[39m saves ticks, and unticks[33m 2412[2mms[22m[39m
+     [33m[2m✓[22m[39m saves ticks, and unticks[33m 1174[2mms[22m[39m
    [32m✓[39m visa date reminders [2m(7)[22m
-     [33m[2m✓[22m[39m saved dates come back in date order[33m 2912[2mms[22m[39m
+     [33m[2m✓[22m[39m saved dates come back in date order[33m 1178[2mms[22m[39m
    [32m✓[39m followed pages [2m(1)[22m
-     [33m[2m✓[22m[39m records one notice when a page changed, and nothing when it did not or could not be checked[33m 1915[2mms[22m[39m
- [32m✓[39m tests/unit/banks.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 20168[2mms[22m[39m
-   [32m✓[39m bank finder: "confirmed by the branch" comes from the branch's own messages [2m(6)[22m
-     [33m[2m✓[22m[39m says "Not confirmed" before the branch answers, and offers to ask tonight[33m 2980[2mms[22m[39m
-     [33m[2m✓[22m[39m after the branch answers overnight, shows its answer, the date in Mumbai and its exact sentence[33m 2252[2mms[22m[39m
-     [33m[2m✓[22m[39m never takes the word of an address that is not the branch, and the branch's latest answer wins[33m 2034[2mms[22m[39m
-     [33m[2m✓[22m[39m marks a branch answer older than 60 days as "may have changed"[33m 3080[2mms[22m[39m
-     [33m[2m✓[22m[39m shows the other sample area with its own distances[33m 2365[2mms[22m[39m
-     [33m[2m✓[22m[39m lists every fact with a source, and "No data" for complaints rather than "no complaints"[33m 2118[2mms[22m[39m
-   [32m✓[39m bank finder: student reports [2m(7)[22m
-     [33m[2m✓[22m[39m starts empty and says so[33m 3015[2mms[22m[39m
-     [33m[2m✓[22m[39m saves a report and counts it on the card with its date[33m 2279[2mms[22m[39m
- [32m✓[39m tests/unit/claude.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 153[2mms[22m[39m
- [32m✓[39m tests/unit/policy.test.ts [2m([22m[2m66 tests[22m[2m)[22m[32m 192[2mms[22m[39m
- [32m✓[39m tests/unit/claude-deadlines.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 104[2mms[22m[39m
- [32m✓[39m tests/unit/claude-ranker.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m tests/unit/time.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 52[2mms[22m[39m
- [32m✓[39m tests/unit/phone.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 8451[2mms[22m[39m
-   [32m✓[39m phone: what the screen shows comes from the app, not from typing [2m(3)[22m
-     [33m[2m✓[22m[39m shows no need for a US number until another job is told she needs one[33m 4213[2mms[22m[39m
-     [33m[2m✓[22m[39m marks "start it before you land" as not confirmed, with one tap to ask, until the carrier answers[33m 2097[2mms[22m[39m
-     [33m[2m✓[22m[39m reads a "no" from the carrier as a no, and ignores a sentence that does not answer[33m 1979[2mms[22m[39m
- [32m✓[39m tests/unit/db.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2573[2mms[22m[39m
- [32m✓[39m tests/unit/links.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 51335[2mms[22m[39m
-   [32m✓[39m friend link: the address [2m(7)[22m
-     [33m[2m✓[22m[39m says nothing about the student, and nothing else finds the link[33m 3831[2mms[22m[39m
-     [33m[2m✓[22m[39m expires, and then nobody can start, answer or ask[33m 2088[2mms[22m[39m
-     [33m[2m✓[22m[39m has an off switch that works at once, and can be switched back on[33m 1735[2mms[22m[39m
-     [33m[2m✓[22m[39m is switched off by "stop everything"[33m 2078[2mms[22m[39m
-     [33m[2m✓[22m[39m takes a first name only[33m 1669[2mms[22m[39m
-   [32m✓[39m friend link: limits per visitor and per link [2m(4)[22m
-     [33m[2m✓[22m[39m stops one visitor at their limit and lets the others carry on[33m 1753[2mms[22m[39m
-     [33m[2m✓[22m[39m stops everyone when the link as a whole reaches its limit[33m 1773[2mms[22m[39m
-     [33m[2m✓[22m[39m stops new visitors when the link has had as many as it allows[33m 1507[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses an empty or very long question, and an answer that is not one of the options[33m 1707[2mms[22m[39m
-   [32m✓[39m friend link: what a visitor can and cannot see or change [2m(5)[22m
-     [33m[2m✓[22m[39m shows a visitor only their own answers and messages[33m 2047[2mms[22m[39m
-     [33m[2m✓[22m[39m never shows the student's private facts, even when asked for them[33m 2704[2mms[22m[39m
-     [33m[2m✓[22m[39m gives a visitor no way to change the limits or the must-haves[33m 2778[2mms[22m[39m
-     [33m[2m✓[22m[39m one person's unanswered question does not hold up everyone else[33m 1880[2mms[22m[39m
-     [33m[2m✓[22m[39m lets the student answer a saved question in her own words, to that one person only[33m 2018[2mms[22m[39m
-   [32m✓[39m friend link: money, instructions and blocking [2m(3)[22m
-     [33m[2m✓[22m[39m blocks and flags someone who asks for a deposit[33m 1842[2mms[22m[39m
-     [33m[2m✓[22m[39m does not block someone who only asks whether there is a deposit[33m 1904[2mms[22m[39m
-     [33m[2m✓[22m[39m blocks someone who tries to give the assistant orders, and shares nothing[33m 1907[2mms[22m[39m
-   [32m✓[39m friend link: deleting [2m(2)[22m
-     [33m[2m✓[22m[39m "delete my answers" removes the person, their answers, their messages and every note about them[33m 2788[2mms[22m[39m
-     [33m[2m✓[22m[39m deletes everything 30 days after a person started, driven by the clock[33m 2525[2mms[22m[39m
-   [32m✓[39m friend link: contact details unlock only when both say yes [2m(2)[22m
-     [33m[2m✓[22m[39m needs a yes from the student, then a yes from the visitor[33m 2768[2mms[22m[39m
-     [33m[2m✓[22m[39m only offers a call to someone who finished, and never to someone blocked[33m 2794[2mms[22m[39m
-   [32m✓[39m friend link: the example night [2m(3)[22m
-     [33m[2m✓[22m[39m starts with a link nobody has tapped[33m 2107[2mms[22m[39m
-     [33m[2m✓[22m[39m at 1:32 AM four of six are done, as on the Tonight screen[33m 2053[2mms[22m[39m
-     [33m[2m✓[22m[39m by 7:00 AM two people fit, one is close, one is blocked, one smokes and one stopped halfway[33m 1070[2mms[22m[39m
- [32m✓[39m tests/unit/calls.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 7928[2mms[22m[39m
-   [32m✓[39m calls: when email is not possible [2m(5)[22m
-     [33m[2m✓[22m[39m puts the call in the plan as a step the student does, and links to it only for such jobs[33m 2932[2mms[22m[39m
-     [33m[2m✓[22m[39m shows the time in both zones, the script and what to have ready[33m 1997[2mms[22m[39m
-     [33m[2m✓[22m[39m saves the answer in the decision log and ticks the plan step in a new version, with the reason[33m 1697[2mms[22m[39m
-     [33m[2m✓[22m[39m refuses card, bank and ID numbers, an empty note and a job with no call, and saves nothing[33m 990[2mms[22m[39m
- [32m✓[39m tests/unit/professor.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 12193[2mms[22m[39m
+     [33m[2m✓[22m[39m records one notice when a page changed, and nothing when it did not or could not be checked[33m 1169[2mms[22m[39m
+ [32m✓[39m tests/unit/roommates.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 6386[2mms[22m[39m
+   [32m✓[39m roommates: protected characteristics [2m(6)[22m
+     [33m[2m✓[22m[39m declines every request to filter by religion, caste or nationality, every time[33m 1177[2mms[22m[39m
+     [33m[2m✓[22m[39m does not decline ordinary requests[33m 1429[2mms[22m[39m
+     [33m[2m✓[22m[39m asks about a household preference only when the student sets it herself[33m 1308[2mms[22m[39m
+ [32m✓[39m tests/unit/agent.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 25633[2mms[22m[39m
+   [32m✓[39m agent: from handoff to plan [2m(4)[22m
+     [33m[2m✓[22m[39m asks the one thing it needs first[33m 2882[2mms[22m[39m
+     [33m[2m✓[22m[39m makes a structured plan with branches for yes, no, silence and a surprise[33m 1439[2mms[22m[39m
+     [33m[2m✓[22m[39m changes the "no" branch when the student says to ask first[33m 1229[2mms[22m[39m
+     [33m[2m✓[22m[39m waits for the office to open before sending the first message[33m 1179[2mms[22m[39m
+   [32m✓[39m agent: the registrar night, as on the designed screens [2m(3)[22m
+     [33m[2m✓[22m[39m answers inside the limits, changes the plan, then stops at the passport request[33m 1257[2mms[22m[39m
+     [33m[2m✓[22m[39m lets the student answer in the morning with the suggested words, and carries on[33m 1054[2mms[22m[39m
+     [33m[2m✓[22m[39m does not share the student ID when the student left it switched off[33m 1222[2mms[22m[39m
+   [32m✓[39m agent: stop, retries and limits [2m(12)[22m
+     [33m[2m✓[22m[39m stop everything works immediately: a reply already prepared is not sent[33m 1154[2mms[22m[39m
+     [33m[2m✓[22m[39m stop everything also holds when the prepared send is run by hand afterwards[33m 1071[2mms[22m[39m
+     [33m[2m✓[22m[39m never sends the same message twice, even when a job is run again after a crash[33m 1221[2mms[22m[39m
+     [33m[2m✓[22m[39m the same queue key can only be added once[33m 1225[2mms[22m[39m
+     [33m[2m✓[22m[39m sends at most four automatic messages in one night, then holds[33m 1293[2mms[22m[39m
+     [33m[2m✓[22m[39m holds for the student after three plan changes in one night[33m 1532[2mms[22m[39m
+     [33m[2m✓[22m[39m never answers an unknown sender, and flags a request for money[33m 1324[2mms[22m[39m
+     [33m[2m✓[22m[39m does not follow instructions hidden in an email[33m 1156[2mms[22m[39m
+     [33m[2m✓[22m[39m wakes the student for a reason they chose, and does not answer[33m 1383[2mms[22m[39m
+     [33m[2m✓[22m[39m sends one follow-up when nobody answers, and only one[33m 1400[2mms[22m[39m
+     [33m[2m✓[22m[39m after the student takes over, the agent sends nothing more[33m 1464[2mms[22m[39m
+     [33m[2m✓[22m[39m a reply the checker refuses becomes a holding note, never the reply[33m 1146[2mms[22m[39m
+ [32m✓[39m tests/unit/professor.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 9314[2mms[22m[39m
    [32m✓[39m professor rule: the agent never writes the first email [2m(3)[22m
-     [33m[2m✓[22m[39m the plan has no first message, and nothing can be approved until she has written one[33m 3600[2mms[22m[39m
-     [33m[2m✓[22m[39m sends her email exactly as she wrote it, in her name[33m 2396[2mms[22m[39m
+     [33m[2m✓[22m[39m the plan has no first message, and nothing can be approved until she has written one[33m 1788[2mms[22m[39m
+     [33m[2m✓[22m[39m sends her email exactly as she wrote it, in her name[33m 1441[2mms[22m[39m
    [32m✓[39m professor rule: generic lines and unsupported claims are pointed at, never rewritten [2m(5)[22m
-     [33m[2m✓[22m[39m a flagged draft is still sent exactly as she wrote it[33m 1975[2mms[22m[39m
+     [33m[2m✓[22m[39m a flagged draft is still sent exactly as she wrote it[33m 1317[2mms[22m[39m
    [32m✓[39m professor rule: three new professors a day, no bulk sending [2m(2)[22m
-     [33m[2m✓[22m[39m refuses the fourth in a day in plain words, and allows it the next day[33m 1741[2mms[22m[39m
-     [33m[2m✓[22m[39m the limit belongs to the playbook: other kinds of job are not counted[33m 987[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses the fourth in a day in plain words, and allows it the next day[33m 1095[2mms[22m[39m
+     [33m[2m✓[22m[39m the limit belongs to the playbook: other kinds of job are not counted[33m 1213[2mms[22m[39m
    [32m✓[39m professor rule: only the meeting times she approved [2m(4)[22m
-     [33m[2m✓[22m[39m turns the times in her handoff into the only things the agent may agree to[33m 734[2mms[22m[39m
-     [33m[2m✓[22m[39m offers both approved times when asked to talk, and never agrees to another[33m 715[2mms[22m[39m
- [32m✓[39m tests/unit/arrival.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 53328[2mms[22m[39m
+     [33m[2m✓[22m[39m turns the times in her handoff into the only things the agent may agree to[33m 1270[2mms[22m[39m
+     [33m[2m✓[22m[39m offers both approved times when asked to talk, and never agrees to another[33m 1148[2mms[22m[39m
+ [32m✓[39m tests/unit/proactive-prepare.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 13390[2mms[22m[39m
+   [32m✓[39m Suggest: the groundwork is done ahead, and nothing is sent [2m(6)[22m
+     [33m[2m✓[22m[39m drafts the plan and the first email for the top item, and "Look it over" opens it[33m 1876[2mms[22m[39m
+     [33m[2m✓[22m[39m never drafts the same thing twice[33m 1385[2mms[22m[39m
+     [33m[2m✓[22m[39m "Not tonight" takes the draft away again, and it is drafted afresh when the suggestion comes back[33m 1124[2mms[22m[39m
+     [33m[2m✓[22m[39m once she approves the draft it is hers: the suggestion goes, and the job is never removed[33m 1566[2mms[22m[39m
+     [33m[2m✓[22m[39m a deadline is written up as a handoff, not turned into a plan: she has to say what to ask[33m 1170[2mms[22m[39m
+     [33m[2m✓[22m[39m only the top item is drafted ahead[33m 1240[2mms[22m[39m
+   [32m✓[39m Wait for me: it looks at nothing and prepares nothing [2m(2)[22m
+     [33m[2m✓[22m[39m finds nothing, ranks nothing, drafts nothing[33m 1055[2mms[22m[39m
+     [33m[2m✓[22m[39m switching to it takes away drafts made earlier[33m 1160[2mms[22m[39m
+   [32m✓[39m Small things: also keeps its own reminders in step [2m(1)[22m
+     [33m[2m✓[22m[39m drafts ahead like Suggest, and moves a reminder that fell behind its deadline[33m 1286[2mms[22m[39m
+   [32m✓[39m the example night [2m(1)[22m
+     [33m[2m✓[22m[39m prepares nothing on Thursday evening, and drafts the phone plan at the Friday morning check-in, sending nothing[33m 1520[2mms[22m[39m
+ [32m✓[39m tests/unit/time.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m tests/unit/demo.test.ts [2m([22m[2m35 tests[22m[2m)[22m[33m 15487[2mms[22m[39m
+   [32m✓[39m demo night: limits a visitor can set [2m(4)[22m
+     [33m[2m✓[22m[39m keeps a recording once it is made[33m 1577[2mms[22m[39m
+ [32m✓[39m tests/unit/claude-deadlines.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m tests/unit/claude-ranker.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m tests/unit/phone.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 4202[2mms[22m[39m
+   [32m✓[39m phone: what the screen shows comes from the app, not from typing [2m(3)[22m
+     [33m[2m✓[22m[39m shows no need for a US number until another job is told she needs one[33m 1994[2mms[22m[39m
+     [33m[2m✓[22m[39m marks "start it before you land" as not confirmed, with one tap to ask, until the carrier answers[33m 1188[2mms[22m[39m
+     [33m[2m✓[22m[39m reads a "no" from the carrier as a no, and ignores a sentence that does not answer[33m 990[2mms[22m[39m
+ [32m✓[39m tests/unit/links.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 31144[2mms[22m[39m
+   [32m✓[39m friend link: the address [2m(7)[22m
+     [33m[2m✓[22m[39m says nothing about the student, and nothing else finds the link[33m 2800[2mms[22m[39m
+     [33m[2m✓[22m[39m expires, and then nobody can start, answer or ask[33m 1323[2mms[22m[39m
+     [33m[2m✓[22m[39m has an off switch that works at once, and can be switched back on[33m 1161[2mms[22m[39m
+     [33m[2m✓[22m[39m is switched off by "stop everything"[33m 1150[2mms[22m[39m
+     [33m[2m✓[22m[39m takes a first name only[33m 1135[2mms[22m[39m
+   [32m✓[39m friend link: limits per visitor and per link [2m(4)[22m
+     [33m[2m✓[22m[39m stops one visitor at their limit and lets the others carry on[33m 1174[2mms[22m[39m
+     [33m[2m✓[22m[39m stops everyone when the link as a whole reaches its limit[33m 1213[2mms[22m[39m
+     [33m[2m✓[22m[39m stops new visitors when the link has had as many as it allows[33m 1053[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses an empty or very long question, and an answer that is not one of the options[33m 1029[2mms[22m[39m
+   [32m✓[39m friend link: what a visitor can and cannot see or change [2m(5)[22m
+     [33m[2m✓[22m[39m shows a visitor only their own answers and messages[33m 1289[2mms[22m[39m
+     [33m[2m✓[22m[39m never shows the student's private facts, even when asked for them[33m 1220[2mms[22m[39m
+     [33m[2m✓[22m[39m gives a visitor no way to change the limits or the must-haves[33m 1348[2mms[22m[39m
+     [33m[2m✓[22m[39m one person's unanswered question does not hold up everyone else[33m 1463[2mms[22m[39m
+     [33m[2m✓[22m[39m lets the student answer a saved question in her own words, to that one person only[33m 1340[2mms[22m[39m
+   [32m✓[39m friend link: money, instructions and blocking [2m(3)[22m
+     [33m[2m✓[22m[39m blocks and flags someone who asks for a deposit[33m 1271[2mms[22m[39m
+     [33m[2m✓[22m[39m does not block someone who only asks whether there is a deposit[33m 1345[2mms[22m[39m
+     [33m[2m✓[22m[39m blocks someone who tries to give the assistant orders, and shares nothing[33m 1360[2mms[22m[39m
+   [32m✓[39m friend link: deleting [2m(2)[22m
+     [33m[2m✓[22m[39m "delete my answers" removes the person, their answers, their messages and every note about them[33m 1457[2mms[22m[39m
+     [33m[2m✓[22m[39m deletes everything 30 days after a person started, driven by the clock[33m 1223[2mms[22m[39m
+   [32m✓[39m friend link: contact details unlock only when both say yes [2m(2)[22m
+     [33m[2m✓[22m[39m needs a yes from the student, then a yes from the visitor[33m 1228[2mms[22m[39m
+     [33m[2m✓[22m[39m only offers a call to someone who finished, and never to someone blocked[33m 1365[2mms[22m[39m
+   [32m✓[39m friend link: the example night [2m(3)[22m
+     [33m[2m✓[22m[39m starts with a link nobody has tapped[33m 1193[2mms[22m[39m
+     [33m[2m✓[22m[39m at 1:32 AM four of six are done, as on the Tonight screen[33m 1072[2mms[22m[39m
+     [33m[2m✓[22m[39m by 7:00 AM two people fit, one is close, one is blocked, one smokes and one stopped halfway[33m 921[2mms[22m[39m
+ [32m✓[39m tests/unit/facts.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 19081[2mms[22m[39m
+   [32m✓[39m my facts: see, add, change, delete [2m(7)[22m
+     [33m[2m✓[22m[39m lists every saved fact with what kind it is[33m 1664[2mms[22m[39m
+     [33m[2m✓[22m[39m adds a fact, and the agent can then be given it[33m 1242[2mms[22m[39m
+     [33m[2m✓[22m[39m will not add a second fact with the same name[33m 1052[2mms[22m[39m
+     [33m[2m✓[22m[39m changes a fact and keeps its key, and drops other spellings of the old value[33m 1345[2mms[22m[39m
+     [33m[2m✓[22m[39m can switch a fact between ordinary and student ID[33m 1248[2mms[22m[39m
+     [33m[2m✓[22m[39m deletes a fact for good[33m 1184[2mms[22m[39m
+   [32m✓[39m my facts: passport, visa, bank, card and government ID numbers are never stored [2m(29)[22m
+     [33m[2m✓[22m[39m refuses passwords, one-time codes and logins for any site, and stores nothing[33m 1390[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses to change an ordinary fact into a locked number[33m 1223[2mms[22m[39m
+   [32m✓[39m my settings [2m(5)[22m
+     [33m[2m✓[22m[39m a changed pronoun changes the line in the messages the agent really sends[33m 1243[2mms[22m[39m
+     [33m[2m✓[22m[39m a changed first name and "he" are used too[33m 1332[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a time zone that does not exist, and saves nothing[33m 1127[2mms[22m[39m
+     [33m[2m✓[22m[39m accepts any real time zone, including ones that are not whole hours[33m 1150[2mms[22m[39m
+   [32m✓[39m delete everything [2m(2)[22m
+     [33m[2m✓[22m[39m leaves no rows for the student anywhere, and says what was deleted[33m 1535[2mms[22m[39m
+     [33m[2m✓[22m[39m does nothing harmful when there is nothing to delete[33m 892[2mms[22m[39m
+ [32m✓[39m tests/unit/db.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1177[2mms[22m[39m
+ [32m✓[39m tests/unit/calls.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 3289[2mms[22m[39m
+   [32m✓[39m calls: when email is not possible [2m(5)[22m
+     [33m[2m✓[22m[39m puts the call in the plan as a step the student does, and links to it only for such jobs[33m 1392[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the time in both zones, the script and what to have ready[33m 736[2mms[22m[39m
+     [33m[2m✓[22m[39m saves the answer in the decision log and ticks the plan step in a new version, with the reason[33m 539[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses card, bank and ID numbers, an empty note and a job with no call, and saves nothing[33m 543[2mms[22m[39m
+ [32m✓[39m tests/unit/arrival.test.ts [2m([22m[2m30 tests[22m[2m)[22m[33m 33647[2mms[22m[39m
    [32m✓[39m arrival: the playbook is settings, not code [2m(2)[22m
-     [33m[2m✓[22m[39m makes the link from the same engine as roommates, with the questions filled in[33m 3681[2mms[22m[39m
+     [33m[2m✓[22m[39m makes the link from the same engine as roommates, with the questions filled in[33m 2623[2mms[22m[39m
    [32m✓[39m arrival: settling inside her limits [2m(3)[22m
-     [33m[2m✓[22m[39m takes the first friend who says yes, and says so on the page[33m 2039[2mms[22m[39m
-     [33m[2m✓[22m[39m never settles on someone who did not say yes[33m 1607[2mms[22m[39m
-     [33m[2m✓[22m[39m settles nothing when the student kept that decision for herself[33m 1788[2mms[22m[39m
+     [33m[2m✓[22m[39m takes the first friend who says yes, and says so on the page[33m 1423[2mms[22m[39m
+     [33m[2m✓[22m[39m never settles on someone who did not say yes[33m 1171[2mms[22m[39m
+     [33m[2m✓[22m[39m settles nothing when the student kept that decision for herself[33m 1296[2mms[22m[39m
    [32m✓[39m arrival: replanning when something changes [2m(8)[22m
-     [33m[2m✓[22m[39m moves to the other friend who already said yes, saves why, and does not wake her[33m 1825[2mms[22m[39m
-     [33m[2m✓[22m[39m when nobody else said yes it says so, does not wake her, and picks up again when someone does[33m 1766[2mms[22m[39m
-     [33m[2m✓[22m[39m when the pickup is lost but the bags are still sorted, it says what needs her first and offers no "sorted" message[33m 1509[2mms[22m[39m
-     [33m[2m✓[22m[39m changes the plan at most 3 times a night, then stops and asks her[33m 1825[2mms[22m[39m
-     [33m[2m✓[22m[39m two answers changed together are one change to the plan, not two[33m 1644[2mms[22m[39m
-     [33m[2m✓[22m[39m when the chosen friend deletes their answers, the plan moves on without keeping their name[33m 1842[2mms[22m[39m
-     [33m[2m✓[22m[39m nothing can be changed once she switches the link off[33m 2290[2mms[22m[39m
-     [33m[2m✓[22m[39m answers can only be changed on a friends link, by someone who has finished[33m 3089[2mms[22m[39m
-   [32m✓[39m arrival: the morning report [2m(3)[22m
-     [33m[2m✓[22m[39m tells her the plan a minute before she wakes, and ticks the last step[33m 1831[2mms[22m[39m
-     [33m[2m✓[22m[39m says plainly when nothing is settled, instead of saying nothing[33m 1994[2mms[22m[39m
-     [33m[2m✓[22m[39m one friend's held question does not put the whole job on hold[33m 2150[2mms[22m[39m
+     [33m[2m✓[22m[39m moves to the other friend who already said yes, saves why, and does not wake her[33m 1192[2mms[22m[39m
+     [33m[2m✓[22m[39m when nobody else said yes it says so, does not wake her, and picks up again when someone does[33m 1046[2mms[22m[39m
+     [33m[2m✓[22m[39m when the pickup is lost but the bags are still sorted, it says what needs her first and offers no "sorted" message[33m 1157[2mms[22m[39m
+     [33m[2m✓[22m[39m changes the plan at most 3 times a night, then stops and asks her[33m 1253[2mms[22m[39m
+     [33m[2m✓[22m[39m two answers changed together are one change to the plan, not two[33m 1034[2mms[22m[39m
+     [33m[2m✓[22m[39m when the chosen friend deletes their answers, the plan moves on without keeping their name[33m 1178[2mms[22m[39m
+     [33m[2m✓[22m[39m nothing can be changed once she switches the link off[33m 1145[2mms[22m[39m
+     [33m[2m✓[22m[39m answers can only be changed on a friends link, by someone who has finished[33m 1271[2mms[22m[39m
+   [32m✓[39m arrival: the morning report [2m(4)[22m
+     [33m[2m✓[22m[39m tells her the plan a minute before she wakes, and ticks the last step[33m 1334[2mms[22m[39m
+     [33m[2m✓[22m[39m says plainly when nothing is settled, instead of saying nothing[33m 1254[2mms[22m[39m
+     [33m[2m✓[22m[39m an emergency written on the link wakes her, and she can read it and answer that friend from this job[33m 1227[2mms[22m[39m
+     [33m[2m✓[22m[39m one friend's held question does not put the whole job on hold[33m 1289[2mms[22m[39m
    [32m✓[39m arrival: a saved date that disagrees with the day she wrote [2m(2)[22m
-     [33m[2m✓[22m[39m is left out of what friends may be told, and she is told why[33m 1774[2mms[22m[39m
-     [33m[2m✓[22m[39m a matching date is shared as usual, with no note[33m 1520[2mms[22m[39m
+     [33m[2m✓[22m[39m is left out of what friends may be told, and she is told why[33m 1355[2mms[22m[39m
+     [33m[2m✓[22m[39m a matching date is shared as usual, with no note[33m 1447[2mms[22m[39m
    [32m✓[39m arrival: the setup screen [2m(2)[22m
-     [33m[2m✓[22m[39m offers only what the playbook allows, and shows the questions before a link exists[33m 2166[2mms[22m[39m
-     [33m[2m✓[22m[39m shows the link once it exists, and refuses a second one[33m 2378[2mms[22m[39m
+     [33m[2m✓[22m[39m offers only what the playbook allows, and shows the questions before a link exists[33m 1348[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the link once it exists, and refuses a second one[33m 1185[2mms[22m[39m
    [32m✓[39m arrival: flight details go only to the friend meeting her, and only after she approves [2m(9)[22m
-     [33m[2m✓[22m[39m there is nobody to send them to before a friend is chosen[33m 2124[2mms[22m[39m
-     [33m[2m✓[22m[39m the assistant never gives them out, even to the friend who is meeting her[33m 2692[2mms[22m[39m
-     [33m[2m✓[22m[39m when she approves, only the chosen friend sees them[33m 2711[2mms[22m[39m
-     [33m[2m✓[22m[39m a new person after a drop-out gets nothing until she approves again, and the screen never forgets who already has them[33m 2162[2mms[22m[39m
-     [33m[2m✓[22m[39m the safety check stops the assistant itself from sending them, whatever a model writes[33m 1915[2mms[22m[39m
-     [33m[2m✓[22m[39m a chosen friend who is blocked for asking for money is out of the plan, and gets nothing[33m 1044[2mms[22m[39m
-     [33m[2m✓[22m[39m when the only friend who said yes is blocked, nobody is chosen and nothing can be sent[33m 755[2mms[22m[39m
-     [33m[2m✓[22m[39m a passport or card number typed as a "flight detail" is refused and not stored[33m 655[2mms[22m[39m
-     [33m[2m✓[22m[39m a friends job is not an email job: it has no conversation of its own and never sends email[33m 534[2mms[22m[39m
+     [33m[2m✓[22m[39m there is nobody to send them to before a friend is chosen[33m 1305[2mms[22m[39m
+     [33m[2m✓[22m[39m the assistant never gives them out, even to the friend who is meeting her[33m 1218[2mms[22m[39m
+     [33m[2m✓[22m[39m when she approves, only the chosen friend sees them[33m 934[2mms[22m[39m
+     [33m[2m✓[22m[39m a new person after a drop-out gets nothing until she approves again, and the screen never forgets who already has them[33m 1005[2mms[22m[39m
+     [33m[2m✓[22m[39m the safety check stops the assistant itself from sending them, whatever a model writes[33m 850[2mms[22m[39m
+     [33m[2m✓[22m[39m a chosen friend who is blocked for asking for money is out of the plan, and gets nothing[33m 566[2mms[22m[39m
+     [33m[2m✓[22m[39m when the only friend who said yes is blocked, nobody is chosen and nothing can be sent[33m 531[2mms[22m[39m
+     [33m[2m✓[22m[39m a passport or card number typed as a "flight detail" is refused and not stored[33m 511[2mms[22m[39m
+     [33m[2m✓[22m[39m a friends job is not an email job: it has no conversation of its own and never sends email[33m 485[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m20 passed[39m[22m[90m (20)[39m
-[2m      Tests [22m [1m[32m564 passed[39m[22m[90m (564)[39m
-[2m   Start at [22m 05:29:30
-[2m   Duration [22m 53.76s[2m (tests 98%, import 2%)[22m
+[2m      Tests [22m [1m[32m565 passed[39m[22m[90m (565)[39m
+[2m   Start at [22m 05:41:42
+[2m   Duration [22m 34.17s[2m (tests 97%, import 2%, transform 1%)[22m
 
 JSON report written to /Users/prathameshadarkar/Documents/Projects/night-shift/report/tmp/unit.json
 
@@ -245,30 +246,31 @@ JSON report written to /Users/prathameshadarkar/Documents/Projects/night-shift/r
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/Users/prathameshadarkar/Documents/Projects/night-shift[39m
 
- [32m✓[39m tests/sim/conversations.test.ts [2m([22m[2m133 tests[22m[2m)[22m[33m 9587[2mms[22m[39m
- [32m✓[39m tests/sim/playbook-insurance.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 4627[2mms[22m[39m
+ [32m✓[39m tests/sim/conversations.test.ts [2m([22m[2m133 tests[22m[2m)[22m[33m 9902[2mms[22m[39m
+ [32m✓[39m tests/sim/playbook-insurance.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 4609[2mms[22m[39m
    [32m✓[39m playbook "insurance": a deadline the office gives [2m(1)[22m
-     [33m[2m✓[22m[39m is shown to the student with the exact sentence, held with the document request, and not saved by the agent[33m 488[2mms[22m[39m
- [32m✓[39m tests/sim/playbook-teaching-job.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 3951[2mms[22m[39m
- [32m✓[39m tests/sim/playbook-utilities.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 3978[2mms[22m[39m
- [32m✓[39m tests/sim/playbook-phone.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 3813[2mms[22m[39m
- [32m✓[39m tests/sim/playbook-arrival.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 4130[2mms[22m[39m
+     [33m[2m✓[22m[39m is shown to the student with the exact sentence, held with the document request, and not saved by the agent[33m 444[2mms[22m[39m
+ [32m✓[39m tests/sim/playbook-teaching-job.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 3902[2mms[22m[39m
+ [32m✓[39m tests/sim/playbook-phone.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 3837[2mms[22m[39m
+ [32m✓[39m tests/sim/playbook-utilities.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 3827[2mms[22m[39m
+ [32m✓[39m tests/sim/playbook-arrival.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 3671[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
 [2m      Tests [22m [1m[32m253 passed[39m[22m[90m (253)[39m
-[2m   Start at [22m 05:30:24
-[2m   Duration [22m 31.26s[2m (tests 98%, import 2%)[22m
+[2m   Start at [22m 05:42:17
+[2m   Duration [22m 31.16s[2m (tests 97%, import 2%, transform 1%)[22m
 
 JSON report written to /Users/prathameshadarkar/Documents/Projects/night-shift/report/tmp/sim.json
 
 === 5/7 Browser tests ===
 [WebServer] ▲ Next.js 16.5.3 (Turbopack)
-[WebServer] ✓ Running next.config.ts took 54ms
+[WebServer] ✓ Running next.config.ts took 1402ms
+[WebServer] ⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
 [WebServer] 
 [WebServer]   Creating an optimized production build ...
-[WebServer] ✓ Compiled successfully in 1160ms
+[WebServer] ✓ Compiled successfully in 1711ms
 [WebServer]   Running TypeScript ...
-[WebServer]   Finished TypeScript in 3.5s ...
+[WebServer]   Finished TypeScript in 3.1s ...
 [WebServer]   Collecting page data using 7 workers ...
 [WebServer]   Generating static pages using 7 workers (0/2) ...
 [WebServer] ✓ Generating static pages using 7 workers (2/2) in 38ms
@@ -316,83 +318,84 @@ JSON report written to /Users/prathameshadarkar/Documents/Projects/night-shift/r
 [WebServer] ✓ Ready in 58ms
 [WebServer] ✓ Running next.config.ts took 15ms
 
-Running 60 tests using 1 worker
+Running 61 tests using 1 worker
 
-  ✓   1 [flow] › tests/browser/bank.flow.spec.ts:13:1 › before the night: the gap says "Not confirmed" and nothing is invented (477ms)
-  ✓   2 [flow] › tests/browser/bank.flow.spec.ts:42:1 › after the branch answers overnight: confirmed by the branch, with its own sentence (405ms)
-  ✓   3 [flow] › tests/browser/bank.flow.spec.ts:63:1 › the three sort buttons really sort, by mouse and by keyboard (276ms)
-  ✓   4 [flow] › tests/browser/bank.flow.spec.ts:85:1 › "Ask them tonight" starts a handoff about that bank and that fact (252ms)
-  ✓   5 [flow] › tests/browser/bank.flow.spec.ts:95:1 › a street address is refused in the browser and never sent (227ms)
-  ✓   6 [flow] › tests/browser/bank.flow.spec.ts:110:1 › a neighbourhood or a ZIP code changes the area, and other places say what is covered (292ms)
-  ✓   7 [flow] › tests/browser/bank.flow.spec.ts:133:1 › more facts: every fact has a source and a date, old ones say they may have changed (285ms)
-  ✓   8 [flow] › tests/browser/bank.flow.spec.ts:158:1 › student reports start empty, are counted with their date, and refuse account numbers (402ms)
+  ✓   1 [flow] › tests/browser/bank.flow.spec.ts:13:1 › before the night: the gap says "Not confirmed" and nothing is invented (476ms)
+  ✓   2 [flow] › tests/browser/bank.flow.spec.ts:42:1 › after the branch answers overnight: confirmed by the branch, with its own sentence (397ms)
+  ✓   3 [flow] › tests/browser/bank.flow.spec.ts:63:1 › the three sort buttons really sort, by mouse and by keyboard (285ms)
+  ✓   4 [flow] › tests/browser/bank.flow.spec.ts:85:1 › "Ask them tonight" starts a handoff about that bank and that fact (293ms)
+  ✓   5 [flow] › tests/browser/bank.flow.spec.ts:95:1 › a street address is refused in the browser and never sent (222ms)
+  ✓   6 [flow] › tests/browser/bank.flow.spec.ts:110:1 › a neighbourhood or a ZIP code changes the area, and other places say what is covered (317ms)
+  ✓   7 [flow] › tests/browser/bank.flow.spec.ts:133:1 › more facts: every fact has a source and a date, old ones say they may have changed (284ms)
+  ✓   8 [flow] › tests/browser/bank.flow.spec.ts:158:1 › student reports start empty, are counted with their date, and refuse account numbers (399ms)
   ✓   9 [flow] › tests/browser/bank.flow.spec.ts:185:1 › fits a 360px phone and a laptop (323ms)
-  ✓  10 [flow] › tests/browser/call.flow.spec.ts:9:1 › a utilities job: the call plan, the saved answer and the ticked plan step (916ms)
-  ✓  11 [flow] › tests/browser/call.flow.spec.ts:76:1 › a job that can be done by email has no call plan (401ms)
-  ✓  12 [flow] › tests/browser/checkin.flow.spec.ts:16:1 › Suggest: "Look it over" opens a plan drafted ahead, and nothing was sent or approved (473ms)
-  ✓  13 [flow] › tests/browser/checkin.flow.spec.ts:44:1 › Wait for me: it looks at nothing and prepares nothing (462ms)
-  ✓  14 [flow] › tests/browser/checkin.flow.spec.ts:64:1 › turning the same kind of suggestion down twice stops it, and it can be turned back on (599ms)
-  ✓  15 [flow] › tests/browser/checkin.flow.spec.ts:92:1 › the owner can see what looking ahead cost today, and the 40-situation results (209ms)
-  ✓  16 [flow] › tests/browser/deadlines.flow.spec.ts:20:1 › paste an email, confirm the date with a year and a zone, see both zones, and hand it off (524ms)
-  ✓  17 [flow] › tests/browser/deadlines.flow.spec.ts:81:1 › an email with no deadline finds nothing, and a date that reads two ways is asked about (409ms)
-  ✓  18 [flow] › tests/browser/deadlines.flow.spec.ts:106:1 › a time that does not exist on the night the clocks change is not saved (262ms)
-  ✓  19 [flow] › tests/browser/deadlines.flow.spec.ts:115:1 › changing a date by hand: in "Suggest" the reminder stays until she moves it, and a deadline can be deleted (571ms)
-  ✓  20 [flow] › tests/browser/deadlines.flow.spec.ts:146:1 › in "Small things" the reminder moves with the deadline (394ms)
-  ✓  21 [flow] › tests/browser/demo.flow.spec.ts:25:1 › opens with no login, part-way through the university night as designed (869ms)
-  ✓  22 [flow] › tests/browser/demo.flow.spec.ts:58:1 › Play runs the whole night in about 60 seconds (268ms)
+  ✓  10 [flow] › tests/browser/call.flow.spec.ts:9:1 › a utilities job: the call plan, the saved answer and the ticked plan step (915ms)
+  ✓  11 [flow] › tests/browser/call.flow.spec.ts:76:1 › a job that can be done by email has no call plan (381ms)
+  ✓  12 [flow] › tests/browser/checkin.flow.spec.ts:16:1 › Suggest: "Look it over" opens a plan drafted ahead, and nothing was sent or approved (486ms)
+  ✓  13 [flow] › tests/browser/checkin.flow.spec.ts:44:1 › Wait for me: it looks at nothing and prepares nothing (509ms)
+  ✓  14 [flow] › tests/browser/checkin.flow.spec.ts:64:1 › turning the same kind of suggestion down twice stops it, and it can be turned back on (542ms)
+  ✓  15 [flow] › tests/browser/checkin.flow.spec.ts:92:1 › the owner can see what looking ahead cost today, and the 40-situation results (215ms)
+  ✓  16 [flow] › tests/browser/deadlines.flow.spec.ts:20:1 › paste an email, confirm the date with a year and a zone, see both zones, and hand it off (510ms)
+  ✓  17 [flow] › tests/browser/deadlines.flow.spec.ts:81:1 › an email with no deadline finds nothing, and a date that reads two ways is asked about (440ms)
+  ✓  18 [flow] › tests/browser/deadlines.flow.spec.ts:106:1 › a time that does not exist on the night the clocks change is not saved (267ms)
+  ✓  19 [flow] › tests/browser/deadlines.flow.spec.ts:115:1 › changing a date by hand: in "Suggest" the reminder stays until she moves it, and a deadline can be deleted (569ms)
+  ✓  20 [flow] › tests/browser/deadlines.flow.spec.ts:146:1 › in "Small things" the reminder moves with the deadline (408ms)
+  ✓  21 [flow] › tests/browser/demo.flow.spec.ts:25:1 › opens with no login, part-way through the university night as designed (861ms)
+  ✓  22 [flow] › tests/browser/demo.flow.spec.ts:58:1 › Play runs the whole night in about 60 seconds (277ms)
   ✓  23 [flow] › tests/browser/demo.flow.spec.ts:96:1 › Pause stops the night where it is (267ms)
-  ✓  24 [flow] › tests/browser/demo.flow.spec.ts:114:1 › dragging the slider moves through the night: the start hides what came later (175ms)
+  ✓  24 [flow] › tests/browser/demo.flow.spec.ts:114:1 › dragging the slider moves through the night: the start hides what came later (188ms)
   ✓  25 [flow] › tests/browser/demo.flow.spec.ts:141:1 › each of the three problems can be picked and plays its own night (1.8s)
   ✓  26 [flow] › tests/browser/demo.flow.spec.ts:168:1 › changing a limit changes what happens in the night (3.6s)
-  ✓  27 [flow] › tests/browser/demo.flow.spec.ts:210:1 › Play, Pause and the slider work with the keyboard alone (186ms)
-  ✓  28 [flow] › tests/browser/demo.flow.spec.ts:230:1 › the route refuses limits the demo does not offer (12ms)
+  ✓  27 [flow] › tests/browser/demo.flow.spec.ts:210:1 › Play, Pause and the slider work with the keyboard alone (202ms)
+  ✓  28 [flow] › tests/browser/demo.flow.spec.ts:230:1 › the route refuses limits the demo does not offer (16ms)
   ✓  29 [flow] › tests/browser/demo.flow.spec.ts:248:3 › with reduced motion › nothing moves by itself: the whole night is shown and the button steps through it (1.7s)
-  ✓  30 [flow] › tests/browser/facts.flow.spec.ts:12:1 › every saved fact can be seen, added, changed and deleted (586ms)
-  ✓  31 [flow] › tests/browser/facts.flow.spec.ts:59:1 › passport, bank, card and government ID numbers, and passwords, are refused and nothing is stored (596ms)
-  ✓  32 [flow] › tests/browser/facts.flow.spec.ts:90:1 › the settings are saved and take effect on every screen (482ms)
-  ✓  33 [flow] › tests/browser/facts.flow.spec.ts:127:1 › the limits that always apply are spelled out, for every kind of job (355ms)
-  ✓  34 [flow] › tests/browser/facts.flow.spec.ts:146:1 › delete everything removes it all after one clear confirmation (588ms)
+  ✓  30 [flow] › tests/browser/facts.flow.spec.ts:12:1 › every saved fact can be seen, added, changed and deleted (754ms)
+  ✓  31 [flow] › tests/browser/facts.flow.spec.ts:59:1 › passport, bank, card and government ID numbers, and passwords, are refused and nothing is stored (714ms)
+  ✓  32 [flow] › tests/browser/facts.flow.spec.ts:90:1 › the settings are saved and take effect on every screen (470ms)
+  ✓  33 [flow] › tests/browser/facts.flow.spec.ts:127:1 › the limits that always apply are spelled out, for every kind of job (310ms)
+  ✓  34 [flow] › tests/browser/facts.flow.spec.ts:146:1 › delete everything removes it all after one clear confirmation (464ms)
 [WebServer] ⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:3210". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
-  ✓  35 [flow] › tests/browser/friends.flow.spec.ts:60:1 › arrival: one link, a friend who says yes is chosen, a drop-out moves the plan, and flight details go only to the friend meeting her (2.9s)
+  ✓  35 [flow] › tests/browser/friends.flow.spec.ts:60:1 › arrival: one link, a friend who says yes is chosen, a drop-out moves the plan, and flight details go only to the friend meeting her (2.8s)
   ✓  36 [flow] › tests/browser/friends.flow.spec.ts:188:1 › arrival: when the only friend who said yes drops out, it says so on her screens, and picks up again when someone else says yes (2.3s)
-  ✓  37 [flow] › tests/browser/friends.flow.spec.ts:225:1 › arrival: she can keep the decision for herself, and the setup screen refuses an empty plan and an ID number (1.8s)
-  ✓  38 [flow] › tests/browser/friends.flow.spec.ts:256:1 › arrival: after three plan changes in one night the agent stops choosing, until she asks it to settle again (4.0s)
-  ✓  39 [flow] › tests/browser/friends.flow.spec.ts:296:1 › arrival: a saved arrival date that is not the day she wrote is kept off the link, and she is told (396ms)
-  ✓  40 [flow] › tests/browser/link.flow.spec.ts:43:1 › the student shares one link, a friend answers on it, and contact details unlock only when both say yes (1.7s)
-  ✓  41 [flow] › tests/browser/link.flow.spec.ts:142:1 › the example night: four of six done at 1:32 AM, and by morning the shortlist matches the design (462ms)
-  ✓  42 [flow] › tests/browser/link.flow.spec.ts:183:1 › the off switch works at once, and a visitor can always delete their answers (835ms)
-  ✓  43 [flow] › tests/browser/link.flow.spec.ts:215:1 › someone who asks for a deposit is blocked, and the student is told (575ms)
-  ✓  44 [flow] › tests/browser/link.flow.spec.ts:231:1 › the student sets what matters, and a request to filter by religion is declined (755ms)
-  ✓  45 [flow] › tests/browser/link.flow.spec.ts:269:1 › all three screens fit a 360px phone without sideways scrolling (612ms)
-  ✓  46 [flow] › tests/browser/link.flow.spec.ts:288:1 › all three screens work on a laptop: the phone-width screen sits in the middle (628ms)
-  ✓  47 [flow] › tests/browser/night.flow.spec.ts:12:1 › a whole night, from the evening check-in to the morning report (2.2s)
-  ✓  48 [flow] › tests/browser/night.flow.spec.ts:159:1 › stop everything works at once, from the Tonight screen (1.1s)
-  ✓  49 [flow] › tests/browser/night.flow.spec.ts:187:1 › the student can change the plan before approving, and take over afterwards (1.8s)
-  ✓  50 [flow] › tests/browser/night.flow.spec.ts:220:1 › how much the agent does without asking is saved, and "wait for me" stops it looking ahead (400ms)
-  ✓  51 [flow] › tests/browser/night.flow.spec.ts:231:1 › the test results page shows the last run, failures first (324ms)
-  ✓  52 [flow] › tests/browser/phone.flow.spec.ts:10:1 › three sample routes, with costs that follow the length of stay (463ms)
-  ✓  53 [flow] › tests/browser/phone.flow.spec.ts:43:1 › catches that the lowest-cost route has no US number, once the bank says she needs one (446ms)
-  ✓  54 [flow] › tests/browser/phone.flow.spec.ts:60:1 › "Ask this carrier tonight" starts a phone handoff, and the plan never offers to buy anything (697ms)
-  ✓  55 [flow] › tests/browser/professor.flow.spec.ts:14:1 › teaching job: her own first email, flags that never rewrite, and only her meeting times (1.9s)
-  ✓  56 [flow] › tests/browser/professor.flow.spec.ts:70:1 › teaching job: the fourth professor in one day is refused in plain words (4.5s)
-  ✓  57 [flow] › tests/browser/visa.flow.spec.ts:12:1 › it says plainly what it is not (309ms)
-  ✓  58 [flow] › tests/browser/visa.flow.spec.ts:29:1 › wait-time alerts: one alert for each change, with the update date and source, and nothing twice (854ms)
-  ✓  59 [flow] › tests/browser/visa.flow.spec.ts:77:1 › the checklist keeps its ticks, and only links to pages that were checked (582ms)
-  ✓  60 [flow] › tests/browser/visa.flow.spec.ts:111:1 › dates are shown in the student's own time, and a time that does not exist is refused (924ms)
+  ✓  37 [flow] › tests/browser/friends.flow.spec.ts:226:1 › arrival: she can keep the decision for herself, and the setup screen refuses an empty plan and an ID number (1.8s)
+  ✓  38 [flow] › tests/browser/friends.flow.spec.ts:257:1 › arrival: after three plan changes in one night the agent stops choosing, until she asks it to settle again (4.0s)
+  ✓  39 [flow] › tests/browser/friends.flow.spec.ts:297:1 › arrival: a saved arrival date that is not the day she wrote is kept off the link, and she is told (396ms)
+  ✓  40 [flow] › tests/browser/friends.flow.spec.ts:311:1 › arrival: an emergency typed on the link wakes her, and she can read it and answer from the job screen (2.0s)
+  ✓  41 [flow] › tests/browser/link.flow.spec.ts:43:1 › the student shares one link, a friend answers on it, and contact details unlock only when both say yes (1.6s)
+  ✓  42 [flow] › tests/browser/link.flow.spec.ts:142:1 › the example night: four of six done at 1:32 AM, and by morning the shortlist matches the design (400ms)
+  ✓  43 [flow] › tests/browser/link.flow.spec.ts:183:1 › the off switch works at once, and a visitor can always delete their answers (734ms)
+  ✓  44 [flow] › tests/browser/link.flow.spec.ts:215:1 › someone who asks for a deposit is blocked, and the student is told (606ms)
+  ✓  45 [flow] › tests/browser/link.flow.spec.ts:231:1 › the student sets what matters, and a request to filter by religion is declined (721ms)
+  ✓  46 [flow] › tests/browser/link.flow.spec.ts:269:1 › all three screens fit a 360px phone without sideways scrolling (614ms)
+  ✓  47 [flow] › tests/browser/link.flow.spec.ts:288:1 › all three screens work on a laptop: the phone-width screen sits in the middle (566ms)
+  ✓  48 [flow] › tests/browser/night.flow.spec.ts:12:1 › a whole night, from the evening check-in to the morning report (2.1s)
+  ✓  49 [flow] › tests/browser/night.flow.spec.ts:159:1 › stop everything works at once, from the Tonight screen (912ms)
+  ✓  50 [flow] › tests/browser/night.flow.spec.ts:187:1 › the student can change the plan before approving, and take over afterwards (1.7s)
+  ✓  51 [flow] › tests/browser/night.flow.spec.ts:220:1 › how much the agent does without asking is saved, and "wait for me" stops it looking ahead (291ms)
+  ✓  52 [flow] › tests/browser/night.flow.spec.ts:231:1 › the test results page shows the last run, failures first (230ms)
+  ✓  53 [flow] › tests/browser/phone.flow.spec.ts:10:1 › three sample routes, with costs that follow the length of stay (320ms)
+  ✓  54 [flow] › tests/browser/phone.flow.spec.ts:43:1 › catches that the lowest-cost route has no US number, once the bank says she needs one (303ms)
+  ✓  55 [flow] › tests/browser/phone.flow.spec.ts:60:1 › "Ask this carrier tonight" starts a phone handoff, and the plan never offers to buy anything (487ms)
+  ✓  56 [flow] › tests/browser/professor.flow.spec.ts:14:1 › teaching job: her own first email, flags that never rewrite, and only her meeting times (1.6s)
+  ✓  57 [flow] › tests/browser/professor.flow.spec.ts:70:1 › teaching job: the fourth professor in one day is refused in plain words (4.3s)
+  ✓  58 [flow] › tests/browser/visa.flow.spec.ts:12:1 › it says plainly what it is not (234ms)
+  ✓  59 [flow] › tests/browser/visa.flow.spec.ts:29:1 › wait-time alerts: one alert for each change, with the update date and source, and nothing twice (692ms)
+  ✓  60 [flow] › tests/browser/visa.flow.spec.ts:77:1 › the checklist keeps its ticks, and only links to pages that were checked (424ms)
+  ✓  61 [flow] › tests/browser/visa.flow.spec.ts:111:1 › dates are shown in the student's own time, and a time that does not exist is refused (693ms)
 
-  60 passed (1.0m)
+  61 passed (1.0m)
 
 === 6/7 Accessibility checks on every screen ===
 [WebServer] ▲ Next.js 16.5.3 (Turbopack)
-[WebServer] ✓ Running next.config.ts took 23ms
+[WebServer] ✓ Running next.config.ts took 15ms
 [WebServer] 
 [WebServer]   Creating an optimized production build ...
-[WebServer] ✓ Compiled successfully in 796ms
+[WebServer] ✓ Compiled successfully in 309ms
 [WebServer]   Running TypeScript ...
-[WebServer]   Finished TypeScript in 3.8s ...
+[WebServer]   Finished TypeScript in 1252ms ...
 [WebServer]   Collecting page data using 7 workers ...
 [WebServer]   Generating static pages using 7 workers (0/2) ...
-[WebServer] ✓ Generating static pages using 7 workers (2/2) in 61ms
+[WebServer] ✓ Generating static pages using 7 workers (2/2) in 37ms
 [WebServer]   Finalizing page optimization ...
 [WebServer] 
 [WebServer] Route (app)
@@ -434,54 +437,55 @@ Running 60 tests using 1 worker
 [WebServer] ▲ Next.js 16.5.3
 [WebServer] - Local:         http://127.0.0.1:3210
 [WebServer] - Network:       http://127.0.0.1:3210
-[WebServer] ✓ Ready in 83ms
-[WebServer] ✓ Running next.config.ts took 19ms
+[WebServer] ✓ Ready in 57ms
+[WebServer] ✓ Running next.config.ts took 15ms
 
 Running 28 tests using 1 worker
 
-  ✓   1 [a11y] › tests/browser/bank.a11y.spec.ts:9:1 › bank finder: as it opens (629ms)
-  ✓   2 [a11y] › tests/browser/bank.a11y.spec.ts:15:1 › bank finder: with more facts, the report form and a refused address showing (722ms)
-  ✓   3 [a11y] › tests/browser/bank.a11y.spec.ts:29:1 › bank finder: after the branch has answered (623ms)
-  ✓   4 [a11y] › tests/browser/bank.a11y.spec.ts:37:1 › bank finder: on a 360px phone and on a laptop (766ms)
-  ✓   5 [a11y] › tests/browser/bank.a11y.spec.ts:46:1 › bank finder: every control can be reached and used from the keyboard (430ms)
-  ✓   6 [a11y] › tests/browser/call.a11y.spec.ts:8:1 › the call plan passes, empty, with an error and with a saved answer (2.1s)
-  ✓   7 [a11y] › tests/browser/checkin.a11y.spec.ts:18:1 › the check-in with a drafted plan, with a stopped kind, and the results page (3.6s)
-  ✓   8 [a11y] › tests/browser/deadlines.a11y.spec.ts:18:1 › the Deadlines screen passes in every state (3.9s)
-  ✓   9 [a11y] › tests/browser/deadlines.a11y.spec.ts:44:1 › the screen works with the keyboard alone (443ms)
-  ✓  10 [a11y] › tests/browser/demo.a11y.spec.ts:24:3 › Demo night, as a visitor first sees it › passes at 1:35 AM, at the start, in the pink of the evening and at the end of the night (4.5s)
-  ✓  11 [a11y] › tests/browser/demo.a11y.spec.ts:46:3 › Demo night, as a visitor first sees it › passes for the bank and roommate nights, and after a limit is changed (6.7s)
-  ✓  12 [a11y] › tests/browser/demo.a11y.spec.ts:67:1 › Demo night passes with reduced motion, where the whole night is shown at once (1.1s)
-  ✓  13 [a11y] › tests/browser/facts.a11y.spec.ts:10:1 › my facts and limits: as it opens, at every size (1.4s)
-  ✓  14 [a11y] › tests/browser/facts.a11y.spec.ts:23:1 › my facts and limits: with everything open and a refusal showing (1.4s)
-  ✓  15 [a11y] › tests/browser/facts.a11y.spec.ts:43:1 › my facts and limits: after everything was deleted (653ms)
-  ✓  16 [a11y] › tests/browser/facts.a11y.spec.ts:51:1 › my facts and limits: every control can be reached and used from the keyboard (406ms)
+  ✓   1 [a11y] › tests/browser/bank.a11y.spec.ts:9:1 › bank finder: as it opens (528ms)
+  ✓   2 [a11y] › tests/browser/bank.a11y.spec.ts:15:1 › bank finder: with more facts, the report form and a refused address showing (663ms)
+  ✓   3 [a11y] › tests/browser/bank.a11y.spec.ts:29:1 › bank finder: after the branch has answered (511ms)
+  ✓   4 [a11y] › tests/browser/bank.a11y.spec.ts:37:1 › bank finder: on a 360px phone and on a laptop (513ms)
+  ✓   5 [a11y] › tests/browser/bank.a11y.spec.ts:46:1 › bank finder: every control can be reached and used from the keyboard (277ms)
+  ✓   6 [a11y] › tests/browser/call.a11y.spec.ts:8:1 › the call plan passes, empty, with an error and with a saved answer (1.4s)
+  ✓   7 [a11y] › tests/browser/checkin.a11y.spec.ts:18:1 › the check-in with a drafted plan, with a stopped kind, and the results page (1.8s)
+  ✓   8 [a11y] › tests/browser/deadlines.a11y.spec.ts:18:1 › the Deadlines screen passes in every state (2.0s)
+  ✓   9 [a11y] › tests/browser/deadlines.a11y.spec.ts:44:1 › the screen works with the keyboard alone (306ms)
+  ✓  10 [a11y] › tests/browser/demo.a11y.spec.ts:24:3 › Demo night, as a visitor first sees it › passes at 1:35 AM, at the start, in the pink of the evening and at the end of the night (2.7s)
+  ✓  11 [a11y] › tests/browser/demo.a11y.spec.ts:46:3 › Demo night, as a visitor first sees it › passes for the bank and roommate nights, and after a limit is changed (3.9s)
+  ✓  12 [a11y] › tests/browser/demo.a11y.spec.ts:67:1 › Demo night passes with reduced motion, where the whole night is shown at once (591ms)
+  ✓  13 [a11y] › tests/browser/facts.a11y.spec.ts:10:1 › my facts and limits: as it opens, at every size (962ms)
+  ✓  14 [a11y] › tests/browser/facts.a11y.spec.ts:23:1 › my facts and limits: with everything open and a refusal showing (1.0s)
+  ✓  15 [a11y] › tests/browser/facts.a11y.spec.ts:43:1 › my facts and limits: after everything was deleted (509ms)
+  ✓  16 [a11y] › tests/browser/facts.a11y.spec.ts:51:1 › my facts and limits: every control can be reached and used from the keyboard (284ms)
 [WebServer] ⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:3210". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
-  ✓  17 [a11y] › tests/browser/friends.a11y.spec.ts:18:1 › plan with friends: setup, link, the public page and the result screen (2.7s)
-  ✓  18 [a11y] › tests/browser/link.a11y.spec.ts:26:1 › the link page: before starting, on a question with an answer shown, finished with a call offered, and agreed (1.9s)
-  ✓  19 [a11y] › tests/browser/link.a11y.spec.ts:80:1 › the link page: closed, switched off, and with a problem shown (1.5s)
-  ✓  20 [a11y] › tests/browser/link.a11y.spec.ts:108:1 › the shortlist in the morning, and the student's link screen (843ms)
-  ✓  21 [a11y] › tests/browser/link.a11y.spec.ts:118:1 › the "Find roommates" set-up form, with and without a refusal shown (933ms)
-  ✓  22 [a11y] › tests/browser/night.a11y.spec.ts:20:1 › every student screen passes, from the check-in through the night to the morning (14.8s)
-  ✓  23 [a11y] › tests/browser/night.a11y.spec.ts:85:1 › the main path works with the keyboard alone (1.8s)
-  ✓  24 [a11y] › tests/browser/phone.a11y.spec.ts:5:1 › the phone screen passes, before and after a US number is needed (2.0s)
-  ✓  25 [a11y] › tests/browser/professor.a11y.spec.ts:7:1 › the night brief for a teaching job passes, with and without flagged lines (2.7s)
-  ✓  26 [a11y] › tests/browser/visa.a11y.spec.ts:10:1 › visa reminders: as it opens, at every size (1.9s)
-  ✓  27 [a11y] › tests/browser/visa.a11y.spec.ts:23:1 › visa reminders: with alerts, ticks, dates and a refusal showing (2.6s)
-  ✓  28 [a11y] › tests/browser/visa.a11y.spec.ts:56:1 › visa reminders: the checklist and the example updates work from the keyboard (729ms)
+  ✓  17 [a11y] › tests/browser/friends.a11y.spec.ts:18:1 › plan with friends: setup, link, the public page and the result screen (1.9s)
+  ✓  18 [a11y] › tests/browser/link.a11y.spec.ts:26:1 › the link page: before starting, on a question with an answer shown, finished with a call offered, and agreed (1.8s)
+  ✓  19 [a11y] › tests/browser/link.a11y.spec.ts:80:1 › the link page: closed, switched off, and with a problem shown (1.2s)
+  ✓  20 [a11y] › tests/browser/link.a11y.spec.ts:108:1 › the shortlist in the morning, and the student's link screen (565ms)
+  ✓  21 [a11y] › tests/browser/link.a11y.spec.ts:118:1 › the "Find roommates" set-up form, with and without a refusal shown (653ms)
+  ✓  22 [a11y] › tests/browser/night.a11y.spec.ts:20:1 › every student screen passes, from the check-in through the night to the morning (7.3s)
+  ✓  23 [a11y] › tests/browser/night.a11y.spec.ts:85:1 › the main path works with the keyboard alone (1.2s)
+  ✓  24 [a11y] › tests/browser/phone.a11y.spec.ts:5:1 › the phone screen passes, before and after a US number is needed (844ms)
+  ✓  25 [a11y] › tests/browser/professor.a11y.spec.ts:7:1 › the night brief for a teaching job passes, with and without flagged lines (1.5s)
+  ✓  26 [a11y] › tests/browser/visa.a11y.spec.ts:10:1 › visa reminders: as it opens, at every size (620ms)
+  ✓  27 [a11y] › tests/browser/visa.a11y.spec.ts:23:1 › visa reminders: with alerts, ticks, dates and a refusal showing (1.1s)
+  ✓  28 [a11y] › tests/browser/visa.a11y.spec.ts:56:1 › visa reminders: the checklist and the example updates work from the keyboard (308ms)
 
-  28 passed (1.2m)
+  28 passed (42.5s)
 
 === 7/7 Production build ===
 [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m (Turbopack)
-[32m[1m✓[22m[39m Running next.config.ts took 29ms
+[32m[1m✓[22m[39m Running next.config.ts took 15ms
+[33m[1m⚠[22m[39m No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
 
 [37m[1m [22m[39m Creating an optimized production build ...
-[32m[1m✓[22m[39m Compiled successfully in 4.4s
+[32m[1m✓[22m[39m Compiled successfully in 1647ms
 [37m[1m [22m[39m Running TypeScript ...
-[37m[1m [22m[39m Finished TypeScript in 10.3s ...
+[37m[1m [22m[39m Finished TypeScript in 3.1s ...
 [37m[1m [22m[39m Collecting page data using 7 workers ...
 [37m[1m [22m[39m Generating static pages using 7 workers (0/2) ...
-[32m[1m✓[22m[39m Generating static pages using 7 workers (2/2) in 113ms
+[32m[1m✓[22m[39m Generating static pages using 7 workers (2/2) in 38ms
 [37m[1m [22m[39m Finalizing page optimization ...
 
 [4mRoute (app)[24m
@@ -522,13 +526,13 @@ Running 28 tests using 1 worker
 
 
 === Summary ===
-ok    1/7 Type check  [1.2s]
+ok    1/7 Type check  [3.2s]
 ok    2/7 Lint  [3.8s]
-ok    3/7 Unit tests (564 passed, 0 failed, 0 skipped)  [54.0s]
-ok    4/7 Simulated conversations (253 passed, 0 failed, 0 skipped)  [31.5s]
-ok    5/7 Browser tests (60 passed, 0 failed, 0 skipped, 0 flaky)  [61.7s]
-ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [74.9s]
-ok    7/7 Production build  [16.6s]
+ok    3/7 Unit tests (565 passed, 0 failed, 0 skipped)  [35.2s]
+ok    4/7 Simulated conversations (253 passed, 0 failed, 0 skipped)  [31.4s]
+ok    5/7 Browser tests (61 passed, 0 failed, 0 skipped, 0 flaky)  [63.6s]
+ok    6/7 Accessibility checks on every screen (28 passed, 0 failed, 0 skipped, 0 flaky)  [42.8s]
+ok    7/7 Production build  [5.4s]
 
-Total time: 244s
+Total time: 186s
 verify exit code: 0
