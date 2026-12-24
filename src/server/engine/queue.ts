@@ -4,9 +4,10 @@
 import { json, ts, type Db } from '../db/client';
 import { handleFollowUp, handleInbound, handleMorning, handleSend, handleSendFirst } from './handlers';
 import { handleLinkEvent, type LinkEvent } from '../links/events';
+import { handleCheckIn, scheduleCheckIns } from '../proactive/checkin';
 import { isStopAll, type Ctx } from './store';
 
-export type QueueKind = 'send_first' | 'inbound' | 'send' | 'follow_up' | 'morning' | 'link_event';
+export type QueueKind = 'send_first' | 'inbound' | 'send' | 'follow_up' | 'morning' | 'link_event' | 'checkin';
 
 export type QueueItem = { id: number; kind: QueueKind; run_at: Date; payload: Record<string, unknown>; status: string; dedupe_key: string; attempts: number };
 
@@ -44,6 +45,7 @@ export async function runItem(ctx: Ctx, item: QueueItem): Promise<void> {
       else if (item.kind === 'follow_up') await handleFollowUp(inner, p as { jobId: string });
       else if (item.kind === 'morning') await handleMorning(inner, p as { studentId: string });
       else if (item.kind === 'link_event') await handleLinkEvent(inner, p as LinkEvent);
+      else if (item.kind === 'checkin') await handleCheckIn(inner, p as Parameters<typeof handleCheckIn>[1]);
       else throw new Error(`Unknown queue job: ${String(item.kind)}`);
     });
     await ctx.db.query("UPDATE queue SET status = 'done', attempts = attempts + 1, finished_at = $2 WHERE id = $1", [item.id, ts(ctx.clock.now())]);
@@ -64,6 +66,8 @@ export async function runItem(ctx: Ctx, item: QueueItem): Promise<void> {
  * With the test clock this plays a whole night in seconds.
  */
 export async function runUntil(ctx: Ctx, until: Date): Promise<number> {
+  // The two daily check-ins of each student that fall in this stretch of time go on the queue first.
+  await scheduleCheckIns(ctx.db, ctx.clock.now(), until);
   let ran = 0;
   for (;;) {
     const item = await nextDue(ctx.db, until);

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Screen, ZoneStrip } from '@/components/Screen';
 import { app } from '@/server/app';
 import { checkInView } from '@/server/views';
-import { ModePicker, NotTonight } from './CheckInButtons';
+import { ModePicker, NotTonight, StoppedList } from './CheckInButtons';
 
 export const metadata = { title: 'Evening check-in' };
 
@@ -13,7 +13,7 @@ const row = { display: 'flex', gap: 14, alignItems: 'flex-start', padding: 12, b
 export default async function CheckIn() {
   const v = await checkInView(await app());
   const z = v.zones;
-  const { tonight, canWait, handled, mode } = v.ahead;
+  const { tonight, canWait, handled, mode, stopped } = v.ahead;
   return (
     <Screen tone="night" minHeight={1080} name="check-in">
       <ZoneStrip their={{ time: z.their.time, day: z.their.dayShort, city: z.their.city, open: z.their.open }} home={{ time: z.home.time, day: z.home.dayShort, city: z.home.city }} />
@@ -34,7 +34,7 @@ export default async function CheckIn() {
             </p>
           ) : null}
           {tonight.map((s) => (
-            <div key={s.kind} className="on-light" data-suggestion={s.kind} style={{ background: '#FFFFFF', color: '#0F2A30', borderRadius: 20, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div key={s.id} className="on-light" data-suggestion={s.kind} style={{ background: '#FFFFFF', color: '#0F2A30', borderRadius: 20, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
                 <img src={`/art/${s.tile}.svg`} alt="" width={92} height={76} style={{ display: 'block', width: 92, height: 76, objectFit: 'cover', borderRadius: 12, flex: 'none' }} />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -46,7 +46,11 @@ export default async function CheckIn() {
                 <strong>{s.ready.split(':')[0]}:</strong>
                 {s.ready.slice(s.ready.indexOf(':') + 1)}
               </div>
-              {s.href ? (
+              {s.href && s.external ? (
+                <a href={s.href} target="_blank" rel="noreferrer noopener" className="btn btn-ink" style={{ minHeight: 50 }}>
+                  Read it here
+                </a>
+              ) : s.href ? (
                 <Link href={s.href} className="btn btn-ink" style={{ minHeight: 50 }}>
                   Look it over
                 </Link>
@@ -59,11 +63,14 @@ export default async function CheckIn() {
           <h2 style={h2}>Can wait</h2>
           {canWait.length === 0 ? <p style={{ fontSize: 15, lineHeight: 1.42, color: '#C6D8D8' }}>Nothing is waiting.</p> : null}
           {canWait.map((s, i) => (
-            <div key={`${s.kind}-${i}`} style={row}>
+            <div key={`${s.id}-${i}`} style={row} data-can-wait={s.kind}>
               <img src={`/art/${s.tile}.svg`} alt="" width={76} height={62} style={{ display: 'block', width: 76, height: 62, objectFit: 'cover', borderRadius: 12, flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <div style={{ fontSize: 17, lineHeight: 1.25, fontWeight: 700 }}>{s.title}</div>
-                <div style={{ fontSize: 15, lineHeight: 1.4, color: '#C6D8D8' }}>{s.why}</div>
+                <div style={{ fontSize: 15, lineHeight: 1.4, color: '#C6D8D8' }}>
+                  {s.why}
+                  {s.then ? ` ${s.then}` : ''}
+                </div>
               </div>
             </div>
           ))}
@@ -84,6 +91,7 @@ export default async function CheckIn() {
         </div>
 
         <ModePicker mode={mode} />
+        <StoppedList stopped={stopped} />
       </div>
 
       <NotTonight kinds={tonight.map((s) => s.kind)} />

@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useMemo, useState, useTransition } from 'react';
+import { reviewDraft } from '@/core/professor';
 import type { BriefView } from '@/server/views';
 import { approveAction } from '../../../actions';
 
@@ -16,6 +17,8 @@ export function BriefForm({ view }: { view: BriefView }) {
   const [editing, setEditing] = useState(view.studentWritesFirst && !view.firstMessage);
   const [error, setError] = useState('');
   const [busy, start] = useTransition();
+  // The student's own draft is read for generic lines and claims with no saved fact behind them. It is never rewritten.
+  const flags = useMemo(() => (view.studentWritesFirst ? reviewDraft(message, view.reviewFacts) : []), [message, view.studentWritesFirst, view.reviewFacts]);
 
   const flip = (list: Chip[], set: (c: Chip[]) => void, id: string) => set(list.map((c) => (c.id === id ? { ...c, on: !c.on } : c)));
   const on = (list: Chip[]) => list.filter((c) => c.on).map((c) => c.id);
@@ -68,6 +71,16 @@ export function BriefForm({ view }: { view: BriefView }) {
             <span>First email, {view.sendsWhen}</span>
             <span>To: {view.to}</span>
           </div>
+          {view.prompts.length > 0 ? (
+            <div style={{ fontSize: 14, lineHeight: 1.45 }}>
+              <strong>Before you write, ask yourself:</strong>
+              <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                {view.prompts.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {editing ? (
             <>
               <label htmlFor="first-message" className="sr-only">
@@ -91,6 +104,18 @@ export function BriefForm({ view }: { view: BriefView }) {
             </div>
           )}
           {view.studentWritesFirst ? <p style={{ fontSize: 14, lineHeight: 1.4, color: '#4C6569' }}>For this kind of job you write the first email yourself. I never write it for you.</p> : null}
+          {flags.length > 0 ? (
+            <div data-testid="draft-flags" aria-live="polite" style={{ background: '#FFF6D6', borderRadius: 12, padding: '10px 12px', fontSize: 14, lineHeight: 1.45 }}>
+              <strong>{flags.length === 1 ? 'One line to look at again.' : `${flags.length} lines to look at again.`}</strong> I point at them. I never rewrite them.
+              <ul style={{ margin: '6px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {flags.map((f, n) => (
+                  <li key={`${n}-${f.sentence}`}>
+                    <q>{f.sentence}</q> {f.why}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {editing ? (
             <button type="button" onClick={() => setEditing(false)} style={{ alignSelf: 'flex-start', minHeight: 32, border: 0, background: 'transparent', color: '#0F2A30', font: '600 14px var(--font)', textDecoration: 'underline', padding: 0 }}>
               Done editing

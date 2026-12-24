@@ -90,6 +90,16 @@ const LinkQuestionSchema = z
     prefs: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), accept: z.array(z.string()).default([]), max: z.number().optional() }).strict()).default([]),
     /** What is picked to start with on the setup screen. The student can change both. */
     startPref: z.string().optional(),
+    /**
+     * For a friends link, where the agent may settle on one person who answered "yes":
+     * how to say who it is on the page ("{name} is meeting {firstName} at the airport {day}."),
+     * to the student ("{name} is meeting you at the airport {day}."), when it moves to someone else,
+     * and when nobody is left. A question without these is never settled by the agent.
+     */
+    settled: z.string().min(1).optional(),
+    settledYou: z.string().min(1).optional(),
+    moved: z.string().min(1).optional(),
+    lost: z.string().min(1).optional(),
     startWeight: z.enum(['must', 'nice', 'dont_mind']).default('dont_mind'),
   })
   .strict();
@@ -113,7 +123,11 @@ export const PlaybookSchema = z
     words: z.record(z.string(), z.array(z.string())).default({}),
     /** An invented contact for the simulation, used when there is no real lookup. Always shown as a sample. */
     sample: z
-      .object({ contact: z.object({ name: z.string().min(1), address: z.string().min(3), sourceTitle: z.string().min(1), sourceUrl: z.string().min(1) }).strict() })
+      .object({
+        contact: z.object({ name: z.string().min(1), address: z.string().min(3), sourceTitle: z.string().min(1), sourceUrl: z.string().min(1) }).strict(),
+        /** What the invented contact writes back in the simulation, one after another. Never used with a real contact. */
+        replies: z.array(z.object({ delayMinutes: z.number().min(0), text: z.string().min(1), from: z.string().optional() }).strict()).default([]),
+      })
       .strict()
       .nullable()
       .default(null),
@@ -143,15 +157,19 @@ export const PlaybookSchema = z
         studentWritesFirst: z.boolean().default(false),
         maxNewContactsPerDay: z.number().int().positive().nullable().default(null),
         maxAutoReplies: z.number().int().min(0).max(4).default(4),
+        /** When they ask to talk or meet, answer with the meeting times the student approved and nothing else. */
+        offerApprovedTimes: z.boolean().default(false),
       })
       .strict()
-      .default({ studentWritesFirst: false, maxNewContactsPerDay: null, maxAutoReplies: 4 }),
+      .default({ studentWritesFirst: false, maxNewContactsPerDay: null, maxAutoReplies: 4, offerApprovedTimes: false }),
     // 5. Which official sources to check
     sources: z.array(z.object({ what: z.string().min(1), label: z.string().min(1) }).strict()).default([]),
 
     plan: z.object({ bubble: z.string().min(1), steps: z.array(StepTemplateSchema).min(1) }).strict(),
     /** Used when the handoff is not in the form "ask X if I can Y". The student still approves the words. */
     firstMessage: z.string().nullable().default(null),
+    /** Where the student writes the first message herself: questions that draw out something real. Shown to her, never answered for her. */
+    writingPrompts: z.array(z.string().min(1)).default([]),
     result: z
       .object({ title: z.string().min(1), detail: z.string(), headline: z.string().min(1), explain: z.string().default('') })
       .strict()
@@ -197,6 +215,10 @@ export const PlaybookSchema = z
           .default(null),
         /** The message the student shares with the link. */
         shareText: z.string().min(1).default("My assistant can answer questions while I'm asleep."),
+        /** For a friends link: what the student is sorting out, in a few words ("an airport pickup {day}"). */
+        what: z.string().min(1).optional(),
+        /** A fact that goes only to the person chosen for one question, and only after the student approves it herself. */
+        onlyForChosen: z.object({ question: z.string().min(1), fact: z.string().min(1), label: z.string().min(1) }).strict().optional(),
         footer: z.string().min(1),
         expiresAfterHours: z.number().positive().default(72),
         deleteAfterDays: z.number().positive().max(30).default(30),
@@ -206,7 +228,20 @@ export const PlaybookSchema = z
       .default(null),
     /** When the other side only takes calls, chat or web forms. */
     noEmail: z
-      .object({ why: z.string().min(1), script: z.array(z.string().min(1)).min(1), haveReady: z.array(z.string().min(1)).default([]) })
+      .object({
+        why: z.string().min(1),
+        script: z.array(z.string().min(1)).min(1),
+        haveReady: z.array(z.string().min(1)).default([]),
+        /** Who the student has to call, in everyday words: "the electricity company". */
+        who: z.string().min(1).optional(),
+        /** When their phone line is open, in their own time, so the app can find a time that suits both sides. */
+        hours: z
+          .object({ days: z.array(z.number().int().min(0).max(6)).min(1), open: z.string().regex(/^\d{1,2}:\d{2}$/), close: z.string().regex(/^\d{1,2}:\d{2}$/) })
+          .strict()
+          .optional(),
+        /** True when the hours above are invented for the simulation. They are then shown as a sample. */
+        sampleHours: z.boolean().default(true),
+      })
       .strict()
       .nullable()
       .default(null),

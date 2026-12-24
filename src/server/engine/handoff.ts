@@ -9,7 +9,7 @@ import { json, ts } from '../db/client';
 import { getPlaybook } from '../playbooks';
 import { enqueue } from './queue';
 import { sendMessage, type SendResult } from './send';
-import { scheduleSimAfterStudent } from './sim';
+import { registerSimPerson, scheduleSimAfterStudent } from './sim';
 import {
   addLog,
   conversationForJob,
@@ -20,6 +20,7 @@ import {
   newId,
   newToken,
   nextWake,
+  nightStart,
   savePlanVersion,
   summarize,
   updateJob,
@@ -146,6 +147,12 @@ export async function createJob(ctx: Ctx, input: { studentId: string; playbookId
     ts(now),
   ]);
   await savePlanVersion(db, jobId, plan, now);
+  // In the simulation, a playbook's invented contact can come with invented replies, so the night has someone to talk to.
+  const replies = playbook.sample?.replies ?? [];
+  if (contact.sample && replies.length > 0 && contact.address.toLowerCase() === playbook.sample?.contact.address.toLowerCase()) {
+    const known = await db.one('SELECT address FROM sim_people WHERE address = $1', [contact.address.toLowerCase()]);
+    if (!known) await registerSimPerson(db, { address: contact.address, name: contact.name, lines: replies });
+  }
   for (const [what, value] of [
     ['address', contact.address],
     ['hours', `Monday to Friday, ${contact.hours.open} to ${contact.hours.close}, their time`],
@@ -194,6 +201,17 @@ export async function approveBrief(ctx: Ctx, jobId: string, choice: { share: str
   const proposed = job.detail.proposed;
   if (!proposed) throw new HandoffError('This job has no plan yet.');
   const facts = await getFacts(db, job.student_id);
+
+  // Some playbooks cap how many new people the student may write to in one day (professors: three).
+  // The number comes from the playbook's settings. Counted from the last time she woke up.
+  const perDay = playbook.rules.maxNewContactsPerDay;
+  if (perDay) {
+    const owner = await getStudent(db, job.student_id);
+    const today = await db.one<{ n: number }>('SELECT COUNT(*)::int AS n FROM jobs WHERE student_id = $1 AND playbook_id = $2 AND approved_at >= $3', [owner.id, playbook.id, ts(nightStart(now, owner))]);
+    if ((today?.n ?? 0) >= perDay) {
+      throw new HandoffError(`You have already written to ${perDay} new ${playbook.counterpart}s today. I keep it to ${perDay} a day and never send in bulk, so this one waits until tomorrow.`);
+    }
+  }
 
   // Only things the plan offered can be switched on. Nothing else can be slipped in.
   const brief: NightBrief = {

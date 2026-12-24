@@ -1,0 +1,99 @@
+{
+  "id": "teaching-job",
+  "name": "Teaching job",
+  "tile": "tile-teaching",
+  "taskType": "professor",
+  "channel": "email",
+  "counterpart": "professor",
+  "matchWords": ["professor", "teaching assistant", "ta position", "ta job", "ta role", "research assistant", "grader", "course assistant"],
+  "words": {
+    "ta_experience": ["teaching experience", "have you taught", "taught before", "tutored", "tutoring experience", "graded before", "grading experience", "experience"],
+    "courses_done": ["courses have you taken", "relevant courses", "coursework", "which courses", "courses"],
+    "gpa": ["gpa", "cgpa", "grade point average", "grades"],
+    "weekly_hours": ["hours per week", "hours a week", "how many hours"],
+    "semester": ["which semester", "which term", "fall or spring"]
+  },
+  "sample": {
+    "contact": {
+      "name": "Professor Lin",
+      "address": "m.lin@northfield.example",
+      "sourceTitle": "Northfield University, Department of Statistics faculty page (sample)",
+      "sourceUrl": "https://www.northfield.example/statistics/faculty/lin"
+    },
+    "replies": [
+      { "delayMinutes": 185, "text": "Thanks for writing. Can you talk Thursday?" },
+      { "delayMinutes": 25, "text": "Thursday at 10 AM works for me. See you then." }
+    ]
+  },
+  "things": ["teaching assistant", "TA position", "position", "course"],
+  "askFirst": [],
+  "usuallyAsk": [
+    { "label": "Which courses you have taken", "fact": "courses_done" },
+    { "label": "What you have taught or graded", "fact": "ta_experience" },
+    { "label": "When you can talk", "fact": null }
+  ],
+  "defaults": {
+    "mayShare": ["full_name", "program"],
+    "offerShare": ["courses_done", "ta_experience"],
+    "mayAgree": [],
+    "mustAsk": [
+      { "id": "pay", "label": "Anything about pay or hours", "keywords": ["stipend", "salary", "pay", "paid", "wage", "wages", "hourly rate", "hours per week", "hours a week", "tuition waiver", "compensation"] }
+    ],
+    "wakeIf": [
+      { "id": "today", "label": "They need an answer today", "keywords": ["by end of day today", "by the end of today", "by close of business today", "before we close today", "within the hour", "in the next hour"] }
+    ]
+  },
+  "never": [
+    { "id": "no-first-email", "label": "Never write the first email. The student writes it herself", "patterns": [] },
+    {
+      "id": "no-unconfirmed-experience",
+      "label": "Never claim experience, skills or grades the student did not confirm",
+      "patterns": [
+        "\\b(has|had|have)\\b[^.]{0,40}\\b(years?|semesters?) of\\b",
+        "\\b(extensive|strong|solid|proven|excellent|deep|considerable)\\s+(experience|background|skills|knowledge|track record)\\b",
+        "\\b(is|was) (an? )?(expert|top of (her|his|their) class|highly (skilled|qualified|experienced)|well qualified|the best)\\b",
+        "\\b(passionate|hard-?working|dedicated|quick learner|fast learner)\\b"
+      ]
+    },
+    { "id": "no-acceptance", "label": "Never accept or turn down a position", "patterns": ["\\b(accepts?|declines?|turns? down|will take|takes?) the (position|job|offer|role)\\b"] },
+    { "id": "no-writing-for-her", "label": "Never write a statement, essay or application text for the student", "patterns": ["\\b(here is|attached is|below is) (her|his|their|the) (statement|essay|cover letter|application)\\b"] }
+  ],
+  "rules": { "studentWritesFirst": true, "maxNewContactsPerDay": 3, "maxAutoReplies": 4, "offerApprovedTimes": true },
+  "sources": [
+    { "what": "address", "label": "The professor's own faculty page" },
+    { "what": "hours", "label": "The department's contact page" },
+    { "what": "rules", "label": "The department's page on teaching assistant positions" }
+  ],
+  "plan": {
+    "bubble": "I found the {who}'s address on the department's website. You write the first email yourself. I never write it for you.",
+    "steps": [
+      { "id": "ask", "when": "{startWhen}", "title": "Send the email you wrote" },
+      {
+        "id": "answer",
+        "when": "When they answer",
+        "title": "I choose the next step",
+        "branches": [
+          { "on": "yes", "then": "Offer only the meeting times you approved" },
+          { "on": "no", "then": "Tell you in the morning" },
+          { "on": "silence", "then": "Send one follow-up at {followUpTime} their time" },
+          { "on": "surprise", "then": "Pause, and ask you" }
+        ]
+      },
+      { "id": "report", "when": "{wakeTime} your time", "title": "Tell you what they said" }
+    ]
+  },
+  "firstMessage": null,
+  "writingPrompts": [
+    "Which part of this course have you done yourself?",
+    "What have you actually taught, tutored or graded, and for whom?",
+    "Why this professor's course? Say it in one sentence only you could write."
+  ],
+  "result": { "title": "Call with the professor", "detail": "{option}", "headline": "Got a yes for {optionShort}.", "explain": "" },
+  "mayNeed": [],
+  "whenAskedForDocument": {
+    "label": "Say you will send it yourself",
+    "draft": "Dear Professor, thank you. I will send my {document} myself. {firstName}"
+  },
+  "link": null,
+  "noEmail": null
+}

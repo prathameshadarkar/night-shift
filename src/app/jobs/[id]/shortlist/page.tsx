@@ -2,10 +2,11 @@
 // No scores and no ranking: people who fit are listed in the order they finished.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { BackHeader, Screen } from '@/components/Screen';
 import { app } from '@/server/app';
 import { findJob } from '@/server/engine/store';
+import { linkForJob } from '@/server/links/engine';
 import { shortlistView, type ShortlistCard } from '@/server/links/views';
 import { answerSavedAction, offerCallAction } from './actions';
 
@@ -79,6 +80,8 @@ export default async function ShortlistPage({ params, searchParams }: { params: 
   const a = await app();
   const job = await findJob(a.db, id);
   if (!job || job.student_id !== a.student.id) notFound();
+  // A plan with friends has no shortlist. It has its own screen: who said yes, and the plan.
+  if ((await linkForJob(a.db, id))?.kind === 'friends') redirect(`/friends/${id}`);
   const view = await shortlistView(a.db, id, a.now);
   if (!view) notFound();
   const problem = e ? MESSAGES[e] : undefined;

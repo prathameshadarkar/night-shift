@@ -1,0 +1,109 @@
+{
+  "id": "arrival",
+  "name": "Arrival",
+  "shortTitle": "Arrival",
+  "tile": "tile-arrival",
+  "taskType": "friends",
+  "channel": "link",
+  "counterpart": "friends who tap your link",
+  "matchWords": ["airport", "pick me up", "pickup", "pick-up", "meet me at", "leave my bags", "my bags", "arrival day", "first night"],
+  "words": {
+    "arrival_airport": ["which airport", "what airport", "airport"],
+    "arrival_date": ["what day", "which day", "what date", "which date", "when does she land", "when is she landing", "when does he land", "when do they land"],
+    "luggage": ["how many bags", "how much luggage", "luggage", "suitcases", "bags is she bringing"],
+    "flight_details": ["flight number", "what flight", "which flight", "what time does she land", "what time is her flight", "what time does her flight", "landing time", "terminal", "flight details"],
+    "first_night": ["where is she staying", "where will she stay", "where is she sleeping", "staying the first night"]
+  },
+  "sample": null,
+  "things": ["pickup", "airport"],
+  "askFirst": [],
+  "usuallyAsk": [
+    { "label": "Which airport", "fact": "arrival_airport" },
+    { "label": "Which day", "fact": "arrival_date" },
+    { "label": "How much luggage", "fact": "luggage" }
+  ],
+  "defaults": {
+    "mayShare": ["arrival_airport", "arrival_date", "luggage"],
+    "offerShare": [],
+    "mayAgree": [],
+    "mustAsk": [],
+    "wakeIf": [{ "id": "emergency", "label": "A family or safety emergency", "keywords": ["emergency", "accident", "hospital", "urgent family matter"] }]
+  },
+  "never": [
+    {
+      "id": "flight-details-only-after-approval",
+      "label": "Never give flight details to anyone. They go only to the person meeting her, and only when she approves it herself",
+      "patterns": ["\\bflight (number|no\\.?|details)\\b[^.]{0,20}\\b(is|are|:)", "\\bterminal \\d\\b"]
+    },
+    { "id": "no-ride-money", "label": "Never agree to pay for a ride, petrol, parking or anything else", "patterns": ["\\b(will|'ll|can) (pay|cover|reimburse|split)\\b"] },
+    { "id": "no-address", "label": "Never say where she is staying", "patterns": [] }
+  ],
+  "rules": { "studentWritesFirst": false, "maxNewContactsPerDay": null, "maxAutoReplies": 4, "offerApprovedTimes": false },
+  "sources": [],
+  "plan": {
+    "bubble": "I wrote two questions for your friends. Share one link, and I will work out who can meet you.",
+    "steps": [
+      { "id": "questions", "when": "Now", "title": "Write two questions" },
+      { "id": "link", "when": "When you share it", "title": "Share one link in the chat" },
+      {
+        "id": "settle",
+        "when": "As friends answer",
+        "title": "Settle who meets you, inside your limits",
+        "branches": [
+          { "on": "yes", "then": "Take the first friend who says yes, and say so on the page" },
+          { "on": "no", "then": "Tell you in the morning that nobody can" },
+          { "on": "silence", "then": "Leave it open until morning" },
+          { "on": "surprise", "then": "If a friend drops out, move to another who already said yes" }
+        ]
+      },
+      { "id": "report", "when": "{wakeTime} your time", "title": "Tell you the plan, with a message to post in the chat" }
+    ]
+  },
+  "firstMessage": null,
+  "writingPrompts": [],
+  "result": { "title": "Airport pickup sorted", "detail": "", "headline": "Pickup sorted.", "explain": "" },
+  "mayNeed": [],
+  "whenAskedForDocument": null,
+  "link": {
+    "headline": "{firstName} is {state}. I'm {possessive} AI assistant.",
+    "intro": "{SubjectIs} sorting out {what}. {Count} quick questions, no account needed.",
+    "what": "an airport pickup {day}",
+    "questions": [
+      {
+        "id": "pickup",
+        "topic": "pickup",
+        "short": "Airport",
+        "text": "Can you meet {firstName} at the airport {day}?",
+        "options": [
+          { "id": "yes", "label": "Yes, I can", "shown": "Can meet you at the airport" },
+          { "id": "no", "label": "No, I can't", "shown": "Can't meet you at the airport" }
+        ],
+        "settled": "{name} is meeting {firstName} at the airport {day}.",
+        "settledYou": "{name} is meeting you at the airport {day}.",
+        "moved": "{old} can't meet you at the airport any more, so {name} will. {name} had already said yes.",
+        "lost": "{old} can't meet you at the airport any more, and nobody else has said yes."
+      },
+      {
+        "id": "bags",
+        "topic": "bags",
+        "short": "Bags",
+        "text": "Could {firstName} leave some bags at yours for the first night?",
+        "options": [
+          { "id": "yes", "label": "Yes", "shown": "Can keep your bags" },
+          { "id": "no", "label": "No", "shown": "Can't keep your bags" }
+        ],
+        "settled": "{firstName} can leave bags at {name}'s for the first night.",
+        "settledYou": "You can leave your bags at {name}'s for the first night.",
+        "moved": "{old} can't keep your bags any more, so {name} will. {name} had already said yes.",
+        "lost": "{old} can't keep your bags any more, and nobody else has offered."
+      }
+    ],
+    "household": null,
+    "shareText": "I land {day}. Can anyone meet me at the airport? My assistant will sort it out while I'm asleep.",
+    "onlyForChosen": { "question": "pickup", "fact": "flight_details", "label": "flight details" },
+    "footer": "{firstName} sees your answers in the morning. Never send money or ID here.",
+    "expiresAfterHours": 72,
+    "deleteAfterDays": 30
+  },
+  "noEmail": null
+}

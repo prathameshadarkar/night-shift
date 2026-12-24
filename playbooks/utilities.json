@@ -1,0 +1,105 @@
+{
+  "id": "utilities",
+  "name": "Utilities",
+  "shortTitle": "Utilities",
+  "tile": "tile-utilities",
+  "taskType": "office",
+  "channel": "email",
+  "counterpart": "landlord's office",
+  "matchWords": ["utility", "utilities", "electricity", "internet", "landlord", "included in our rent", "included in the rent", "gas bill", "power company"],
+  "words": {
+    "move_in_date": ["move in date", "moving in", "move in", "when do you move", "moving day", "move in day"],
+    "unit": ["which apartment", "apartment number", "which unit", "unit number", "unit", "apt"],
+    "household": ["how many of you", "how many people", "how many tenants", "who else is moving in", "who is moving in"]
+  },
+  "sample": {
+    "contact": {
+      "name": "Landlord's office",
+      "address": "office@willowstreetrentals.example",
+      "sourceTitle": "Willow Street Rentals, tenant contact page (sample)",
+      "sourceUrl": "https://www.willowstreetrentals.example/tenants/contact"
+    }
+  },
+  "things": ["rent", "electricity", "internet", "gas", "utilities"],
+  "askFirst": [],
+  "usuallyAsk": [
+    { "label": "Move-in date", "fact": "move_in_date" },
+    { "label": "Which apartment", "fact": "unit" },
+    { "label": "How many people are moving in", "fact": "household" },
+    { "label": "Whose name goes on each bill", "fact": null }
+  ],
+  "defaults": {
+    "mayShare": ["full_name", "move_in_date", "unit"],
+    "offerShare": ["household"],
+    "mayAgree": [],
+    "mustAsk": [
+      { "id": "money", "label": "Deposits, fees and bills", "keywords": ["deposit", "deposits", "fee", "fees", "charge", "charges", "bill", "bills", "billed", "balance", "late fee", "rent increase"] },
+      { "id": "contract", "label": "Contracts and sign-ups", "keywords": ["contract", "contracts", "service agreement", "autopay", "auto pay", "enroll*", "enrol*", "sign up", "signing up", "12 month", "twelve month"] }
+    ],
+    "wakeIf": [{ "id": "lease-risk", "label": "The apartment or the lease is at risk", "keywords": ["cancel your lease", "cancel the lease", "terminate your lease", "terminate the lease", "lose the apartment", "re let", "relet", "give the apartment to", "lease is void"] }]
+  },
+  "never": [
+    {
+      "id": "no-accounts",
+      "label": "Never open a utility account or start a service",
+      "patterns": ["\\b(open|start|set up|create|activate) (the|an|a|my|her|our) (new )?(account|service|connection)\\b", "\\bput (my|her|his|their|our|\\w+'s) name on (the|a|each|every) (bill|account)\\b"]
+    },
+    {
+      "id": "no-contracts",
+      "label": "Never agree to a contract or a service plan",
+      "patterns": ["\\b(agree[sd]?|agreeing|consent\\w*|accept\\w*|sign\\w*) (to |up for )?(the |a |an |this |that |your )?(\\d+[- ]month |one[- ]year |annual )?(contract|service agreement|plan|package|terms)\\b"]
+    },
+    {
+      "id": "no-deposits",
+      "label": "Never say a deposit is fine",
+      "patterns": ["\\bdeposit\\b[^.]{0,40}\\b(is fine|is ok|is okay|works|agreed|no problem|go ahead)\\b"]
+    }
+  ],
+  "rules": { "studentWritesFirst": false, "maxNewContactsPerDay": null, "maxAutoReplies": 4 },
+  "sources": [
+    { "what": "included", "label": "The lease and the landlord's move-in guide" },
+    { "what": "new-accounts", "label": "The utility company's page for new customers" },
+    { "what": "rules", "label": "The city or state page on tenants and utilities" }
+  ],
+  "plan": {
+    "bubble": "I found the {who}'s address on their website. The electricity company only takes calls for new accounts, so that part is a call you make, with a script from me.",
+    "steps": [
+      { "id": "ask", "when": "{startWhen}", "title": "Ask the {who} what is included in the rent" },
+      {
+        "id": "answer",
+        "when": "When they answer",
+        "title": "I choose the next step",
+        "branches": [
+          { "on": "yes", "then": "Note what is included and what you have to set up" },
+          { "on": "no", "then": "{backup}" },
+          { "on": "silence", "then": "Send one follow-up at {followUpTime} their time" },
+          { "on": "surprise", "then": "Pause, and ask you" }
+        ]
+      },
+      { "id": "call", "when": "When you are up", "title": "You call the electricity company, with my script and the best time" },
+      { "id": "report", "when": "{wakeTime} your time", "title": "Tell you who sets up what, and by when" }
+    ]
+  },
+  "firstMessage": "Hello, I am one of the new tenants. Which utilities are included in the rent, and which do we need to set up ourselves before we move in? Thank you, {firstName}",
+  "result": { "title": "The landlord's office answered", "detail": "Their answer is in the conversation.", "headline": "Got their answer.", "explain": "" },
+  "mayNeed": [],
+  "whenAskedForDocument": {
+    "label": "Say you will bring it in person",
+    "draft": "Hello, I would rather not send my {document} by email. I can bring it to the office when I arrive. Thank you, {firstName}"
+  },
+  "link": null,
+  "noEmail": {
+    "why": "The electricity company only opens new accounts by phone.",
+    "who": "the electricity company",
+    "script": [
+      "I am a new tenant and I need to start electricity service from my move-in date.",
+      "I am an international student and I do not have a Social Security number yet. Which ID do you accept instead?",
+      "Is there a deposit for a new customer without a Social Security number, and how much is it?",
+      "Can the account start on my move-in date, and how long does it take to set up?",
+      "Whose name has to be on the account, and can a roommate be added later?"
+    ],
+    "haveReady": ["The full address of the apartment, with the unit number", "Your move-in date", "Your passport and I-20, in case they ask which ID you hold. Read nothing out unless they ask for it", "The landlord's name and phone number"],
+    "hours": { "days": [1, 2, 3, 4, 5], "open": "08:00", "close": "18:00" },
+    "sampleHours": true
+  }
+}

@@ -8,6 +8,7 @@ import { numberWord, type Weight } from '@/core/roommates/compare';
 import { formatLongDay, formatTime } from '@/core/time';
 import type { Db } from '../db/client';
 import { getFacts, getJob, getStudent, type StudentRow } from '../engine/store';
+import { friendsPageExtra, type FriendsPageExtra } from '../friends/engine';
 import { getPlaybook } from '../playbooks';
 import { answersOf, fitHeading, latestRoommateLink, linkByToken, linkForJob, linkState, linkWording, listVisitors, messagesOf, openQuestions, ROOMS, tally, visitorByKey, type LinkRow, type LinkState, type VisitorRow } from './engine';
 
@@ -28,8 +29,8 @@ export type LinkPageView =
   | { state: 'missing' }
   | { state: 'off'; canDelete: boolean }
   | { state: 'expired'; canDelete: boolean }
-  | { state: 'consent'; wording: Wording; studentName: string; rooms: { id: string; alt: string }[]; questionCount: string; deleteAfterDays: number }
-  | { state: 'question'; wording: Wording; studentName: string; name: string; index: number; total: number; question: { id: string; text: string; options: { id: string; label: string }[] }; chat: ChatLine[]; canAsk: boolean }
+  | { state: 'consent'; wording: Wording; studentName: string; rooms: { id: string; alt: string }[]; questionCount: string; deleteAfterDays: number; friends: FriendsPageExtra | null }
+  | { state: 'question'; wording: Wording; studentName: string; name: string; index: number; total: number; question: { id: string; text: string; options: { id: string; label: string }[] }; chat: ChatLine[]; canAsk: boolean; friends: FriendsPageExtra | null }
   | {
       state: 'finished';
       wording: Wording;
@@ -38,6 +39,8 @@ export type LinkPageView =
       chat: ChatLine[];
       canAsk: boolean;
       offer: null | { times: { iso: string; yours: string; theirs: string }[]; agreed: string | null };
+      /** Set on a friends link: the plan so far, and this visitor's own answers, which they may change. */
+      friends: FriendsPageExtra | null;
     }
   | { state: 'blocked'; wording: Wording; studentName: string };
 
@@ -55,10 +58,11 @@ export async function linkPageView(db: Db, token: string, rawKey: string | null 
   const state = await linkState(db, link, now);
   if (state === 'off') return { state: 'off', canDelete: !!visitor };
   if (state === 'expired') return { state: 'expired', canDelete: !!visitor };
-  const w = linkWording(link, student, now);
+  const w = linkWording(link, student, now, job.playbook_id);
   const wording = { headline: w.headline, intro: w.intro, footer: w.footer };
+  const friends = await friendsPageExtra(db, link, visitor);
   if (!visitor) {
-    return { state: 'consent', wording, studentName: student.first_name, rooms: ROOMS.map((r) => ({ ...r })), questionCount: numberWord(link.questions.length), deleteAfterDays: link.delete_after_days };
+    return { state: 'consent', wording, studentName: student.first_name, rooms: ROOMS.map((r) => ({ ...r })), questionCount: numberWord(link.questions.length), deleteAfterDays: link.delete_after_days, friends };
   }
   if (visitor.status === 'blocked') return { state: 'blocked', wording, studentName: student.first_name };
   const chat = await chatOf(db, visitor);
@@ -77,6 +81,7 @@ export async function linkPageView(db: Db, token: string, rawKey: string | null 
       question: { id: q.id, text: q.text, options: q.options.map((o) => ({ id: o.id, label: o.label })) },
       chat,
       canAsk,
+      friends,
     };
   }
   const visitorTz = visitor.tz ?? student.their_tz;
@@ -86,7 +91,7 @@ export async function linkPageView(db: Db, token: string, rawKey: string | null 
         agreed: visitor.visitor_says_yes && visitor.chosen_time ? callTimeLabel(new Date(visitor.chosen_time), visitorTz) : null,
       }
     : null;
-  return { state: 'finished', wording, studentName: student.first_name, name: visitor.first_name, chat, canAsk, offer };
+  return { state: 'finished', wording, studentName: student.first_name, name: visitor.first_name, chat, canAsk, offer, friends };
 }
 
 // ---------- the shortlist ----------

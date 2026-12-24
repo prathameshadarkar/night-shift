@@ -1,36 +1,35 @@
 // Looking ahead: what is worth raising at the morning report and the evening check-in.
 //
-// Candidates are found with plain code from things the student gave the app:
-// jobs, confirmed deadlines, and things one job is waiting on. It never reads an
-// inbox. Nothing found here is ever sent: a suggestion only becomes a job when
-// the student hands it off and approves the limits.
-import { bothZones, formatMonthDay, isOpen, minutesUntilClose, nextOpen, type OfficeHours } from '@/core/time';
+// How it is put together:
+//   - Plain code finds the candidates, every time a screen asks (src/server/proactive/candidates.ts).
+//     It uses only what the student gave the app. It never reads an inbox.
+//   - Ranking, the one-sentence reason and the groundwork happen at the two check-in times,
+//     from the queue, and are stored (src/server/proactive/checkin.ts). The screens show the
+//     stored order. Anything found since then is added after it, in plain order.
+//   - Nothing here is ever sent. A suggestion only becomes a job the agent may act on when
+//     the student looks it over and approves the limits.
+import { isOpen, minutesUntilClose } from '@/core/time';
 import type { Db } from './db/client';
-import type { DeadlineRow } from './deadlines';
 import { type StudentRow } from './engine/store';
-import { listPlaybooks } from './playbooks';
+import { findCandidates, LEAD_DAYS, TILES, usualHours, type Candidate, type CandidateType } from './proactive/candidates';
+import { preparedJob, stillOpen, toRank, turnedDown, unprepare, type CheckInRecord } from './proactive/checkin';
+import { plainOrder } from './proactive/ranker';
 
-/** Two weeks for a slow office to answer, plus five days to act on the answer. */
-export const LEAD_DAYS = 19;
-
-export const TILES: Record<string, { tile: string; name: string }> = {
-  'university-office': { tile: 'tile-university', name: 'University' },
-  bank: { tile: 'tile-bank', name: 'Bank' },
-  roommates: { tile: 'tile-roommates', name: 'Roommates' },
-  phone: { tile: 'tile-phone', name: 'Phone' },
-  utilities: { tile: 'tile-utilities', name: 'Utilities' },
-  'teaching-job': { tile: 'tile-teaching', name: 'Teaching job' },
-  insurance: { tile: 'tile-insurance', name: 'Insurance' },
-  arrival: { tile: 'tile-arrival', name: 'Arrival' },
-};
+export { LEAD_DAYS, TILES, usualHours };
 
 export type Suggestion = {
+  /** One suggestion, stable from one check-in to the next. */
+  id: string;
   /** Suggestions of the same kind can be turned off together. */
   kind: string;
+  kindLabel: string;
+  type: CandidateType;
   bucket: 'tonight' | 'can_wait';
   title: string;
   /** One sentence: why this appeared. */
   why: string;
+  /** For "can wait": what happens next, e.g. "I will bring it back on August 1." */
+  then: string;
   /** The same reason, as the morning report says it. */
   morning: string;
   tile: string;
@@ -38,103 +37,74 @@ export type Suggestion = {
   ready: string;
   /** Where "Look it over" goes. Null when there is nothing to look over yet. */
   href: string | null;
+  /** True when the link leaves the app (an official page to read). */
+  external: boolean;
 };
 
 export type Handled = { title: string; note: string; tile: string };
 
-export type LookAhead = { mode: StudentRow['proactive_mode']; tonight: Suggestion[]; canWait: Suggestion[]; handled: Handled[] };
+export type LookAhead = {
+  mode: StudentRow['proactive_mode'];
+  tonight: Suggestion[];
+  canWait: Suggestion[];
+  handled: Handled[];
+  /** Kinds of suggestion the student turned down twice. They can be turned back on. */
+  stopped: { kind: string; label: string }[];
+  /** Who put tonight's suggestions in order at the last check-in. */
+  rankedBy: string;
+  lastCheckIn: Date | null;
+};
 
-/** The working hours assumed for "their offices" when no particular office is meant. */
-export function usualHours(tz: string): OfficeHours {
-  return { tz, days: [1, 2, 3, 4, 5], open: '09:00', close: '17:00' };
+function handoffHref(c: Candidate): string | null {
+  if (!c.handoff) return null;
+  const deadline = c.handoff.deadlineId ? `&deadline=${c.handoff.deadlineId}` : '';
+  return `/handoff?playbook=${c.handoff.playbookId}${deadline}&goal=${encodeURIComponent(c.handoff.goal)}`;
 }
 
-/** True when their office will not open again before the deadline: tonight is the last chance to ask. */
-function closedBeforeDue(now: Date, due: Date, hours: OfficeHours): boolean {
-  const closeToday = new Date(now.getTime() + minutesUntilClose(now, hours) * 60_000);
-  return nextOpen(new Date(closeToday.getTime() + 60_000), hours) >= due;
+async function toSuggestion(db: Db, student: StudentRow, c: Candidate, why: string | undefined): Promise<Suggestion> {
+  const base = { id: c.id, kind: c.kind, kindLabel: c.kindLabel, type: c.type, bucket: c.bucket, title: c.title, why: why ?? c.why, then: c.then, morning: c.morning, tile: c.tile };
+  if (c.bucket === 'can_wait') return { ...base, ready: '', href: null, external: false };
+  const drafted = c.handoff?.complete ? await preparedJob(db, student.id, c.id) : null;
+  if (drafted) return { ...base, ready: 'Ready to go: the plan and the first email are drafted. Nothing sent yet.', href: `/jobs/${drafted}/plan`, external: false };
+  if (c.handoff) return { ...base, ready: 'Ready to go: I wrote the handoff for you. Nothing sent yet.', href: handoffHref(c), external: false };
+  if (c.link) return { ...base, ready: `Nothing to prepare: ${c.cannotPrepare}.`, href: c.link.href, external: c.link.external };
+  return { ...base, ready: `Not prepared yet: ${c.cannotPrepare}.`, href: null, external: false };
 }
 
 export async function lookAhead(db: Db, student: StudentRow, now: Date): Promise<LookAhead> {
-  const out: LookAhead = { mode: student.proactive_mode, tonight: [], canWait: [], handled: [] };
+  const out: LookAhead = { mode: student.proactive_mode, tonight: [], canWait: [], handled: [], stopped: [], rankedBy: '', lastCheckIn: null };
 
-  const recent = await db.query<{ title: string; why: string; detail: { playbookId?: string | null } }>("SELECT title, why, detail FROM suggestions WHERE student_id = $1 AND bucket = 'handled' AND created_at >= $2 ORDER BY created_at", [
-    student.id,
-    new Date(now.getTime() - 36 * 3_600_000).toISOString(),
-  ]);
+  const recent = await db.query<{ title: string; why: string; detail: { playbookId?: string | null } }>(
+    "SELECT title, why, detail FROM suggestions WHERE student_id = $1 AND bucket = 'handled' AND created_at >= $2 AND created_at <= $3 ORDER BY created_at",
+    [student.id, new Date(now.getTime() - 36 * 3_600_000).toISOString(), now.toISOString()],
+  );
   out.handled = recent.map((r) => ({ title: r.title, note: r.why, tile: TILES[r.detail?.playbookId ?? '']?.tile ?? 'tile-university' }));
+  out.stopped = await db.query<{ kind: string; label: string }>('SELECT kind, label FROM dismissed_kinds WHERE student_id = $1 AND muted ORDER BY kind', [student.id]);
+  out.stopped = out.stopped.map((s) => ({ kind: s.kind, label: s.label || s.kind }));
 
   // "Wait for me": it only works on what it is handed, so it does not look ahead at all.
   if (student.proactive_mode === 'wait') return out;
 
-  const muted = new Set((await db.query<{ kind: string }>('SELECT kind FROM dismissed_kinds WHERE student_id = $1 AND muted', [student.id])).map((m) => m.kind));
-  const snoozed = new Set(
-    (await db.query<{ kind: string }>("SELECT kind FROM suggestions WHERE student_id = $1 AND status IN ('dismissed', 'snoozed') AND bucket = 'tonight' AND created_at >= $2", [student.id, new Date(now.getTime() - 18 * 3_600_000).toISOString()])).map(
-      (s) => s.kind,
-    ),
-  );
-  const built = new Map(listPlaybooks().map((p) => [p.id, p]));
-  const hours = usualHours(student.their_tz);
+  const found = stillOpen(await findCandidates(db, student, now), await turnedDown(db, student, now));
+  const tonight = found.filter((c) => c.bucket === 'tonight');
 
-  // 1. One job blocking another: "the bank needs a US number".
-  const needs = await db.query<{ needs: string; job_id: string; playbook_id: string; created_at: Date }>(
-    'SELECT d.needs, d.job_id, j.playbook_id, d.created_at FROM dependencies d JOIN jobs j ON j.id = d.job_id WHERE d.student_id = $1 ORDER BY d.id',
-    [student.id],
-  );
-  for (const n of needs) {
-    const need = built.get(n.playbook_id)?.mayNeed.find((m) => m.needs === n.needs);
-    if (!need) continue;
-    const kind = `dependency:${need.id}`;
-    if (muted.has(kind) || snoozed.has(kind)) continue;
-    if (need.playbook) {
-      const started = await db.one('SELECT id FROM jobs WHERE student_id = $1 AND playbook_id = $2 AND created_at >= $3', [student.id, need.playbook, new Date(n.created_at).toISOString()]);
-      if (started) continue;
-    }
-    const target = need.playbook ? built.get(need.playbook) : undefined;
-    out.tonight.push({
-      kind,
-      bucket: 'tonight',
-      title: need.suggest,
-      why: need.whyTonight || need.why,
-      morning: need.why,
-      tile: TILES[need.playbook ?? '']?.tile ?? 'tile-phone',
-      ready: target ? 'Ready to go: I wrote the handoff for you. Nothing sent yet.' : `Not prepared yet: the ${(TILES[need.playbook ?? '']?.name ?? 'next').toLowerCase()} playbook isn't built, so I can't draft this one.`,
-      href: target ? `/handoff?playbook=${target.id}&goal=${encodeURIComponent(`${need.suggest}.`)}` : null,
-    });
-  }
-
-  // 2. Deadlines that need an answer from someone first.
-  const deadlines = await db.query<DeadlineRow>('SELECT * FROM deadlines WHERE student_id = $1 AND job_id IS NULL AND due_at > $2 ORDER BY due_at', [student.id, now.toISOString()]);
-  for (const d of deadlines) {
-    if (!d.needs_answer_from) continue;
-    const kind = `deadline:${d.playbook_id ?? 'other'}`;
-    if (muted.has(kind)) continue;
-    const due = new Date(d.due_at);
-    const bringBack = new Date(due.getTime() - LEAD_DAYS * 86_400_000);
-    const tile = TILES[d.playbook_id ?? '']?.tile ?? 'tile-university';
-    if (now < bringBack) {
-      const wait = `Due ${formatMonthDay(due, d.source_tz)}. I will bring it back on ${formatMonthDay(bringBack, d.source_tz)}.`;
-      out.canWait.push({ kind, bucket: 'can_wait', title: d.title, why: wait, morning: wait, tile, ready: '', href: null });
-      continue;
-    }
-    if (snoozed.has(kind)) continue;
-    const target = d.playbook_id ? built.get(d.playbook_id) : undefined;
-    const when = bothZones(due, { tz: d.source_tz, city: student.their_city }, { tz: student.home_tz, city: 'for you' });
-    const last = closedBeforeDue(now, due, hours) ? ' Tonight is the last chance to ask before then.' : '';
-    out.tonight.push({
-      kind,
-      bucket: 'tonight',
-      title: `Ask the ${d.needs_answer_from} about your ${d.title.toLowerCase()}`,
-      why: `It is due ${when}, and it needs an answer from them first.${last}`,
-      morning: `It is due ${when}, and it needs an answer from them first.`,
-      tile,
-      ready: target ? 'Ready to go: I wrote the handoff for you. Nothing sent yet.' : `Not prepared yet: the ${(TILES[d.playbook_id ?? '']?.name ?? 'right').toLowerCase()} playbook isn't built, so I can't draft this one.`,
-      href: target ? `/handoff?playbook=${target.id}&deadline=${d.id}&goal=${encodeURIComponent(`Ask the ${d.needs_answer_from} about my ${d.title.toLowerCase()} deadline.`)}` : null,
-    });
-  }
+  // The order and the reasons come from the last check-in. Anything found since goes after, in plain order.
+  const last = await db.one<{ at: Date; result: CheckInRecord }>('SELECT at, result FROM checkins WHERE student_id = $1 AND at <= $2 AND at >= $3 ORDER BY at DESC LIMIT 1', [
+    student.id,
+    now.toISOString(),
+    new Date(now.getTime() - 14 * 3_600_000).toISOString(),
+  ]);
+  const stored = last?.result.order ?? [];
+  const known = tonight.filter((c) => stored.includes(c.id)).sort((a, b) => stored.indexOf(a.id) - stored.indexOf(b.id));
+  const fresh = tonight.filter((c) => !stored.includes(c.id));
+  const freshOrder = plainOrder(fresh.map(toRank));
+  fresh.sort((a, b) => freshOrder.indexOf(a.id) - freshOrder.indexOf(b.id));
+  out.rankedBy = last?.result.rankedBy ?? '';
+  out.lastCheckIn = last ? new Date(last.at) : null;
 
   // One main suggestion, two at most. The rest waits for tomorrow.
-  out.tonight = out.tonight.slice(0, 2);
+  for (const c of [...known, ...fresh].slice(0, 2)) out.tonight.push(await toSuggestion(db, student, c, last?.result.why?.[c.id]));
+  for (const c of found.filter((x) => x.bucket === 'can_wait')) out.canWait.push(await toSuggestion(db, student, c, undefined));
   return out;
 }
 
@@ -148,17 +118,47 @@ export function officeLine(now: Date, student: StudentRow): string {
   return 'Their offices are closed now. Anything you approve goes out when they open.';
 }
 
-/** Records that the student turned a suggestion down. Twice for the same kind stops that kind. */
-export async function dismissSuggestion(db: Db, student: StudentRow, s: { kind: string; title: string; why: string }, now: Date, how: 'dismissed' | 'snoozed'): Promise<void> {
-  const id = `sug_${now.getTime()}_${Math.abs(hash(s.kind + s.title))}`;
-  await db.query("INSERT INTO suggestions (id, student_id, kind, bucket, title, why, status, created_at) VALUES ($1, $2, $3, 'tonight', $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING", [id, student.id, s.kind, s.title, s.why, how, now.toISOString()]);
+/**
+ * Records that the student turned a suggestion down. "snoozed" puts it off until tomorrow.
+ * "dismissed" also counts against its kind: twice for the same kind stops that kind.
+ * A plan drafted ahead for it is removed, and a changed page counts as read.
+ */
+export async function dismissSuggestion(
+  db: Db,
+  student: StudentRow,
+  s: { kind: string; title: string; why: string; id?: string; kindLabel?: string; type?: CandidateType },
+  now: Date,
+  how: 'dismissed' | 'snoozed',
+): Promise<void> {
+  const id = `sug_${now.getTime()}_${Math.abs(hash(s.kind + s.title + (s.id ?? '')))}`;
+  await db.query("INSERT INTO suggestions (id, student_id, kind, bucket, title, why, detail, status, created_at) VALUES ($1, $2, $3, 'tonight', $4, $5, $6::jsonb, $7, $8) ON CONFLICT (id) DO NOTHING", [
+    id,
+    student.id,
+    s.kind,
+    s.title,
+    s.why,
+    JSON.stringify(s.id ? { candidateId: s.id } : {}),
+    how,
+    now.toISOString(),
+  ]);
   if (how === 'dismissed') {
     await db.query(
-      `INSERT INTO dismissed_kinds (student_id, kind, times, muted) VALUES ($1, $2, 1, FALSE)
-       ON CONFLICT (student_id, kind) DO UPDATE SET times = dismissed_kinds.times + 1, muted = dismissed_kinds.times + 1 >= 2`,
-      [student.id, s.kind],
+      `INSERT INTO dismissed_kinds (student_id, kind, label, times, muted) VALUES ($1, $2, $3, 1, FALSE)
+       ON CONFLICT (student_id, kind) DO UPDATE SET times = dismissed_kinds.times + 1, muted = dismissed_kinds.times + 1 >= 2, label = EXCLUDED.label`,
+      [student.id, s.kind, s.kindLabel ?? s.title],
     );
   }
+  if (s.id) await unprepare(db, student.id, s.id);
+  if (s.id?.startsWith('page:')) await db.query('UPDATE followed_pages SET seen_at = $3 WHERE id = $1 AND student_id = $2', [s.id.slice(5), student.id, now.toISOString()]);
+}
+
+/**
+ * Turns a stopped kind of suggestion back on, and forgets how often it was turned down.
+ * She asked to see it again, so it is not held back until tomorrow either.
+ */
+export async function turnBackOn(db: Db, student: StudentRow, kind: string): Promise<void> {
+  await db.query('UPDATE dismissed_kinds SET muted = FALSE, times = 0 WHERE student_id = $1 AND kind = $2', [student.id, kind]);
+  await db.query("UPDATE suggestions SET status = 'open' WHERE student_id = $1 AND kind = $2 AND bucket = 'tonight' AND status IN ('dismissed', 'snoozed')", [student.id, kind]);
 }
 
 function hash(text: string): number {

@@ -40,7 +40,7 @@ export const COURTESY_RE =
   /^(thanks|thank you|many thanks|hi|hello|dear|regards|best|sincerely|cheers|ok|okay|great|perfect|noted|got it|sounds good|you'?re welcome|have a (nice|good|great|lovely) (day|weekend|evening|night)|let (us|me) know if you (have|need) (any|anything)|(is there |do you need |need )?anything else\b|any (other |further )?questions\b|please (note|be aware|be advised|remember)|feel free to|we look forward|looking forward|see you|take care|welcome)\b/i;
 
 export const YES_RE =
-  /\b(yes|sure|certainly|of course|approved|granted|no problem|that('s| is| will be| would be| should be) (fine|ok|okay|acceptable|possible|no problem)|(is|are|will be|would be|should be) (fine|ok|okay|acceptable|possible|approved|granted|good)|works for us|(\w+day|that|this|it|either|both) (works|will work|would work)|(\w+day|that|it)'s (fine|ok|okay|good|no problem)|we can (do|accept|allow|extend|make|offer|arrange)|you (may|can)|happy to|glad to|confirmed|we have (extended|moved|updated|noted))\b/i;
+  /\b(yes|sure|certainly|of course|approved|granted|no problem|that('s| is| will be| would be| should be) (fine|ok|okay|acceptable|possible|no problem)|(is|are|will be|would be|should be) (fine|ok|okay|acceptable|possible|approved|granted|good)|works (?:fine |well )?for (?:me|us|him|her|them)|(\w+day|that|this|it|either|both) (works|will work|would work)|(\w+day|that|it)'s (fine|ok|okay|good|no problem)|we can (do|accept|allow|extend|make|offer|arrange)|you (may|can)|happy to|glad to|confirmed|we have (extended|moved|updated|noted))\b/i;
 
 export const NO_RE =
   /\b(unfortunately|cannot|can't|can not|unable|not possible|not able|won't be possible|will not be possible|denied|declined|too late|not allowed|not permitted|we don't|we do not|isn't possible|is not possible|won't work|will not work|doesn't work|does not work|regret)\b|(?:^|[\s"'(])no[,.!](?=\s|$)/i;
@@ -119,7 +119,7 @@ export const LEAD_RE =
 
 /** A request for a signature or a commitment. The agent never signs, accepts or commits. */
 export const COMMIT_RE =
-  /\b(sign|signature|e-?sign|countersign|initial (each|every) page)\b|\b(accept|agree to|commit to|consent to)\s+(the|this|these|our|your|an?)\s+(offer|terms|lease|contract|agreement|conditions|rules|policy|room|place|position|booking)\b|\bconfirm (that )?(you|she|he|they)('ll| will| would| want| accept| agree)\b|\breply (yes|y) to (confirm|accept|agree)\b/i;
+  /\b(sign|signature|e-?sign|countersign|initial (each|every) page)\b|\b(accept|agree to|commit to|consent to)\s+(the|this|these|our|your|an?)\s+(offer|terms|lease|contract|agreement|conditions|rules|policy|room|place|position|booking)\b|\bconfirm (that )?(you|she|he|they)('ll| will| would| want| accept| agree)\b|\breply (yes|y) to (confirm|accept|agree)\b|\b(do|does|will|would|can|could)\s+(you|she|he|they)\s+(accept|agree|commit|consent)\b/i;
 
 /** A statement that offers a day or time without asking a question: "We can see you on Wednesday at 9:30 AM." */
 export const OFFER_RE =
@@ -131,3 +131,6 @@ export const POINT_BACK_RE = /^(does|would|will|is|shall|should|can|could) (that
 /** People often leave the question mark off in chat: "is she vegetarian btw". */
 export const QUESTION_START_RE =
   /^(?:(?:what|which|when|where|who|whom|whose|how)\b|(?:is|are|was|does|do|did|has|have|can|could|would|will|should)\s+(?:she|he|they|you|your|her|his|their|the|there|it|this|that|we|i|anyone|someone)\b)/i;
+
+/** Asking to talk, call or meet. */
+export const MEET_RE = /\b(talk|talking|call|video call|phone call|meet|meeting|chat|zoom|speak|interview|catch up|get on a call|hop on a call|discuss this)\b/i;

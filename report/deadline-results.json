@@ -1,0 +1,428 @@
+{
+  "generatedAt": "2026-12-24T10:13:10.116Z",
+  "model": "Scripted stand-in (date rules, not an AI)",
+  "isStandIn": true,
+  "notice": "Read by a scripted stand-in that follows date rules. It is not an AI. The real model has not been tested on these emails.",
+  "total": 40,
+  "deadlinesInTheEmails": 39,
+  "found": 35,
+  "missed": 4,
+  "wrong": 1,
+  "wrongDetails": {
+    "readWrongly": 0,
+    "notADeadline": 1
+  },
+  "emailsReadCorrectly": 35,
+  "perEmail": [
+    {
+      "id": "d01",
+      "about": "Everything stated: date, year, time and zone",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d02",
+      "about": "A date with no time and no time zone",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d03",
+      "about": "No year and no time zone",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d04",
+      "about": "Two deadlines in two sentences",
+      "expected": 2,
+      "found": 2,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d05",
+      "about": "Two deadlines in one sentence",
+      "expected": 2,
+      "found": 2,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d06",
+      "about": "A date range: the deadline is the last day",
+      "expected": 1,
+      "found": 0,
+      "missed": 1,
+      "wrong": 0,
+      "extra": 0,
+      "notes": [
+        "Missed: \"Course registration is open\""
+      ]
+    },
+    {
+      "id": "d07",
+      "about": "A time with no date: \"by 5 PM today\"",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d08",
+      "about": "A relative day with a known sent date: \"by this Friday\"",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d09",
+      "about": "\"Next Friday\" can mean two different days",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d10",
+      "about": "No deadline: an event announcement",
+      "expected": 0,
+      "found": 0,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d11",
+      "about": "No deadline: a receipt",
+      "expected": 0,
+      "found": 0,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d12",
+      "about": "A new date above an older message that is quoted below it",
+      "expected": 2,
+      "found": 2,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d13",
+      "about": "Day first or month first? 03/04 can be read both ways",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d14",
+      "about": "A numeric date that can be read only one way, with \"EST\" written on a summer date",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d15",
+      "about": "Day-first date with \"BST\", which is two different zones",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d16",
+      "about": "\"IST\" can be India, Ireland or Israel",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d17",
+      "about": "Midnight: the start of that day or the end of it?",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d18",
+      "about": "\"End of day Friday\", with a known sent date",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d19",
+      "about": "\"Close of business\" on a written date",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d20",
+      "about": "Counted in business days from the letter",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d21",
+      "about": "An old deadline replaced by a new one in the same sentence",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d22",
+      "about": "A time that does not exist: the night the US clocks go forward",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d23",
+      "about": "A time that happens twice: the night the US clocks go back",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d24",
+      "about": "An ISO date with a fixed offset that is not a whole hour",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d25",
+      "about": "The zone is stated once for the whole email",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d26",
+      "about": "\"Local time\" is not a time zone",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d27",
+      "about": "A date written out in words",
+      "expected": 1,
+      "found": 0,
+      "missed": 1,
+      "wrong": 0,
+      "extra": 0,
+      "notes": [
+        "Missed: \"the fee is paid\""
+      ]
+    },
+    {
+      "id": "d28",
+      "about": "A day with no month: \"by the 16th\"",
+      "expected": 1,
+      "found": 0,
+      "missed": 1,
+      "wrong": 0,
+      "extra": 0,
+      "notes": [
+        "Missed: \"confirm your attendance\""
+      ]
+    },
+    {
+      "id": "d29",
+      "about": "The deadline is only in the subject line",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d30",
+      "about": "A deadline with no \"by\" or \"due\": \"back Friday\"",
+      "expected": 1,
+      "found": 0,
+      "missed": 1,
+      "wrong": 0,
+      "extra": 0,
+      "notes": [
+        "Missed: \"signed offer letter back\""
+      ]
+    },
+    {
+      "id": "d31",
+      "about": "An event date and a deadline side by side",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d32",
+      "about": "\"You have until\"",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d33",
+      "about": "No deadline: \"closed until\"",
+      "expected": 0,
+      "found": 0,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d34",
+      "about": "Abbreviations everywhere: \"Thurs., Jul. 22nd, 2027, 12 noon CT\"",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d35",
+      "about": "The weekday and the date do not agree",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d36",
+      "about": "A zone that is 45 minutes off the hour",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d37",
+      "about": "24-hour time, named city, on the day the UK clocks change",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d38",
+      "about": "A forwarded message",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d39",
+      "about": "\"May\" the month next to \"may\" the verb",
+      "expected": 1,
+      "found": 1,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 0,
+      "notes": []
+    },
+    {
+      "id": "d40",
+      "about": "No deadline: a due date that has already been met",
+      "expected": 0,
+      "found": 0,
+      "missed": 0,
+      "wrong": 0,
+      "extra": 1,
+      "notes": [
+        "Reported something that is not a deadline: \"Your payment due on July 20, 2027 was received on July 14, 2027.\""
+      ]
+    }
+  ]
+}

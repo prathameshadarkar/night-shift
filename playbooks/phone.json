@@ -1,0 +1,129 @@
+{
+  "id": "phone",
+  "name": "Phone",
+  "shortTitle": "Phone",
+  "tile": "tile-phone",
+  "taskType": "office",
+  "channel": "email",
+  "counterpart": "carrier",
+  "matchWords": ["carrier", "esim", "sim card", "roaming", "phone plan", "prepaid plan", "prepaid", "us number", "us phone number", "activate before"],
+  "words": {
+    "phone_model": ["which phone", "what phone", "phone model", "model of phone", "which model", "what model", "handset", "device"],
+    "phone_unlocked": ["unlocked", "locked", "carrier lock", "network lock", "sim lock"],
+    "stay_length": ["how long", "length of stay", "how many months", "staying"],
+    "phone_budget": ["budget", "how much", "spend", "price range"]
+  },
+  "sample": {
+    "contact": {
+      "name": "Brightline Mobile",
+      "address": "support@brightlinemobile.example",
+      "sourceTitle": "Brightline Mobile, help for international students (sample)",
+      "sourceUrl": "https://www.brightlinemobile.example/international-students"
+    }
+  },
+  "things": ["plan", "esim", "sim", "number"],
+  "askFirst": [
+    {
+      "id": "other-payment",
+      "when": ["card", "pay"],
+      "question": "They may not take a card from your home bank. If they say no, should I ask whether there is another way to pay? I only ask. I never pay.",
+      "yes": {
+        "label": "Yes, ask them",
+        "option": { "id": "other-payment", "label": "Another way to pay", "match": ["another way to pay", "a different way to pay", "different way to pay", "other ways to pay"], "anyTime": false },
+        "branchNo": "Ask if there is another way to pay"
+      },
+      "no": { "label": "Ask me first", "branchNo": "Pause, and ask you" }
+    }
+  ],
+  "usuallyAsk": [
+    { "label": "Phone model", "fact": "phone_model" },
+    { "label": "Whether the phone is unlocked", "fact": "phone_unlocked" },
+    { "label": "Arrival date", "fact": "arrival_date" },
+    { "label": "Length of stay", "fact": "stay_length" },
+    { "label": "Monthly budget", "fact": "phone_budget" }
+  ],
+  "defaults": {
+    "mayShare": ["phone_model", "phone_unlocked", "arrival_date", "stay_length"],
+    "offerShare": ["phone_budget", "full_name"],
+    "mayAgree": [],
+    "mustAsk": [
+      {
+        "id": "price",
+        "label": "Plan prices, fees and contracts",
+        "keywords": ["price", "prices", "pricing", "fee", "fees", "charge", "charges", "activation fee", "contract", "autopay", "auto pay", "credit check", "intro price", "introductory", "goes up to"]
+      }
+    ],
+    "wakeIf": [{ "id": "number-lost", "label": "I could lose a phone number", "keywords": ["deactivat*", "lose your number", "lose the number", "number will be released", "number will be recycled"] }]
+  },
+  "never": [
+    {
+      "id": "no-buying",
+      "label": "Never buy a plan, start a subscription or activate a line",
+      "patterns": ["\\b(sign (me|her|him|them|us) up|activate (it|the plan|the line|the sim|the esim|my|her) (now|today|right away)|start (the|my|her) (plan|subscription)|place (the|an|my|her) order|go ahead and (activate|order|buy|start))\\b"]
+    },
+    {
+      "id": "no-card-details",
+      "label": "Never share card or payment details",
+      "patterns": ["\\b(card (number|details)|cvv|cvc|expiry date|expiration date|billing address)\\b"]
+    },
+    {
+      "id": "no-porting",
+      "label": "Never move, give up or cancel the home number",
+      "patterns": ["\\b(port|cancel|transfer|give up|release) (my|her|his|their|the) (home |indian |current |old )?number\\b"]
+    }
+  ],
+  "rules": { "studentWritesFirst": false, "maxNewContactsPerDay": null, "maxAutoReplies": 4 },
+  "sources": [
+    { "what": "plans", "label": "The carrier's own plan page" },
+    { "what": "rules", "label": "The carrier's help page for customers from abroad" },
+    { "what": "phone", "label": "The phone maker's page on eSIM and unlocking" }
+  ],
+  "plan": {
+    "bubble": "I found the {who}'s help address on their website.",
+    "steps": [
+      { "id": "ask", "when": "{startWhen}", "title": "Ask the {who} your questions" },
+      {
+        "id": "answer",
+        "when": "When they answer",
+        "title": "I choose the next step",
+        "branches": [
+          { "on": "yes", "then": "Note what they confirmed, with the date" },
+          { "on": "no", "then": "{backup}" },
+          { "on": "silence", "then": "Send one follow-up at {followUpTime} their time" },
+          { "on": "surprise", "then": "Pause, and ask you" }
+        ]
+      },
+      { "id": "report", "when": "{wakeTime} your time", "title": "Tell you what they said, and what it means for your number" }
+    ]
+  },
+  "firstMessage": "Hello, I am an international student and I arrive on {arrival_date}. Can I activate a plan with a US number before I fly, and can I pay with a card from my home bank? Thank you, {firstName}",
+  "result": { "title": "The carrier answered", "detail": "Their answer is in the conversation.", "headline": "Got their answer.", "explain": "" },
+  "mayNeed": [
+    {
+      "id": "us-address",
+      "needs": "a US address",
+      "short": "a US address",
+      "keywords": ["us address", "u s address", "american address", "address in the us", "address in the united states"],
+      "playbook": null,
+      "suggest": "Settle where you will live",
+      "why": "The carrier needs a US address before it can start your plan.",
+      "whyTonight": "The carrier needs a US address before it can start your plan."
+    },
+    {
+      "id": "unlocked-phone",
+      "needs": "an unlocked phone",
+      "short": "an unlocked phone",
+      "keywords": ["unlocked phone", "unlock your phone", "phone must be unlocked", "phone needs to be unlocked", "carrier unlock"],
+      "playbook": null,
+      "suggest": "Ask your home carrier to unlock your phone",
+      "why": "The new plan will not work on a locked phone.",
+      "whyTonight": "The new plan will not work on a locked phone, and unlocking can take a few days."
+    }
+  ],
+  "whenAskedForDocument": {
+    "label": "Say you will show it in a store",
+    "draft": "Hello, I would rather not send my {document} by email. Can I show it in one of your stores after I arrive? Thank you, {firstName}"
+  },
+  "link": null,
+  "noEmail": null
+}

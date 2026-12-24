@@ -7,6 +7,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { app, mutate } from '@/server/app';
 import { VISITOR_COOKIE, visitorCookiePath } from '@/server/links/cookie';
+import { changeAnswers, FriendsError } from '@/server/friends/engine';
 import { acceptCall, askOnLink, deleteVisitor, LinkError, linkByToken, saveAnswer, startVisit, visitorByKey } from '@/server/links/engine';
 
 /** The link's own page. A token that is not shaped like one goes to the front page and nowhere else. */
@@ -85,6 +86,27 @@ export async function acceptAction(token: string, form: FormData): Promise<void>
     await mutate((a) => acceptCall(a.ctx, visitorId, { time: text(form, 'time'), contact: text(form, 'contact') }));
     return '';
   });
+  redirect(page(token, query));
+}
+
+/**
+ * On a friends link, someone who already answered can change their mind ("I can't
+ * make it after all"). All their answers are saved together, as one change.
+ */
+export async function changeAction(token: string, form: FormData): Promise<void> {
+  const visitorId = await me(token);
+  if (!visitorId) redirect(page(token));
+  const changes: Record<string, string> = {};
+  for (const [name, value] of form.entries()) if (name.startsWith('q_') && typeof value === 'string') changes[name.slice(2, 42)] = value;
+  let query = '';
+  try {
+    const { changed } = await mutate((a) => changeAnswers(a.ctx, visitorId, changes));
+    query = changed > 0 ? '?n=changed' : '?n=same';
+  } catch (err) {
+    if (!(err instanceof FriendsError)) throw err;
+    // A closed link shows its own closed page. Anything else is a wrong answer.
+    query = err.code === 'question' ? '?e=question' : '';
+  }
   redirect(page(token, query));
 }
 

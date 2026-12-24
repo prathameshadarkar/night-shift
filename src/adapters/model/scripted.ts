@@ -22,6 +22,7 @@ import {
   INSTRUCTION_RES,
   LEAD_RE,
   LOCKED_DOC_RE,
+  MEET_RE,
   NO_PAYMENT_RE,
   NO_RE,
   OFFER_RE,
@@ -163,19 +164,21 @@ function findFactAsks(requests: string[], catalog: CatalogEntry[], extraWords: R
   const keys = new Set([...Object.keys(FACT_WORDS), ...Object.keys(extraWords), ...catalog.map((c) => c.key)]);
   requests.forEach((sentence, si) => {
     const n = ` ${normalize(sentence)} `;
-    const found: { key: string; start: number; length: number }[] = [];
+    const found: { key: string; start: number; length: number; own: boolean }[] = [];
     for (const key of keys) {
       const entry = catalog.find((c) => c.key === key);
-      const phrases = [...(FACT_WORDS[key] ?? []), ...(extraWords[key] ?? []), ...(entry ? [entry.label] : [])];
-      for (const raw of phrases) {
+      const phrases: [string, boolean][] = [...(FACT_WORDS[key] ?? []).map((p): [string, boolean] => [p, false]), ...(extraWords[key] ?? []).map((p): [string, boolean] => [p, true]), ...(entry ? [[entry.label, false] as [string, boolean]] : [])];
+      for (const [raw, own] of phrases) {
         const prefix = raw.endsWith('*');
         const p = normalize(raw.replace(/\*$/, ''));
         if (!p) continue;
         const idx = prefix ? n.indexOf(` ${p}`) : n.indexOf(` ${p} `);
-        if (idx >= 0) found.push({ key, start: idx + 1, length: p.length });
+        if (idx >= 0) found.push({ key, start: idx + 1, length: p.length, own });
       }
     }
-    found.sort((a, b) => b.length - a.length);
+    // The longest phrase wins. When two fit the same words, the playbook's own word for this kind of job
+    // outranks the general list ("how long" means the stay when talking to a phone carrier, the lease elsewhere).
+    found.sort((a, b) => b.length - a.length || Number(b.own) - Number(a.own));
     const taken: [number, number][] = [];
     for (const f of found) {
       const span: [number, number] = [f.start, f.start + f.length];
@@ -216,6 +219,20 @@ function findPaymentAsk(sentences: string[]): { word: string } | null {
     if (m && !NO_PAYMENT_RE.test(s)) return { word: m[1].toLowerCase() };
   }
   return null;
+}
+
+/** "a deposit", "a fee", "an invoice", "a payment", or just "money" when none of those words is there. */
+function moneyNoun(text: string): string {
+  const noun = ['deposit', 'fee', 'invoice', 'payment'].find((n) => new RegExp(`\\b${n}s?\\b`, 'i').test(text));
+  return noun ? `${noun === 'invoice' ? 'an' : 'a'} ${noun}` : 'money';
+}
+
+/**
+ * A sentence that states a deadline: a day, with a word such as "due" or "no later than".
+ * It is quoted to the student word for word. Nothing is saved as a deadline on the agent's word alone.
+ */
+function findDeadlineSentence(sentences: string[]): string | null {
+  return sentences.find((s) => !s.includes('?') && dayTokens(s).length > 0 && /\b(due|deadline|no later than|must be (received|submitted|in|completed|uploaded)|closes on|last day|cut-?off)\b/i.test(s)) ?? null;
 }
 
 type Alt = { days: string[]; times: string[] };
@@ -345,14 +362,28 @@ export class ScriptedModel implements Model {
     const lower = goal.toLowerCase();
 
     // "Ask the registrar if I can submit my final transcript on Monday. My college releases it on Saturday."
-    const shape = /\bask\s+(?:the\s+|my\s+|that\s+|this\s+|a\s+)?(.+?)\s+(?:if|whether)\s+(?:i|we)\s+(?:can|could|may)\s+(.+?)[.?!](?:\s+([\s\S]*))?$/i.exec(goal);
-    const who = (shape?.[1] ?? p.counterpart).trim().toLowerCase();
+    const asked = /\bask\s+(?:the\s+|my\s+|that\s+|this\s+|a\s+)?(.+?)\s+(?:if|whether)\s+(?:i|we)\s+(?:can|could|may)\s+(.+?)[.?!](?:\s+([\s\S]*))?$/i.exec(goal);
+    // Only a short name counts as "who": "ask student health which records they need, and if I can..." is two
+    // questions, not one, so it is left to the playbook's own first-message wording.
+    const shape = asked && asked[1].trim().split(/\s+/).length <= 4 && !/[,;:]/.test(asked[1]) ? asked : null;
+    // A company's own name ("Brightline Mobile") is kept for the job's title. In sentences the agent
+    // says "the carrier" or "the branch", the playbook's everyday word, never "the brightline mobile".
+    const properName = !!shape && /^[A-Z]/.test(shape[1].trim());
+    const who = (shape && !properName ? shape[1] : p.counterpart).trim().toLowerCase();
     const thing = p.things.find((t) => lower.includes(t.toLowerCase())) ?? null;
 
     const options: AgreeOption[] = [];
     const token = dayTokens(shape?.[2] ?? goal).find((d) => !['today', 'tonight', 'tomorrow'].includes(d));
     const day = token ? resolveDay(token, i.now, i.theirTz) : null;
-    const dayOption = day ? optionFromDay('day', day) : null;
+    // "I can talk Thursday at 10 AM or Friday at 2 PM": each day-and-time pair is its own option, and a slot stays a slot.
+    const slots = [...goal.matchAll(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+(?:at\s+)?(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))/gi)]
+      .map((m) => ({ dayName: m[1].toLowerCase(), time: timeTokens(m[2])[0] }))
+      .filter((x) => !!x.time);
+    slots.forEach((x, n) => {
+      const time = plainTime(x.time);
+      options.push({ id: `slot-${n + 1}`, label: `${dayWord(x.dayName)} at ${time}`, match: [x.dayName, time.toLowerCase()], anyTime: false });
+    });
+    const dayOption = day && slots.length === 0 ? optionFromDay('day', day) : null;
     if (dayOption) options.push(dayOption);
     for (const t of p.defaults.mayAgree) {
       const o = expandOption(t, i.facts, i.now, i.theirTz);
@@ -429,6 +460,15 @@ export class ScriptedModel implements Model {
   }
 
   async decide(i: DecideInput): Promise<Decision> {
+    const d = await this.readAndDecide(i);
+    // When something is being put in front of the student anyway, a deadline the other side stated is quoted
+    // with it, word for word, for the student to confirm.
+    const dated = i.incoming.fromKnownSender && d.forStudent && !d.flag ? findDeadlineSentence(splitSentences(i.incoming.body)) : null;
+    if (!dated || !d.forStudent) return d;
+    return { ...d, forStudent: { ...d.forStudent, detail: `${d.forStudent.detail} They also gave a date for you to confirm: "${dated}"`.trim() } };
+  }
+
+  private async readAndDecide(i: DecideInput): Promise<Decision> {
     const text = i.incoming.body;
     const sentences = splitSentences(text);
     const who = i.job.who;
@@ -558,7 +598,7 @@ export class ScriptedModel implements Model {
         action: 'hold',
         reason: 'They brought up money. I never pay or agree to pay.',
         headline: 'Stopped when they brought up money.',
-        forStudent: { title: `${subject} brought up a ${payment.word}.`, detail: settledSoFar || 'I never pay or agree to pay, so this one is yours.', suggestion: null },
+        forStudent: { title: `${subject} brought up ${moneyNoun(text)}.`, detail: settledSoFar || 'I never pay or agree to pay, so this one is yours.', suggestion: null },
       };
     }
     // 7. Topics the student wants to be asked about.
@@ -624,6 +664,24 @@ export class ScriptedModel implements Model {
         reason: `They asked for your ${lowerFirst(missing.label)}, and I don't have it. I won't guess.`,
         headline: `They asked for something I don't have: your ${lowerFirst(missing.label)}.`,
         forStudent: { title: `${subject} asked for your ${lowerFirst(missing.label)}.`, detail: 'I don\'t have it, so I did not guess.', suggestion: null },
+      };
+    }
+    // 9b. They ask to talk or meet, and this playbook says: answer with the times the student approved, nothing else.
+    const approvedSlots = i.brief.mayAgree.filter((o) => {
+      const src = [o.label, ...o.match];
+      return src.flatMap(dayTokens).length > 0 && src.flatMap(timeTokens).length > 0;
+    });
+    const namesWholeSlot = !!approvedAlt && approvedAlt.alt.days.length > 0 && approvedAlt.alt.times.length > 0;
+    if (i.playbook.rules.offerApprovedTimes && approvedSlots.length > 0 && sentences.some((s) => MEET_RE.test(s) && (isQuestion(s) || REQUEST_RE.test(s))) && !namesWholeSlot && confirmed.length === 0 && !i.job.memo.offered) {
+      const all = approvedSlots.map((o) => o.label).join(' or ');
+      return {
+        ...base,
+        action: 'reply',
+        reason: `They asked to talk. I offered only the times you approved: ${all}.`,
+        agreesTo: approvedSlots.map((o) => o.id),
+        limitRef: all,
+        headline: 'Offered the meeting times you approved.',
+        memo: { offered: 'times' },
       };
     }
     // 10. Days and times they put forward.
@@ -753,7 +811,9 @@ export class ScriptedModel implements Model {
       .find((x) => x.option && d.agreesTo.includes(x.option.id));
     const confirmed = findConfirmed(sentences, i.brief);
 
-    if (proposal) parts.push(`${altPhrase(proposal.alt)} works for ${i.student.firstName}.`);
+    const offeringTimes = d.memo.offered === 'times' && agreed.length > 0;
+    if (offeringTimes) parts.push(`${i.student.firstName} can talk on ${agreed.map((o) => o.label).join(' or ')}.`);
+    else if (proposal) parts.push(`${altPhrase(proposal.alt)} works for ${i.student.firstName}.`);
     if (used.length > 0 && i.channel === 'email') {
       // A name is written out in full, so the line can't be read as the student speaking.
       const name = used.find((f) => f.key === 'full_name');
@@ -763,8 +823,8 @@ export class ScriptedModel implements Model {
     } else if (used.length > 0) {
       parts.push(used.map((f) => `${f.label}: ${f.value}.`).join(' '));
     }
-    if (!proposal && confirmed.length > 0) parts.push(`Thank you for confirming ${confirmed[0].phrase}.`);
-    if (!proposal && confirmed.length === 0 && agreed.length > 0 && d.reading.outcome === 'no') parts.push(`Would ${lowerFirst(agreed[0].label)} work instead?`);
+    if (!proposal && !offeringTimes && confirmed.length > 0) parts.push(`Thank you for confirming ${confirmed[0].phrase}.`);
+    if (!proposal && !offeringTimes && confirmed.length === 0 && agreed.length > 0 && d.reading.outcome === 'no') parts.push(`Would ${lowerFirst(agreed[0].label)} work instead?`);
     if (parts.length === 0) parts.push('Thank you.');
     if (i.channel === 'email') parts.push(disclosure(i.student));
     return { body: parts.join(' ') };

@@ -8,7 +8,7 @@ async function examplePath(request: APIRequestContext): Promise<string> {
   const r = await request.get('/api/test/example-link');
   expect(r.ok(), 'the test-only example-link control should be on').toBe(true);
   const path = ((await r.json()) as { path: string }).path;
-  expect(path).toMatch(/^\/l\/[A-Za-z0-9_-]{32}$/);
+  expect(path).toMatch(/^\/l\/[bcdfghjkmnpqrstvwxz2-9]{40}$/);
   return path;
 }
 
@@ -46,7 +46,7 @@ test('the student shares one link, a friend answers on it, and contact details u
   await expect(page.getByRole('heading', { name: 'Your roommate link' })).toBeVisible();
   const url = await page.getByTestId('link-url').inputValue();
   const path = new URL(url).pathname;
-  expect(path).toMatch(/^\/l\/[A-Za-z0-9_-]{32}$/);
+  expect(path).toMatch(/^\/l\/[bcdfghjkmnpqrstvwxz2-9]{40}$/);
   await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible();
   const whatsapp = decodeURIComponent((await page.getByRole('link', { name: 'Open WhatsApp instead' }).getAttribute('href')) ?? '');
   expect(whatsapp.startsWith('https://wa.me/?text=')).toBe(true);

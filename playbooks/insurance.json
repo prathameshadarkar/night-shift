@@ -1,0 +1,100 @@
+{
+  "id": "insurance",
+  "name": "Insurance",
+  "shortTitle": "Insurance",
+  "tile": "tile-insurance",
+  "taskType": "office",
+  "channel": "email",
+  "counterpart": "student health office",
+  "matchWords": ["insurance", "vaccine", "vaccines", "vaccination", "immunization", "immunisation", "student health", "waive", "waiver"],
+  "words": {
+    "insurer_name": ["who is your insurance with", "insurance company", "insurance provider", "insurer", "who insures you", "name of your plan"],
+    "vaccine_history": ["which vaccines", "what vaccines", "vaccines you have had", "vaccines have you had", "vaccination history", "immunization history", "immunisation history", "shots you have had"]
+  },
+  "sample": {
+    "contact": {
+      "name": "Student health office",
+      "address": "health@northfield.example",
+      "sourceTitle": "Northfield University, Student Health contact page (sample)",
+      "sourceUrl": "https://www.northfield.example/health/contact"
+    }
+  },
+  "things": ["vaccine records", "insurance", "waiver", "records"],
+  "askFirst": [],
+  "usuallyAsk": [
+    { "label": "Program", "fact": "program" },
+    { "label": "Student ID number", "fact": "student_id" },
+    { "label": "Your insurance company", "fact": "insurer_name" },
+    { "label": "A coverage summary or vaccine records (documents: always held for you)", "fact": null }
+  ],
+  "defaults": {
+    "mayShare": ["full_name", "program"],
+    "offerShare": ["student_id", "insurer_name"],
+    "mayAgree": [],
+    "mustAsk": [
+      { "id": "money", "label": "Anything about fees or premiums", "keywords": ["fee", "fees", "charge", "charges", "premium", "premiums", "cost", "costs", "billed", "bill"] },
+      {
+        "id": "good-enough",
+        "label": "Whether my plan or my vaccines are good enough",
+        "keywords": ["meets our requirements", "meet our requirements", "meets the requirements", "meet the requirements", "comparable coverage", "equivalent coverage", "minimum coverage", "is sufficient", "is adequate", "qualifies", "qualify"]
+      }
+    ],
+    "wakeIf": [
+      {
+        "id": "registration-hold",
+        "label": "A hold on my registration or enrollment",
+        "keywords": ["registration hold", "hold on your registration", "hold on your account", "hold will be placed", "not be able to register", "cannot register", "dropped from your classes", "enrollment will be cancelled", "enrollment will be canceled"]
+      }
+    ]
+  },
+  "never": [
+    {
+      "id": "no-judging",
+      "label": "Never say whether a plan, a vaccine or a record is good enough. The office decides",
+      "patterns": ["\\b(plan|coverage|insurance|policy|vaccin\\w*|immuni[sz]ation\\w*|record\\w*)\\b[^.]{0,50}\\b(meets?|satisf\\w+|qualif\\w+|complies|comply|covers everything|is enough|are enough|should be accepted|will be accepted)\\b"]
+    },
+    {
+      "id": "no-medical-details",
+      "label": "Never share medical details or records",
+      "patterns": ["\\b(diagnos\\w+|medication\\w*|allerg\\w+|medical histor\\w+|blood (type|group)|vaccinated (on|in|for|against)|dose[sd]? (on|in)|tested (positive|negative))\\b"]
+    },
+    {
+      "id": "no-waiver-promises",
+      "label": "Never promise that a waiver will be approved",
+      "patterns": ["\\bwaiver\\b[^.]{0,40}\\b(will be|is|has been) (approved|granted|accepted)\\b"]
+    }
+  ],
+  "rules": { "studentWritesFirst": false, "maxNewContactsPerDay": null, "maxAutoReplies": 4 },
+  "sources": [
+    { "what": "records", "label": "Student health's own page on required vaccines" },
+    { "what": "waiver", "label": "The university's insurance waiver page" },
+    { "what": "rules", "label": "The state health department's rules for students" }
+  ],
+  "plan": {
+    "bubble": "I found the {who}'s address and hours on their website.",
+    "steps": [
+      { "id": "ask", "when": "{startWhen}", "title": "Ask the {who} your questions" },
+      {
+        "id": "answer",
+        "when": "When they answer",
+        "title": "I choose the next step",
+        "branches": [
+          { "on": "yes", "then": "Note what they need, and show you any date they give so you can confirm it" },
+          { "on": "no", "then": "{backup}" },
+          { "on": "silence", "then": "Send one follow-up at {followUpTime} their time" },
+          { "on": "surprise", "then": "Pause, and ask you" }
+        ]
+      },
+      { "id": "report", "when": "{wakeTime} your time", "title": "Tell you what they need from you, and by when" }
+    ]
+  },
+  "firstMessage": "Hello, I am an incoming student. Which vaccine records do you need from me, and can I waive the university insurance with my own plan? Thank you, {firstName}",
+  "result": { "title": "Student health answered", "detail": "Their answer is in the conversation.", "headline": "Got their answer.", "explain": "" },
+  "mayNeed": [],
+  "whenAskedForDocument": {
+    "label": "Say you will upload it yourself",
+    "draft": "Hello, I will upload my {document} through the student health portal myself. Could you send me the link? Thank you, {firstName}"
+  },
+  "link": null,
+  "noEmail": null
+}

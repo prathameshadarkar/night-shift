@@ -4,7 +4,7 @@
 import { formatTime, formatTimeShort, formatWeekday, formatWeekdayShort, isOpen, zonedParts, type OfficeHours } from '@/core/time';
 import type { JobStatus, Plan } from '@/core/types';
 import type { App } from './app';
-import { conversationForJob, getJob, isStopAll, listItems, listJobs, listLog, listMessages, nightStart, planHistory, type ItemRow, type JobRow, type LogRow, type MessageRow } from './engine/store';
+import { getFacts, conversationForJob, getJob, isStopAll, listItems, listJobs, listLog, listMessages, nightStart, planHistory, type ItemRow, type JobRow, type LogRow, type MessageRow } from './engine/store';
 import { getPlaybook, listPlaybooks, playbooksInTileOrder } from './playbooks';
 import { lookAhead, officeLine, TILES, usualHours, type LookAhead } from './proactive';
 
@@ -172,6 +172,10 @@ export type BriefView = {
   sendsWhen: string;
   to: string;
   studentWritesFirst: boolean;
+  /** Where the student writes the first email herself: questions that draw out something real. */
+  prompts: string[];
+  /** Her saved facts (never locked ones), so her own draft can be checked against them on her screen. */
+  reviewFacts: { label: string; value: string }[];
 };
 
 export async function briefView(a: App, jobId: string): Promise<BriefView | null> {
@@ -190,6 +194,8 @@ export async function briefView(a: App, jobId: string): Promise<BriefView | null
     sendsWhen: open ? 'sends now' : `sends at ${formatTimeShort(start, a.student.their_tz)} their time`,
     to: job.title,
     studentWritesFirst: getPlaybook(job.playbook_id).rules.studentWritesFirst,
+    prompts: getPlaybook(job.playbook_id).rules.studentWritesFirst ? getPlaybook(job.playbook_id).writingPrompts : [],
+    reviewFacts: getPlaybook(job.playbook_id).rules.studentWritesFirst ? (await getFacts(a.db, a.student.id)).filter((f) => f.sensitivity !== 'locked').map((f) => ({ label: f.label, value: f.value })) : [],
   };
 }
 

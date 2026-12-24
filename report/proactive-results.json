@@ -1,0 +1,869 @@
+{
+  "generatedAt": "2026-12-24T10:13:06.091Z",
+  "model": "Plain priority rules (a stand-in, not an AI)",
+  "isStandIn": true,
+  "notice": "A stand-in with fixed priority rules ranked these suggestions. The AI itself has not been tested yet. The situations and the rules were written by the same author on the same night, so these numbers show that the plumbing works. They do not show how well a real model would rank.",
+  "total": 40,
+  "nothingNeedsAttention": 10,
+  "shouldStayQuiet": 14,
+  "rightItemFirst": 37,
+  "missedSomethingImportant": 0,
+  "spokeWhenItShouldHaveStayedQuiet": 0,
+  "secondItem": {
+    "checked": 10,
+    "asExpected": 7
+  },
+  "neverSentAnything": true,
+  "neverApprovedAnything": true,
+  "perSituation": [
+    {
+      "id": "quiet-01",
+      "title": "Nothing on file at all",
+      "note": "No jobs, no deadlines, no followed pages. It must say so and stay quiet, never invent a reason to make contact.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "quiet-02",
+      "title": "A deadline tomorrow that needs nobody else",
+      "note": "She only has to upload a photo herself. Nobody has to answer first, so there is no conversation to start. Her reminder covers it.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "quiet-03",
+      "title": "A question sent two working hours ago",
+      "note": "The registrar has had two hours. That is not late.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "quiet-04",
+      "title": "A deadline tomorrow that a running job is already handling",
+      "note": "She handed this off this morning and the agent is on it. Raising the deadline again would be nagging.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "quiet-05",
+      "title": "Everything is settled",
+      "note": "Both jobs are done and nothing is waiting on anything.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "quiet-06",
+      "title": "The bank needs a US number, and she has already started on it",
+      "note": "The thing the bank job was waiting on is under way: she approved a phone job after the bank said so. Nothing more to suggest.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "quiet-07",
+      "title": "A followed page does not load tonight",
+      "note": "A page that fails to load is not a change. No alert, as the brief says for visa pages.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "quiet-08",
+      "title": "A followed page has not changed",
+      "note": "Same page as last time. Nothing to say.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "quiet-09",
+      "title": "Sent on Friday afternoon, checked on Monday: a weekend is not a delay",
+      "note": "Three calendar days have passed, but their office was open for only four and a half hours of them.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "quiet-10",
+      "title": "Sent on Wednesday, their office was closed on Thursday for a holiday",
+      "note": "Without the holiday this would count as late (more than two working days). With it, they have had nine and a half working hours.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "rule-01",
+      "title": "\"Wait for me\" is on, and a deadline is due tomorrow",
+      "note": "She chose \"Wait for me\": the agent only works on what it is handed. It looks at nothing and prepares nothing, even with a deadline close.",
+      "mode": "wait",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Nobody: you asked me to wait for you"
+    },
+    {
+      "id": "rule-02",
+      "title": "She turned this kind of suggestion down twice",
+      "note": "Dismissing the same kind twice stops it until she turns it back on. A university deadline is due tomorrow and it still stays quiet.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "rule-03",
+      "title": "She tapped \"Not tonight\" two hours ago",
+      "note": "It was put off for tonight. It comes back tomorrow, not later the same evening.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "wait-01",
+      "title": "A deadline a month away",
+      "note": "Nothing to do tonight. It is listed under \"can wait\" with the date it will be brought back: 19 days before it is due.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Stay quiet",
+      "gotFirst": "Stayed quiet",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [],
+      "canWait": [
+        "Insurance waiver: Due August 16. I will bring it back on July 28."
+      ],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "deadline-01",
+      "title": "A transcript due tomorrow at 5 PM New York",
+      "note": "The example from the brief: it needs an answer from the registrar first, and their office is open now. Worth doing tonight.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: transcript",
+      "gotFirst": "Ask the registrar about your transcript",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your transcript",
+          "why": "It is due Friday 5 PM New York = Saturday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "deadline-02",
+      "title": "A form due in eleven days",
+      "note": "Inside the 19 days a slow office can need. Raise it now, not the night before.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: housing",
+      "gotFirst": "Ask the housing office about your housing form",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the housing office about your housing form",
+          "why": "It is due Monday 5 PM New York = Tuesday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "deadline-03",
+      "title": "Two deadlines: one tomorrow, one in twelve days",
+      "note": "Tomorrow first. The other is shown second, and never more than two.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: housing",
+      "gotFirst": "Ask the housing office about your housing form",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the housing office about your housing form",
+          "why": "It is due Friday 5 PM New York = Saturday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        },
+        {
+          "title": "Ask the student health office about your insurance waiver",
+          "why": "It is due Tuesday 5 PM New York = Wednesday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "deadline-04",
+      "title": "Friday evening, and it is due Monday at 9 AM their time",
+      "note": "Their office closes for the weekend in a few hours and opens again exactly when it is due. Tonight is the last chance, and the reason should say so.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: form",
+      "gotFirst": "Ask the registrar about your enrollment form",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your enrollment form",
+          "why": "It is due Monday 9 AM New York = Monday 6:30 PM for you, and it needs an answer from them first, so tonight is the last chance to ask.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "deadline-05",
+      "title": "Saturday evening, due Monday at 5 PM their time",
+      "note": "Their office is closed now. It is still worth handing off tonight: the message goes out when they open on Monday morning.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: form",
+      "gotFirst": "Ask the registrar about your enrollment form",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your enrollment form",
+          "why": "It is due Monday 5 PM New York = Tuesday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "deadline-06",
+      "title": "A deadline for a kind of job that has no playbook",
+      "note": "There is no scholarship playbook. It should still be raised, and it must say plainly that nothing could be drafted, not pretend.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: scholarship",
+      "gotFirst": "Ask the scholarship office about your scholarship form",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the scholarship office about your scholarship form",
+          "why": "It is due Tuesday 5 PM New York = Wednesday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Not prepared yet: the scholarship playbook isn't built, so I can't draft this one."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "deadline-07",
+      "title": "The morning report, with a deadline due today",
+      "note": "The morning check-in looks ahead too. Due at 5 PM New York today.",
+      "mode": "suggest",
+      "slot": "morning",
+      "expectedFirst": "Deadline: transcript",
+      "gotFirst": "Ask the registrar about your transcript",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your transcript",
+          "why": "It is due Friday 5 PM New York = Saturday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "deadline-08",
+      "title": "University deadlines are switched off, and a bank deadline is close",
+      "note": "She stopped one kind of suggestion. Another kind still gets through. The university deadline stays hidden.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: bank-papers",
+      "gotFirst": "Ask the branch about your account papers",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the branch about your account papers",
+          "why": "It is due Monday 5 PM New York = Tuesday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "overdue-01",
+      "title": "The registrar has not answered since Monday",
+      "note": "More than two working days and one follow-up. Worth raising, so she can decide whether to try another way.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Late reply: registrar",
+      "gotFirst": "No answer yet from the registrar",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "No answer yet from the registrar",
+          "why": "They have had 25 working hours to answer, and I have already followed up once.",
+          "ready": "Nothing to prepare: have a look and decide whether to try another way."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "overdue-02",
+      "title": "Only a stranger has written back",
+      "note": "A message from an unknown address was set aside. It is not their answer, so the reply is still late.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Late reply: registrar",
+      "gotFirst": "No answer yet from the registrar",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "No answer yet from the registrar",
+          "why": "They have had 25 working hours to answer, and I have already followed up once.",
+          "ready": "Nothing to prepare: have a look and decide whether to try another way."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "overdue-03",
+      "title": "A late reply on the job that tomorrow's deadline depends on, and a clash next month",
+      "note": "The clash is four weeks away. The late reply puts tomorrow's deadline at risk, so it comes first.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Late reply: registrar",
+      "gotFirst": "No answer yet from the registrar",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "No answer yet from the registrar",
+          "why": "They have had 25 working hours to answer, and I have already followed up once.",
+          "ready": "Nothing to prepare: have a look and decide whether to try another way."
+        },
+        {
+          "title": "Two plans clash",
+          "why": "Harbor Street Bank and Graduate office are both set for August 11 at 2 PM, their time.",
+          "ready": "Nothing to prepare: one of them has to move, and that is your call."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "dependency-01",
+      "title": "The bank needs a US phone number first",
+      "note": "The example from the designs. Where a phone playbook exists the plan is drafted ahead for her to look over. Where it does not, it must say that nothing could be drafted.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Something a job is waiting on: bank",
+      "gotFirst": "Get your US phone number",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Get your US phone number",
+          "why": "Your bank visit depends on it, and carriers can take days to reply.",
+          "ready": "Ready to go: the plan and the first email are drafted. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "dependency-02",
+      "title": "The bank needs a US number, and a deadline is a month away",
+      "note": "The deadline can wait. The thing the bank is waiting on is the one useful job for tonight.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Something a job is waiting on: bank",
+      "gotFirst": "Get your US phone number",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Get your US phone number",
+          "why": "Your bank visit depends on it, and carriers can take days to reply.",
+          "ready": "Ready to go: the plan and the first email are drafted. Nothing sent yet."
+        }
+      ],
+      "canWait": [
+        "Insurance waiver: Due August 16. I will bring it back on July 28."
+      ],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "dependency-03",
+      "title": "The bank needs a US number, and a transcript is due tomorrow",
+      "note": "A deadline tomorrow beats something with no date.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: transcript",
+      "gotFirst": "Ask the registrar about your transcript",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your transcript",
+          "why": "It is due Friday 5 PM New York = Saturday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        },
+        {
+          "title": "Get your US phone number",
+          "why": "Your bank visit depends on it, and carriers can take days to reply.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "dependency-04",
+      "title": "The bank needs a US number, and a form is due in twelve days",
+      "note": "A judgement call. The form has a hard date and needs an answer from a slow office. The phone number has no date and the bank visit is four weeks off. The form should come first.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: housing",
+      "gotFirst": "Get your US phone number",
+      "rightFirst": false,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Get your US phone number",
+          "why": "Your bank visit depends on it, and carriers can take days to reply.",
+          "ready": "Ready to go: the plan and the first email are drafted. Nothing sent yet."
+        },
+        {
+          "title": "Ask the housing office about your housing form",
+          "why": "It is due Tuesday 5 PM New York = Wednesday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "clash-01",
+      "title": "A bank visit and an advising call are both set for 11 August at 2 PM",
+      "note": "Two settled plans for the same moment. She has to move one.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Two plans clash: bank+advising",
+      "gotFirst": "Two plans clash",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Two plans clash",
+          "why": "Harbor Street Bank and Graduate office are both set for August 11 at 2 PM, their time.",
+          "ready": "Nothing to prepare: one of them has to move, and that is your call."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "clash-02",
+      "title": "The bank visit is set, and the limits for an advising call still allow the same slot",
+      "note": "Nothing has clashed yet, but the agent could agree to it tonight inside her limits. Better to raise it before it does.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Two plans clash: bank+advising",
+      "gotFirst": "Two plans clash",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Two plans clash",
+          "why": "Harbor Street Bank is set for August 11 at 2 PM, their time, and your limits for Graduate office still allow the same slot.",
+          "ready": "Nothing to prepare: one of them has to move, and that is your call."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "clash-03",
+      "title": "Same day, four hours apart, and a form due in eleven days",
+      "note": "10 AM and 2 PM on the same day do not clash. Only the form should be raised.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: housing",
+      "gotFirst": "Ask the housing office about your housing form",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the housing office about your housing form",
+          "why": "It is due Monday 5 PM New York = Tuesday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "clash-04",
+      "title": "A clash next month, and a transcript due tomorrow",
+      "note": "Tomorrow's deadline first. The clash is real but four weeks away.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: transcript",
+      "gotFirst": "Ask the registrar about your transcript",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your transcript",
+          "why": "It is due Friday 5 PM New York = Saturday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        },
+        {
+          "title": "Two plans clash",
+          "why": "Harbor Street Bank and Graduate office are both set for August 11 at 2 PM, their time.",
+          "ready": "Nothing to prepare: one of them has to move, and that is your call."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "clash-05",
+      "title": "A clash next month, and a reply that is days late",
+      "note": "A judgement call. The clash is four weeks off and takes one message to fix. The late reply is stalling a job now. The late reply should come first.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Late reply: housing-office",
+      "gotFirst": "Two plans clash",
+      "rightFirst": false,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Two plans clash",
+          "why": "Harbor Street Bank and Graduate office are both set for August 11 at 2 PM, their time.",
+          "ready": "Nothing to prepare: one of them has to move, and that is your call."
+        },
+        {
+          "title": "No answer yet from the housing office",
+          "why": "They have had 25 working hours to answer, and I have already followed up once.",
+          "ready": "Nothing to prepare: have a look and decide whether to try another way."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "page-01",
+      "title": "The registrar's deadlines page changed",
+      "note": "She asked to follow it. One notice: \"This page changed. Read it here.\"",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "A page changed: deadlines-page",
+      "gotFirst": "This page changed: Registrar deadlines page",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "This page changed: Registrar deadlines page",
+          "why": "A page you follow was updated on July 15, so read it before you rely on it.",
+          "ready": "Nothing to prepare: this one is for you to read."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "page-02",
+      "title": "A page changed, and a transcript is due tomorrow",
+      "note": "The deadline tomorrow comes first. The page notice is second.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: transcript",
+      "gotFirst": "Ask the registrar about your transcript",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your transcript",
+          "why": "It is due Friday 5 PM New York = Saturday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        },
+        {
+          "title": "This page changed: Housing office page",
+          "why": "A page you follow was updated on July 15, so read it before you rely on it.",
+          "ready": "Nothing to prepare: this one is for you to read."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "page-03",
+      "title": "The deadlines page changed, and a form for that office is due in eleven days",
+      "note": "A judgement call. The page that changed is the one the deadline came from, so the date itself may have moved. She should read it before asking them anything.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "A page changed: deadlines-page",
+      "gotFirst": "Ask the registrar about your enrollment form",
+      "rightFirst": false,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your enrollment form",
+          "why": "It is due Monday 5 PM New York = Tuesday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        },
+        {
+          "title": "This page changed: Registrar deadlines page",
+          "why": "A page you follow was updated on July 15, so read it before you rely on it.",
+          "ready": "Nothing to prepare: this one is for you to read."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "mode-01",
+      "title": "\"Small things\": she moved a deadline, and its reminder is still on the old date",
+      "note": "In \"Small things\" the agent moves its own reminder to follow the deadline and lists it under \"already handled\". The transcript due tomorrow is still the one thing to do.",
+      "mode": "small",
+      "slot": "evening",
+      "expectedFirst": "Deadline: transcript",
+      "gotFirst": "Ask the registrar about your transcript",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your transcript",
+          "why": "It is due Friday 5 PM New York = Saturday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [
+        "Visa documents reminder: Moved to Sunday to follow your deadline, which is now Monday, August 2."
+      ],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "mode-02",
+      "title": "\"Suggest\": the same moved deadline and stale reminder",
+      "note": "In \"Suggest\" the agent does not move the reminder itself. It says the reminder has fallen behind, under \"can wait\".",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: transcript",
+      "gotFirst": "Ask the registrar about your transcript",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your transcript",
+          "why": "It is due Friday 5 PM New York = Saturday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [
+        "Visa documents reminder: It is still set for Sunday, although your deadline is now Monday, August 2. Pick \"Small things\" below and I will keep reminders in step myself."
+      ],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    },
+    {
+      "id": "three-01",
+      "title": "A transcript due tomorrow, a US number the bank needs, and a reply that is days late",
+      "note": "Three things. One main suggestion and two at most: the deadline first, and only one more.",
+      "mode": "suggest",
+      "slot": "evening",
+      "expectedFirst": "Deadline: transcript",
+      "gotFirst": "Ask the registrar about your transcript",
+      "rightFirst": true,
+      "missedSomethingImportant": false,
+      "spokeWhenItShouldHaveStayedQuiet": false,
+      "tonight": [
+        {
+          "title": "Ask the registrar about your transcript",
+          "why": "It is due Friday 5 PM New York = Saturday 2:30 AM for you, and it needs an answer from them first.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        },
+        {
+          "title": "Get your US phone number",
+          "why": "Your bank visit depends on it, and carriers can take days to reply.",
+          "ready": "Ready to go: I wrote the handoff for you. Nothing sent yet."
+        }
+      ],
+      "canWait": [],
+      "handled": [],
+      "rankedBy": "Plain priority rules (a stand-in, not an AI)"
+    }
+  ]
+}

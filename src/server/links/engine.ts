@@ -40,6 +40,7 @@ import {
   type MessageRow,
   type StudentRow,
 } from '../engine/store';
+import { friendFinished, refreshFriendsJob } from '../friends/engine';
 import { getPlaybook } from '../playbooks';
 
 export type LinkErrorCode =
@@ -393,6 +394,13 @@ export async function saveAnswer(ctx: Ctx, visitorId: string, questionId: string
     const answers = await answersOf(db, visitor.id);
     if (!link.questions.every((q) => q.options.some((o) => o.id === answers[q.id]))) return { finished: false };
 
+    // A plan with friends has no must-haves to compare. The friends module settles it inside the student's limits.
+    if (link.kind === 'friends') {
+      await db.query("UPDATE link_visitors SET status = 'finished', finished_at = $2 WHERE id = $1", [visitor.id, ts(now)]);
+      await friendFinished({ ...ctx, db }, link, { ...visitor, status: 'finished', finished_at: now });
+      return { finished: true };
+    }
+
     // Everything is answered. Plain code compares the answers with the student's preferences.
     // Only the answers go in: no name, no picture, nothing the person typed.
     const result = compareAnswers({ answers, preferences: link.preferences, questions: specsOf(link.questions) });
@@ -716,6 +724,7 @@ export async function refreshLinkJob(ctx: Ctx, jobId: string): Promise<void> {
   const { db } = ctx;
   const link = await linkForJob(db, jobId);
   if (!link) return;
+  if (link.kind === 'friends') return refreshFriendsJob(ctx, jobId);
   const job = await getJob(db, jobId);
   const t = tally(await listVisitors(db, link.id));
   const waiting = (await openQuestions(db, link.id)).length;
@@ -736,7 +745,7 @@ export async function refreshLinkJob(ctx: Ctx, jobId: string): Promise<void> {
 export async function summarizeLink(ctx: Ctx, jobId: string): Promise<void> {
   const { db } = ctx;
   const link = await linkForJob(db, jobId);
-  if (!link) return;
+  if (!link || link.kind === 'friends') return;
   const job = await getJob(db, jobId);
   if (job.status === 'stopped' || job.status === 'taken_over') return;
   const now = ctx.clock.now();
@@ -754,8 +763,8 @@ export async function summarizeLink(ctx: Ctx, jobId: string): Promise<void> {
 
 // ---------- wording shown on the public page ----------
 
-export function linkWording(link: LinkRow, student: StudentRow, now: Date): { headline: string; intro: string; footer: string; share: string } {
-  const cfg = getPlaybook('roommates').link!;
+export function linkWording(link: LinkRow, student: StudentRow, now: Date, playbookId = 'roommates'): { headline: string; intro: string; footer: string; share: string } {
+  const cfg = getPlaybook(playbookId).link ?? getPlaybook('roommates').link!;
   const hour = zonedParts(now, student.home_tz).hour;
   const vars = {
     firstName: student.first_name,

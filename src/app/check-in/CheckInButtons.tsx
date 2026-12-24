@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { notNowAction, setModeAction } from '../actions';
+import { notNowAction, setModeAction, suggestAgainAction } from '../actions';
 
 const MODES: { id: 'wait' | 'suggest' | 'small'; name: string; note: string }[] = [
   { id: 'wait', name: 'Wait for me', note: 'I only work on what you hand me.' },
@@ -79,6 +79,52 @@ export function NotTonight({ kinds }: { kinds: string[] }) {
       <button type="button" className="btn btn-ghost-night" style={{ minHeight: 50, width: '100%' }} disabled={busy} onClick={go}>
         Not tonight
       </button>
+    </div>
+  );
+}
+
+/**
+ * Kinds of suggestion the student turned down twice. They stay off until switched back on here.
+ * The list only appears when there is something in it.
+ */
+export function StoppedList({ stopped }: { stopped: { kind: string; label: string }[] }) {
+  const router = useRouter();
+  const [error, setError] = useState('');
+  const [busy, start] = useTransition();
+  if (stopped.length === 0) return null;
+
+  const turnOn = (kind: string) =>
+    start(async () => {
+      const r = await suggestAgainAction(kind);
+      setError(r.ok ? '' : r.error);
+      router.refresh();
+    });
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <h2 style={{ margin: 0, fontSize: 18, lineHeight: 1.2, fontWeight: 700, letterSpacing: '-0.01em' }}>What I&apos;ve stopped suggesting</h2>
+      <p style={{ fontSize: 15, lineHeight: 1.42, color: '#C6D8D8' }}>You turned these down twice, so I stopped raising them.</p>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {stopped.map((s) => (
+          <li key={s.kind} data-stopped={s.kind} style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderRadius: 14, background: '#193A41' }}>
+            <span style={{ fontSize: 15, lineHeight: 1.35 }}>{s.label}</span>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => turnOn(s.kind)}
+              aria-label={`Turn back on: ${s.label}`}
+              style={{ flex: 'none', minHeight: 44, padding: '0 12px', borderRadius: 12, border: '1.5px solid #6F9196', background: 'transparent', color: '#F2F7F5', font: '600 15px var(--font)' }}
+            >
+              Turn back on
+            </button>
+          </li>
+        ))}
+      </ul>
+      {error ? (
+        <p role="alert" className="field-error">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

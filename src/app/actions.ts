@@ -8,7 +8,8 @@ import { allowAgain, approveBrief, createJob, guessPlaybook, HandoffError, prepa
 import { newId } from '@/server/engine/store';
 import { describeVerdict } from '@/core/policy/checker';
 import { getPlaybook, listPlaybooks } from '@/server/playbooks';
-import { dismissSuggestion, lookAhead } from '@/server/proactive';
+import { dismissSuggestion, lookAhead, turnBackOn } from '@/server/proactive';
+import { syncReminders, unprepareAll } from '@/server/proactive/checkin';
 import { ownJob } from '@/server/views';
 
 export type Result = { ok: true; go?: string } | { ok: false; error: string };
@@ -212,7 +213,25 @@ export async function notNowAction(kinds: string[], how: 'dismissed' | 'snoozed'
 export async function setModeAction(mode: string): Promise<Result> {
   try {
     if (!['wait', 'suggest', 'small'].includes(mode)) throw new HandoffError('Pick one of the three settings.');
-    await mutate((a) => a.db.query('UPDATE students SET proactive_mode = $2 WHERE id = $1', [a.student.id, mode]));
+    await mutate(async (a) => {
+      await a.db.query('UPDATE students SET proactive_mode = $2 WHERE id = $1', [a.student.id, mode]);
+      const student = { ...a.student, proactive_mode: mode as 'wait' | 'suggest' | 'small' };
+      // "Wait for me" prepares nothing, so drafts it made ahead (never approved) are taken away again.
+      if (mode === 'wait') await unprepareAll(a.db, student.id);
+      // "Small things" keeps its own reminders in step, starting now.
+      if (mode === 'small') await syncReminders(a.db, student, a.now);
+    });
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Switches a kind of suggestion back on after the student turned it down twice. */
+export async function suggestAgainAction(kind: string): Promise<Result> {
+  try {
+    await mutate((a) => turnBackOn(a.db, a.student, String(kind).slice(0, 120)));
     refresh();
     return { ok: true };
   } catch (e) {

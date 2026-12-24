@@ -1,6 +1,8 @@
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { BackHeader, Screen } from '@/components/Screen';
 import { app } from '@/server/app';
+import { callLink } from '@/server/calls';
 import { workingView } from '@/server/views';
 import { WorkingPanel } from './WorkingPanel';
 
@@ -9,11 +11,14 @@ export const metadata = { title: 'The agent at work' };
 // Screen 5: The agent at work. The steps are the decision log for the latest message, nothing else.
 export default async function WorkingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const v = await workingView(await app(), id);
+  const a = await app();
+  const v = await workingView(a, id);
   if (!v) notFound();
   if (v.link) redirect(`/jobs/${v.job.id}/shortlist`);
   if (v.job.status === 'planned') redirect(`/jobs/${v.job.id}/plan`);
   const stoppedArt = v.needsYou || v.stopped;
+  // Some jobs have a part that can't be done by email (the utility only takes calls).
+  const call = await callLink(a, v.job.id);
   return (
     <Screen tone="night" minHeight={900} name="working">
       <BackHeader href="/tonight" title={v.job.title} />
@@ -43,6 +48,14 @@ export default async function WorkingPage({ params }: { params: Promise<{ id: st
           )}
         </div>
       </div>
+      {call ? (
+        <p data-testid="call-note" style={{ margin: '14px 16px 0', fontSize: 15, lineHeight: 1.42, color: '#C6D8D8' }}>
+          {call.note}{' '}
+          <Link href={call.href} style={{ color: '#BFE6F2', fontWeight: 600 }}>
+            {call.label}
+          </Link>
+        </p>
+      ) : null}
       <WorkingPanel jobId={v.job.id} heading={v.heading} steps={v.steps} planChange={v.planChange} stopped={v.stopped} takenOver={v.takenOver} />
     </Screen>
   );
