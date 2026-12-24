@@ -1,12 +1,13 @@
 // The database tables. Plain SQL that works on PGlite and on ordinary PostgreSQL.
-// Bump SCHEMA_VERSION whenever a table changes. A local database with an older
-// version is rebuilt from scratch (tonight it only ever holds simulated data).
+// Each area keeps its tables in its own file. The version is worked out from the text below.
+import { createHash } from 'node:crypto';
 import { BANK_SCHEMA } from './schema-banks';
-import { EXTRA_SCHEMA } from './schema-extra';
+import { DEADLINE_SCHEMA } from './schema-deadlines';
 import { LINK_SCHEMA } from './schema-links';
+import { PROACTIVE_SCHEMA } from './schema-proactive';
+import { VISA_SCHEMA } from './schema-visa';
 import { SIM_SCHEMA } from '../engine/sim';
 
-export const SCHEMA_VERSION = '2026-12-24.8';
 
 const CORE_SCHEMA = `
 CREATE TABLE IF NOT EXISTS students (
@@ -205,4 +206,10 @@ CREATE TABLE IF NOT EXISTS dependencies (
 );
 `;
 
-export const SCHEMA: string[] = [CORE_SCHEMA, LINK_SCHEMA, EXTRA_SCHEMA, SIM_SCHEMA, BANK_SCHEMA];
+export const SCHEMA: string[] = [CORE_SCHEMA, LINK_SCHEMA, DEADLINE_SCHEMA, PROACTIVE_SCHEMA, VISA_SCHEMA, SIM_SCHEMA, BANK_SCHEMA];
+
+/**
+ * Changes by itself whenever any table above changes, so nobody has to remember to bump it.
+ * A local database with a different version is rebuilt from scratch (it only ever holds simulated data tonight).
+ */
+export const SCHEMA_VERSION = createHash('sha256').update(SCHEMA.join('\n')).digest('hex').slice(0, 16);

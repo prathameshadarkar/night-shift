@@ -109,6 +109,14 @@ export const PlaybookSchema = z
     counterpart: z.string().min(1),
     /** Words in a handoff that point to this playbook. */
     matchWords: z.array(z.string()).default([]),
+    /** Extra words people use for a fact in this kind of job, by fact key: { "phone_model": ["which phone", "handset"] }. */
+    words: z.record(z.string(), z.array(z.string())).default({}),
+    /** An invented contact for the simulation, used when there is no real lookup. Always shown as a sample. */
+    sample: z
+      .object({ contact: z.object({ name: z.string().min(1), address: z.string().min(3), sourceTitle: z.string().min(1), sourceUrl: z.string().min(1) }).strict() })
+      .strict()
+      .nullable()
+      .default(null),
     /** Things a handoff in this playbook is usually about: "transcript", "form". */
     things: z.array(z.string()).default([]),
 

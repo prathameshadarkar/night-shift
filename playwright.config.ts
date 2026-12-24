@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 // NIGHT_SHIFT_E2E gives a run its own port, build folder and database, so several can run side by side.
 const SUFFIX = (process.env.NIGHT_SHIFT_E2E || '').replace(/[^a-z0-9]/g, '');
-const OFFSETS: Record<string, number> = { link: 1, bank: 2, demo: 3, main: 4, extra: 5, b1: 6, b2: 7, b4: 8 };
+const OFFSETS: Record<string, number> = { link: 1, bank: 2, demo: 3, main: 4, extra: 5, b1: 6, b2: 7, b4: 8, b5: 9 };
 const PORT = Number(process.env.NIGHT_SHIFT_TEST_PORT || 3210 + (OFFSETS[SUFFIX] ?? 0));
 const TAG = SUFFIX ? `-${SUFFIX}` : '';
 const baseURL = `http://127.0.0.1:${PORT}`;

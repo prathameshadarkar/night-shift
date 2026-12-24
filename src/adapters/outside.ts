@@ -4,6 +4,7 @@
 import type { OfficeHours } from '@/core/time';
 import { findSampleBranch } from '@/server/banks/directory';
 import { json, ts, type Db } from '@/server/db/client';
+import { getPlaybook } from '@/server/playbooks';
 
 // ---- Email out ----
 
@@ -98,6 +99,9 @@ export class SampleLookup implements WebLookup {
         sample: true,
       };
     }
+    // Other playbooks name their own invented contact in their settings file.
+    const sample = getPlaybook(input.playbookId).sample?.contact;
+    if (sample) return { ...sample, hours: weekdays, sample: true };
     return null;
   }
 }

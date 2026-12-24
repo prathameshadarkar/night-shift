@@ -15,6 +15,7 @@ One line each, with why. Most important first within each group. Check the ones 
 - **Holding notes count toward the four automatic messages a night.**
 - **Values shorter than four characters, and plain words like "yes" and "no", are not scanned for.** They can't be told apart from ordinary words. Don't store secrets that short as facts.
 - **A slot is a day and a time together.** With limits "Thursday at 10 AM" and "Friday at 2 PM", a reply saying "Thursday at 2 PM" is blocked. The test set found this gap in my first checker.
+- **Ids and link addresses can't spell words.** They use consonants and digits only.
 - **A broken playbook rule blocks the message.** A typo in a settings file can't open a hole.
 - **An unknown sender is never answered.** The message is set aside, flagged, and shown in the morning.
 
@@ -28,6 +29,8 @@ One line each, with why. Most important first within each group. Check the ones 
 - **What was already spent is counted.** The app adds up the `model_usage` table at start and passes it to the cap.
 
 ## Product
+
+- **(check) There is no login.** Anyone who can reach the running app can act as the example student. Tonight it is a local simulation. Do not put it on the internet before sign-in exists.
 
 - **(check) The example night follows the designs, not the brief's times.** Registrar replies at 1:10 AM and 1:25 AM Mumbai time, as drawn. The brief says 2:40 and 2:55.
 - **(check) A thin "Simulation" bar sits above every app screen.** The designs have no such bar, but the people and messages are invented and the brief says that must be labelled. The screen under the bar keeps the designed size.
@@ -58,6 +61,8 @@ No test was weakened. Two expectations in `tests/unit/agent.test.ts` were wrong 
 
 - **Stop everything in the browser.** The test first skipped to 1:11 AM without setting the clock to 9:31 PM before approving, so the whole night had already happened by then. It now sets 9:31 PM first, like the main test. What it checks did not change: one message sent, nothing after the stop.
 - **Times on the Tonight screen.** `getByText('1:32 AM')` also matched the simulation bar. The test now asks for the exact text and also checks the bar.
+
+- **The link address format.** `tests/unit/links.test.ts` expected 32 base64 characters (192 bits). Random hex and base64 can spell words, and one run in a few had an id containing "deaf", which the privacy test (rightly) searches every stored row for. Ids, tokens and hashes are now 27 consonants and digits. The test now expects 40 such characters and checks that is still at least 190 bits. The privacy test itself was not touched.
 
 Real bugs the browser tests found, all fixed: the first email did not go out until time was skipped (it now goes at once); after "stop everything" the heading still said "I'm working on three things"; in the morning, last night's jobs had vanished from the Tonight screen; the results table could not be scrolled by keyboard.
 

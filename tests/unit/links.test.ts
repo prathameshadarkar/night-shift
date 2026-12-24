@@ -60,7 +60,12 @@ describe('friend link: the address', () => {
   it('is long, random and safe to put in a link', () => {
     const tokens = Array.from({ length: 300 }, () => newToken());
     expect(new Set(tokens).size).toBe(300);
-    for (const t of tokens) expect(t).toMatch(/^[A-Za-z0-9_-]{32}$/);
+    // 40 characters from 27 consonants and digits: about 190 bits, safe in a link, and unable to spell a word.
+    for (const t of tokens) {
+      expect(t).toMatch(/^[bcdfghjkmnpqrstvwxz2-9]{40}$/);
+      expect(t).not.toMatch(/[aeiouyl01]/);
+    }
+    expect(Math.floor(40 * Math.log2(27))).toBeGreaterThanOrEqual(190);
   });
 
   it('says nothing about the student, and nothing else finds the link', async () => {

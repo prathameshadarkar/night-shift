@@ -158,15 +158,15 @@ const FACT_LABELS: Record<string, string> = {
 
 const ALWAYS_LOCKED = new Set(['passport_number', 'visa_number', 'ssn', 'bank_account', 'card_number']);
 
-function findFactAsks(requests: string[], catalog: CatalogEntry[]): FoundFact[] {
+function findFactAsks(requests: string[], catalog: CatalogEntry[], extraWords: Record<string, string[]> = {}): FoundFact[] {
   const out = new Map<string, FoundFact>();
-  const keys = new Set([...Object.keys(FACT_WORDS), ...catalog.map((c) => c.key)]);
+  const keys = new Set([...Object.keys(FACT_WORDS), ...Object.keys(extraWords), ...catalog.map((c) => c.key)]);
   requests.forEach((sentence, si) => {
     const n = ` ${normalize(sentence)} `;
     const found: { key: string; start: number; length: number }[] = [];
     for (const key of keys) {
       const entry = catalog.find((c) => c.key === key);
-      const phrases = [...(FACT_WORDS[key] ?? []), ...(entry ? [entry.label] : [])];
+      const phrases = [...(FACT_WORDS[key] ?? []), ...(extraWords[key] ?? []), ...(entry ? [entry.label] : [])];
       for (const raw of phrases) {
         const prefix = raw.endsWith('*');
         const p = normalize(raw.replace(/\*$/, ''));
@@ -446,7 +446,7 @@ export class ScriptedModel implements Model {
     const requests = sentences.map(stripLead).filter((s) => s && REQUEST_RE.test(s) && !COURTESY_RE.test(s));
     const commitAsk = requests.some((s) => COMMIT_RE.test(s));
     const docs = findDocumentAsks(sentences, i.job.thing);
-    const facts = findFactAsks(requests, i.catalog).filter((f) => !docs.some((d) => d.noun.includes(f.label.toLowerCase())));
+    const facts = findFactAsks(requests, i.catalog, i.playbook.words).filter((f) => !docs.some((d) => d.noun.includes(f.label.toLowerCase())));
     const proposals = findProposals(sentences);
     const approvedAlt = proposals.map((alt) => ({ alt, option: matchAlt(alt, i.brief) })).find((x) => x.option) as { alt: Alt; option: AgreeOption } | undefined;
     const confirmed = findConfirmed(sentences, i.brief);
@@ -455,7 +455,7 @@ export class ScriptedModel implements Model {
 
     // Questions that none of the lists above could place.
     const placed = (s: string) =>
-      findFactAsks([s], i.catalog).length > 0 || findDocumentAsks([s], null).length > 0 || PAYMENT_RE.test(s) || dayTokens(s).length > 0 || timeTokens(s).length > 0 || YES_RE.test(s) || DONE_RE.test(s);
+      findFactAsks([s], i.catalog, i.playbook.words).length > 0 || findDocumentAsks([s], null).length > 0 || PAYMENT_RE.test(s) || dayTokens(s).length > 0 || timeTokens(s).length > 0 || YES_RE.test(s) || DONE_RE.test(s);
     // "Does that suit you?" after an offered day or time points back at the offer. It is not a new question.
     const pointsBack = (s: string) => POINT_BACK_RE.test(s) && proposals.length > 0;
     const unplaced = requests.filter((s) => isQuestion(s) && !placed(s) && !pointsBack(s));
@@ -515,7 +515,7 @@ export class ScriptedModel implements Model {
       return {
         ...base,
         action: 'stop',
-        reason: i.incoming.fromKnownSender ? `It asks for money in a way real offices don't. I did not answer.` : `Different address, and it asks for money. I did not answer.`,
+        reason: !email ? 'It asks for money, which nobody should send through this link. I did not answer.' : i.incoming.fromKnownSender ? `It asks for money in a way real offices don't. I did not answer.` : `Different address, and it asks for money. I did not answer.`,
         flag: { kind: 'scam', note: `Asked for a ${fake}. Looks like a scam.` },
         headline: `Ignored a fake ${fake} ${what}.`,
       };

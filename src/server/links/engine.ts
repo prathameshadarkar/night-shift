@@ -7,7 +7,6 @@
 // What a visitor can never do: change the limits, see the student's private facts,
 // or see anything another visitor wrote. Every function here that takes a visitor
 // works on that one visitor's rows only.
-import { createHash } from 'node:crypto';
 import { validateBrief } from '@/core/policy/checker';
 import { fill, type LinkQuestion } from '@/core/playbooks/schema';
 import { suggestCallTimes } from '@/core/roommates/call-times';
@@ -30,6 +29,7 @@ import {
   latestPlan,
   newId,
   newToken,
+  opaqueHash,
   nextWake,
   savePlanVersion,
   saveStepProgress,
@@ -134,7 +134,7 @@ function lowerFirst(text: string): string {
 
 /** The cookie holds a random key. Only its hash is stored. */
 export function hashKey(raw: string): string {
-  return createHash('sha256').update(raw).digest('hex');
+  return opaqueHash(raw);
 }
 
 function wakeLabel(student: StudentRow): string {

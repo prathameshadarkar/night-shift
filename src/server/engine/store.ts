@@ -1,5 +1,5 @@
 // Reading and writing the agent's records.
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import type { Clock } from '@/core/clock';
 import { zonedParts, zonedToUtc, type OfficeHours } from '@/core/time';
 import { PlanSchema, type Channel, type Fact, type JobStatus, type LogStep, type MessageAuthor, type MessageKind, type NightBrief, type Plan } from '@/core/types';
@@ -18,13 +18,33 @@ export type Ctx = {
   pace: { replyMinutes: number; holdMinutes: number };
 };
 
-export function newId(prefix: string): string {
-  return `${prefix}_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+// Ids, tokens and hashes are written with consonants and digits only. Random hex or base64 now and
+// then spells a word ("deaf", "bad"), which is unpleasant in a link address and trips honest text searches.
+const SAFE = 'bcdfghjkmnpqrstvwxz23456789';
+
+function randomSafe(length: number): string {
+  const out: string[] = [];
+  while (out.length < length) {
+    for (const byte of randomBytes(length * 2)) {
+      // 243 is the largest multiple of 27 that fits in a byte, so every letter is equally likely.
+      if (byte < 243 && out.length < length) out.push(SAFE[byte % SAFE.length]);
+    }
+  }
+  return out.join('');
 }
 
-/** A long random token for link addresses and private reply addresses. */
+export function newId(prefix: string): string {
+  return `${prefix}_${randomSafe(14)}`;
+}
+
+/** A long random token for link addresses and private reply addresses (about 190 bits). */
 export function newToken(): string {
-  return randomBytes(24).toString('base64url');
+  return randomSafe(40);
+}
+
+/** A one-way fingerprint of a secret, for storing instead of the secret itself. */
+export function opaqueHash(raw: string): string {
+  return [...createHash('sha256').update(raw).digest()].map((b) => SAFE[b % SAFE.length]).join('');
 }
 
 export type StudentRow = {

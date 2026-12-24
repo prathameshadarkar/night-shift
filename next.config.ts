@@ -10,6 +10,21 @@ const config: NextConfig = {
   // elsewhere can't block them. `npm run verify` and `npm run build` never set it, so they stay strict.
   typescript: { ignoreBuildErrors: !!process.env.NIGHT_SHIFT_E2E },
   poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          // Link addresses are secrets. Never pass them on to another site.
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), microphone=(self)' },
+        ],
+      },
+      { source: '/l/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+    ];
+  },
 };
 
 export default config;

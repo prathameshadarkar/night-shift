@@ -11,6 +11,7 @@ export default async function WorkingPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const v = await workingView(await app(), id);
   if (!v) notFound();
+  if (v.link) redirect(`/jobs/${v.job.id}/shortlist`);
   if (v.job.status === 'planned') redirect(`/jobs/${v.job.id}/plan`);
   const stoppedArt = v.needsYou || v.stopped;
   return (

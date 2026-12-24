@@ -50,7 +50,7 @@ export function TonightSuggestion({ kind, checkin, reminded }: { kind: string; c
   return (
     <>
       <div style={{ fontSize: 15, lineHeight: 1.42 }}>
-        {reminded ? `I will remind you at ${checkin}. Nothing is sent until you approve it.` : `I will bring it up at your ${checkin} check-in, while their offices are still open. Nothing is sent until you approve it.`}
+        {reminded ? `Saved. It will be at the top of your ${checkin} check-in. Nothing is sent until you approve it.` : `I will bring it up at your ${checkin} check-in, while their offices are still open. Nothing is sent until you approve it.`}
       </div>
       {error ? (
         <p role="alert" style={{ fontSize: 15, color: '#8A2A12', fontWeight: 600 }}>

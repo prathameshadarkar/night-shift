@@ -207,6 +207,8 @@ export type WorkingView = {
   stopped: boolean;
   takenOver: boolean;
   needsYou: boolean;
+  /** True for a job that runs on a shared link: its screen is the shortlist. */
+  link: boolean;
 };
 
 const SIX: LogRow['step'][] = ['read', 'replan', 'check_limits', 'write', 'safety_check', 'send', 'hold', 'ask_student', 'wake', 'flag', 'stop', 'student'];
@@ -244,6 +246,7 @@ export async function workingView(a: App, jobId: string): Promise<WorkingView | 
     stopped: job.status === 'stopped',
     takenOver: job.status === 'taken_over',
     needsYou: job.status === 'needs_you',
+    link: job.channel === 'link',
   };
 }
 
@@ -261,6 +264,7 @@ export type ConversationView = {
   /** Open things in this job the student can answer. */
   open: { id: string; title: string; suggestion: { label: string; draft: string } | null }[];
   canReply: boolean;
+  link: boolean;
 };
 
 export async function conversationView(a: App, jobId: string): Promise<ConversationView | null> {
@@ -296,6 +300,7 @@ export async function conversationView(a: App, jobId: string): Promise<Conversat
     entries,
     open: items.map((i) => ({ id: i.id, title: i.title, suggestion: i.suggestion })),
     canReply: job.status !== 'stopped' && job.status !== 'planned' && !(await isStopAll(db)),
+    link: job.channel === 'link',
   };
 }
 

@@ -40,7 +40,10 @@ export async function makePlanAction(input: { goal: string; playbookId: string |
     const playbookId = knownPlaybook(input.playbookId) ?? guessPlaybook(goal, listPlaybooks());
     if (!goal.trim()) throw new HandoffError('Say or type what you want handled first.');
     if (!playbookId) throw new HandoffError('Pick what this is about, so I know who to write to.');
-    if (getPlaybook(playbookId).channel === 'link') return { ok: true, go: `/roommates/new?goal=${encodeURIComponent(goal.slice(0, 500))}` };
+    if (getPlaybook(playbookId).channel === 'link') {
+      const where = playbookId === 'roommates' ? '/roommates/new' : `/friends/new?playbook=${playbookId}`;
+      return { ok: true, go: `${where}${where.includes('?') ? '&' : '?'}goal=${encodeURIComponent(goal.slice(0, 500))}` };
+    }
     const answers: Record<string, 'yes' | 'no'> = {};
     for (const [k, v] of Object.entries(input.answers ?? {})) if (v === 'yes' || v === 'no') answers[k.slice(0, 40)] = v;
     const deadlineId = input.deadlineId && /^[A-Za-z0-9_-]{1,64}$/.test(input.deadlineId) ? input.deadlineId : undefined;

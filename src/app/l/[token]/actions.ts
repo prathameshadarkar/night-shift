@@ -9,8 +9,9 @@ import { app, mutate } from '@/server/app';
 import { VISITOR_COOKIE, visitorCookiePath } from '@/server/links/cookie';
 import { acceptCall, askOnLink, deleteVisitor, LinkError, linkByToken, saveAnswer, startVisit, visitorByKey } from '@/server/links/engine';
 
+/** The link's own page. A token that is not shaped like one goes to the front page and nowhere else. */
 function page(token: string, query = ''): string {
-  return `/l/${token}${query}`;
+  return /^[A-Za-z0-9_-]{20,80}$/.test(token) ? `/l/${token}${query}` : '/';
 }
 
 async function me(token: string): Promise<string | null> {

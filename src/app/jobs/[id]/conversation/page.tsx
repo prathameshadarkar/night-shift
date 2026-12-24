@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { BackHeader, Screen } from '@/components/Screen';
 import { app } from '@/server/app';
 import { conversationView } from '@/server/views';
@@ -13,6 +13,7 @@ export default async function ConversationPage({ params, searchParams }: { param
   const q = await searchParams;
   const v = await conversationView(await app(), id);
   if (!v) notFound();
+  if (v.link) redirect(`/jobs/${v.job.id}/shortlist`);
   const item = v.open.find((i) => i.id === q.item) ?? null;
   const replying = q.reply === '1' && v.canReply;
   const draft = replying && q.draft === '1' && item?.suggestion ? item.suggestion.draft : '';

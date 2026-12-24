@@ -284,3 +284,23 @@ test('all three screens fit a 360px phone without sideways scrolling', async ({ 
   await expectNoSidewaysScroll(friend, 'the link page, on a question');
   await friend.context().close();
 });
+
+test('all three screens work on a laptop: the phone-width screen sits in the middle', async ({ page, browser, request }) => {
+  const path = await examplePath(request);
+  await advanceTo(request, MOMENTS.morning);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/roommates/new');
+  await expectNoSidewaysScroll(page, 'the link screen on a laptop');
+  await page.getByRole('link', { name: 'See the shortlist' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Two people fit');
+  await expectNoSidewaysScroll(page, 'the shortlist on a laptop');
+  expect((await page.locator('main.screen').boundingBox())?.width).toBe(390);
+
+  const friend = await friendPage(browser, page, 1280);
+  await friend.goto(path);
+  await expect(friend.getByRole('heading', { name: 'Before you start' })).toBeVisible();
+  await expectNoSidewaysScroll(friend, 'the link page on a laptop');
+  expect((await friend.locator('main.screen').boundingBox())?.width).toBe(390);
+  await expect(friend.getByText('Demonstration.')).toBeVisible();
+  await friend.context().close();
+});
