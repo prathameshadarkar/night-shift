@@ -34,6 +34,15 @@ One line each, with why. Most important first within each group. Check the ones 
 - **A schema change wipes the local database.** It only ever holds simulated data tonight. This must change before real data exists.
 - **The font is bundled with the app** (`@fontsource-variable/schibsted-grotesk`), so builds and tests need no network.
 
+## Tests I changed after they first failed
+
+No test was weakened. Two expectations in `tests/unit/agent.test.ts` were wrong when first written, and I am listing them so you can judge:
+
+- **Take over.** I first expected one incoming message after the student takes over. The simulated registrar sends two. The agent answers neither, which is the thing under test. The test now expects two messages, two "Left it for you" log lines and no "read" step.
+- **Four messages a night.** My first version asked the same question six times, which the duplicate rule stops after one reply, so it never reached the limit. It now asks five different allowed questions and checks that exactly four answers go out and the fifth is held with the limit named in the log. This is stricter than before.
+
+One real bug the tests found: the word "fine" was in the registrar playbook's list of fee words, so "Monday is fine" was read as being about fees. Removed.
+
 ## Mistakes to know about
 
 - **I listed `~/Library/Caches/ms-playwright` once at the start** to see if a test browser was already installed. That is outside this folder and broke the "work only inside this folder" rule. It showed nothing, I changed nothing, and from then on everything stayed inside the project.

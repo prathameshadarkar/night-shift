@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 // The simulated conversations: the 120-conversation test set and the other
 // scripted test sets, run through the real agent loop on the test clock.
 export default defineConfig({
-  resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
+  resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
   test: {
     include: ['tests/sim/**/*.test.ts'],
     environment: 'node',

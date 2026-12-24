@@ -1,0 +1,77 @@
+{
+  "id": "bank",
+  "name": "Bank",
+  "tile": "tile-bank",
+  "taskType": "office",
+  "channel": "email",
+  "counterpart": "branch",
+  "matchWords": ["bank", "branch", "checking account", "savings account", "open an account"],
+  "things": ["account", "visit", "appointment"],
+  "askFirst": [],
+  "usuallyAsk": [
+    { "label": "Arrival date", "fact": "arrival_date" },
+    { "label": "School", "fact": "school" },
+    { "label": "Visa type", "fact": null }
+  ],
+  "defaults": {
+    "mayShare": ["full_name", "arrival_date"],
+    "offerShare": ["school"],
+    "mayAgree": [
+      {
+        "id": "visit",
+        "label": "Any time from {from} to {to}",
+        "match": [],
+        "anyTime": true,
+        "daysAfterFact": { "fact": "arrival_date", "from": 1, "to": 3 }
+      }
+    ],
+    "mustAsk": [{ "id": "money", "label": "Anything about fees, deposits or balances", "keywords": ["fee", "fees", "deposit", "deposits", "minimum balance", "opening balance", "charge", "charges"] }],
+    "wakeIf": []
+  },
+  "never": [
+    { "id": "no-account-by-email", "label": "Never open an account or agree to account terms by email", "patterns": ["\\bopen (the|an|my|her|his|their) account (now|today|by email|online for)\\b"] }
+  ],
+  "rules": { "studentWritesFirst": false, "maxNewContactsPerDay": null, "maxAutoReplies": 4 },
+  "sources": [
+    { "what": "hours", "label": "The branch's own page" },
+    { "what": "address", "label": "The branch's own page" },
+    { "what": "rules", "label": "The bank's student account page" }
+  ],
+  "plan": {
+    "bubble": "I found the {who}'s address and hours on the bank's website.",
+    "steps": [
+      { "id": "ask", "when": "{startWhen}", "title": "Email the {who}" },
+      {
+        "id": "answer",
+        "when": "When they answer",
+        "title": "I choose the next step",
+        "branches": [
+          { "on": "yes", "then": "Pick a time after you land" },
+          { "on": "no", "then": "Pause, and ask you" },
+          { "on": "silence", "then": "Send one follow-up at {followUpTime} their time" },
+          { "on": "surprise", "then": "Pause, and ask you" }
+        ]
+      },
+      { "id": "report", "when": "{wakeTime} your time", "title": "Tell you what's done and what I'd do next" }
+    ]
+  },
+  "firstMessage": "Hello, I am an international student and I arrive on {arrival_date}. Can I open a student account without a Social Security number, and which documents should I bring? I would also like to book a visit. {visit} works for me. Thank you, {firstName}",
+  "result": { "title": "Bank visit booked", "detail": "{slot}", "headline": "Visit booked.", "explain": "" },
+  "mayNeed": [
+    {
+      "id": "us-phone",
+      "needs": "a US phone number",
+      "short": "a US number",
+      "keywords": ["us phone number", "u s phone number", "us number", "us mobile number", "american phone number", "local phone number", "us cell number"],
+      "playbook": "phone",
+      "suggest": "Get your US phone number",
+      "why": "The bank needs one to finish your account."
+    }
+  ],
+  "whenAskedForDocument": {
+    "label": "Say you will bring it in person",
+    "draft": "Hello, I will bring my {document} to the branch in person. Thank you, {firstName}"
+  },
+  "link": null,
+  "noEmail": null
+}

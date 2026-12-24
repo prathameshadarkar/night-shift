@@ -3,8 +3,9 @@
 // version is rebuilt from scratch (tonight it only ever holds simulated data).
 import { EXTRA_SCHEMA } from './schema-extra';
 import { LINK_SCHEMA } from './schema-links';
+import { SIM_SCHEMA } from '../engine/sim';
 
-export const SCHEMA_VERSION = '2026-12-24.1';
+export const SCHEMA_VERSION = '2026-12-24.3';
 
 const CORE_SCHEMA = `
 CREATE TABLE IF NOT EXISTS students (
@@ -83,6 +84,8 @@ CREATE TABLE IF NOT EXISTS messages (
   in_reply_to TEXT,
   idempotency_key TEXT NOT NULL UNIQUE,
   status TEXT NOT NULL CHECK (status IN ('sending', 'sent', 'received', 'set_aside')),
+  -- For incoming messages: what the agent finally did about it (reply, hold, ask_student, wake, stop or none).
+  handled_as TEXT,
   at TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS messages_by_conversation ON messages (conversation_id, at);
@@ -201,4 +204,4 @@ CREATE TABLE IF NOT EXISTS dependencies (
 );
 `;
 
-export const SCHEMA: string[] = [CORE_SCHEMA, LINK_SCHEMA, EXTRA_SCHEMA];
+export const SCHEMA: string[] = [CORE_SCHEMA, LINK_SCHEMA, EXTRA_SCHEMA, SIM_SCHEMA];

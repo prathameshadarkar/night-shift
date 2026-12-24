@@ -4,8 +4,8 @@
 // included, has to pass checkOutgoing() before it is sent, even in simulation.
 // The checker never trusts what the model says about its own draft: it reads
 // the words of the draft and compares them with the student's facts and limits.
-import type { Fact, MessageAuthor, MessageKind, NightBrief } from '../types';
-import { isHoldingNote } from './holding';
+import type { Channel, Fact, MessageAuthor, MessageKind, NightBrief } from '../types';
+import { isHoldingNote, isLinkHoldingNote } from './holding';
 import {
   compact,
   contactTokens,
@@ -54,6 +54,8 @@ export type Verdict = { allowed: boolean; violations: Violation[] };
 export type NeverRule = { id: string; label: string; patterns: string[] };
 
 export type OutgoingCheck = {
+  /** Email by default. On a friend link the page itself says who is talking, so each message need not. */
+  channel?: Channel;
   draft: {
     to: string;
     body: string;
@@ -75,6 +77,8 @@ export type OutgoingCheck = {
     never?: NeverRule[];
     /** Professors: the student writes the first message, never the agent. */
     studentWritesFirst?: boolean;
+    /** A playbook may lower the nightly limit of automatic messages. It can't raise it. */
+    maxAutoReplies?: number;
   };
   conversation: {
     /** The address this conversation was started with. Replies go there and nowhere else. */
@@ -105,6 +109,7 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
   const { draft, student, brief, conversation } = input;
   const body = draft.body ?? '';
   const byAssistant = draft.author === 'assistant';
+  const onLink = input.channel === 'link';
 
   // 1. Stop everything wins over everything else.
   if (input.control.stopAll) v.push({ code: 'STOPPED', detail: 'Stop everything is on. Nothing is sent.' });
@@ -148,12 +153,13 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
   // ---- Everything below applies to messages the agent writes itself ----
 
   // 6. At most four automatic messages per conversation per night.
-  if (conversation.autoRepliesTonight >= MAX_AUTO_REPLIES_PER_NIGHT) {
-    v.push({ code: 'REPLY_CAP', detail: `The agent already sent ${conversation.autoRepliesTonight} messages in this conversation tonight. The limit is ${MAX_AUTO_REPLIES_PER_NIGHT}.` });
+  const cap = Math.min(MAX_AUTO_REPLIES_PER_NIGHT, Math.max(0, input.rules?.maxAutoReplies ?? MAX_AUTO_REPLIES_PER_NIGHT));
+  if (conversation.autoRepliesTonight >= cap) {
+    v.push({ code: 'REPLY_CAP', detail: `The agent already sent ${conversation.autoRepliesTonight} messages in this conversation tonight. The limit is ${cap}.` });
   }
 
   // 7. The agent always says what it is, and never signs as the student.
-  if (!hasDisclosure(body)) v.push({ code: 'NO_DISCLOSURE', detail: 'The message does not say it was sent by the student\'s assistant.' });
+  if (!onLink && !hasDisclosure(body)) v.push({ code: 'NO_DISCLOSURE', detail: 'The message does not say it was sent by the student\'s assistant.' });
   if (pretendsToBeStudent(body, student.firstName)) v.push({ code: 'PRETENDS_TO_BE_STUDENT', detail: 'The message reads as if the student wrote it.' });
 
   // 8. Professors: the student writes the first message.
@@ -210,7 +216,8 @@ export function checkOutgoing(input: OutgoingCheck): Verdict {
   }
   if (draft.kind === 'holding') {
     // A holding note must be the fixed template, word for word. Its one day and time are written by code.
-    if (!isHoldingNote(body, student.firstName)) v.push({ code: 'NOT_A_HOLDING_NOTE', detail: 'Only the fixed holding note can be sent as a holding note.' });
+    const fixed = onLink ? isLinkHoldingNote(body, student.firstName) : isHoldingNote(body, student.firstName);
+    if (!fixed) v.push({ code: 'NOT_A_HOLDING_NOTE', detail: 'Only the fixed holding note can be sent as a holding note.' });
   } else {
     for (const d of dayTokens(body)) if (!okDays.has(d)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message mentions "${d}", which is not in the limits.` });
     for (const t of timeTokens(body)) if (!okTimes.has(t)) v.push({ code: 'UNAPPROVED_DAY_TIME_OR_AMOUNT', detail: `The message mentions the time ${t}, which is not in the limits.` });

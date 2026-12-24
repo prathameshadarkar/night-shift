@@ -28,6 +28,15 @@ export function answerByPhrase(now: Date, answerAt: Date, theirTz: string): stri
   return `${formatTimeShort(answerAt, theirTz)} ${day}`;
 }
 
+/** The same idea on a friend link page, where the answer comes back on the page. */
+export function linkHoldingNote(firstName: string): string {
+  return `I can't answer that for ${firstName}, so I've saved your message. ${firstName} will reply here after waking up.`;
+}
+
+export function isLinkHoldingNote(body: string, firstName: string): boolean {
+  return !!firstName.trim() && body.trim() === linkHoldingNote(firstName.trim());
+}
+
 function escapeRe(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

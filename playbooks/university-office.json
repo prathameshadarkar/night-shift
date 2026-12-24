@@ -1,0 +1,79 @@
+{
+  "id": "university-office",
+  "name": "University",
+  "tile": "tile-university",
+  "taskType": "office",
+  "channel": "email",
+  "counterpart": "registrar",
+  "matchWords": ["registrar", "graduate office", "admissions", "transcript", "enrollment", "enrolment", "housing office", "bursar", "international office", "university office"],
+  "things": ["transcript", "form", "application", "certificate", "enrollment", "deposit", "document"],
+  "askFirst": [
+    {
+      "id": "backup",
+      "when": ["transcript"],
+      "question": "They may ask what to do if {day} is too late. Should I offer an unofficial copy tomorrow?",
+      "yes": {
+        "label": "Yes, offer it",
+        "option": { "id": "unofficial", "label": "Sending an unofficial copy", "match": ["unofficial copy", "unofficial transcript"], "anyTime": false },
+        "branchNo": "Offer an unofficial copy tomorrow"
+      },
+      "no": { "label": "Ask me first", "branchNo": "Pause, and ask you" }
+    }
+  ],
+  "usuallyAsk": [
+    { "label": "Student ID number", "fact": "student_id" },
+    { "label": "Program", "fact": "program" },
+    { "label": "The reason for the request", "fact": null }
+  ],
+  "defaults": {
+    "mayShare": ["full_name", "program"],
+    "offerShare": ["student_id"],
+    "mayAgree": [],
+    "mustAsk": [{ "id": "fees", "label": "Anything about fees", "keywords": ["fee", "fees", "late fee", "charge", "charges", "penalty", "penalties", "payment", "surcharge"] }],
+    "wakeIf": [
+      { "id": "place", "label": "My place is at risk", "keywords": ["cancel*", "withdraw*", "rescind*", "revoke*", "forfeit*", "lose your place", "lose your seat", "lose your spot", "offer will lapse"] },
+      { "id": "before-wake", "label": "Reply needed before {wakeTime}", "keywords": ["within the hour", "within one hour", "within an hour", "in the next hour", "within two hours", "by close of business today", "before we close today", "by end of day today"] }
+    ]
+  },
+  "never": [
+    { "id": "no-outcome-promise", "label": "Never promise that a document will arrive", "patterns": ["\\b(guarantee|promise)\\w*\\b[^.]{0,40}\\b(arrive|reach|be there|be sent)\\b"] }
+  ],
+  "rules": { "studentWritesFirst": false, "maxNewContactsPerDay": null, "maxAutoReplies": 4 },
+  "sources": [
+    { "what": "hours", "label": "The office's own contact page" },
+    { "what": "address", "label": "The office's own contact page" },
+    { "what": "rules", "label": "The office's deadlines page" }
+  ],
+  "plan": {
+    "bubble": "I found the {who}'s address and hours on their website.",
+    "steps": [
+      { "id": "ask", "when": "{startWhen}", "title": "Ask the {who}{aboutDay}" },
+      {
+        "id": "answer",
+        "when": "When they answer",
+        "title": "I choose the next step",
+        "branches": [
+          { "on": "yes", "then": "Move your deadline and set a reminder" },
+          { "on": "no", "then": "{backup}" },
+          { "on": "silence", "then": "Send one follow-up at {followUpTime} their time" },
+          { "on": "surprise", "then": "Pause, and ask you" }
+        ]
+      },
+      { "id": "report", "when": "{wakeTime} your time", "title": "Tell you what's done and what I'd do next" }
+    ]
+  },
+  "firstMessage": null,
+  "result": {
+    "title": "{Thing} deadline moved",
+    "detail": "Now {option}",
+    "headline": "Got a yes for {optionShort}.",
+    "explain": "I'll move your deadline and keep watching for their answer."
+  },
+  "mayNeed": [],
+  "whenAskedForDocument": {
+    "label": "Ask for a secure upload link",
+    "draft": "Hello, is there a secure upload link I can use for my {document}? I would rather not send it by email. Thank you, {firstName}"
+  },
+  "link": null,
+  "noEmail": null
+}

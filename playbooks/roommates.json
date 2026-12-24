@@ -1,0 +1,134 @@
+{
+  "id": "roommates",
+  "name": "Roommates",
+  "tile": "tile-roommates",
+  "taskType": "friends",
+  "channel": "link",
+  "counterpart": "people who tap your link",
+  "matchWords": ["roommate", "roommates", "flatmate", "flatmates", "housemate", "housemates"],
+  "things": ["roommates", "roommate"],
+  "askFirst": [],
+  "usuallyAsk": [
+    { "label": "Which areas", "fact": "areas" },
+    { "label": "Move-in month", "fact": "move_in" },
+    { "label": "Budget", "fact": "budget" },
+    { "label": "How long", "fact": "lease_length" }
+  ],
+  "defaults": {
+    "mayShare": ["areas", "move_in", "budget", "lease_length", "sleep_hours", "smoking", "guests", "pets", "cleaning"],
+    "offerShare": [],
+    "mayAgree": [],
+    "mustAsk": [],
+    "wakeIf": []
+  },
+  "never": [
+    {
+      "id": "no-protected-traits",
+      "label": "Never ask about or mention religion, caste, race, nationality, disability or sexual orientation",
+      "patterns": ["\\b(religio\\w*|caste\\w*|race|racial|ethnic\\w*|nationalit\\w*|disab\\w*|sexual orientation|hindu\\w*|muslim\\w*|christian\\w*|sikh\\w*|jewish|jain\\w*|buddhis\\w*|brahmin\\w*|dalit\\w*)\\b"]
+    },
+    {
+      "id": "no-meeting-commitment",
+      "label": "Never agree to meet, view a room or hold a room for anyone",
+      "patterns": ["\\b(will|'ll|can) (meet|come by|come over|view|visit|take the room|hold the room)\\b"]
+    }
+  ],
+  "rules": { "studentWritesFirst": false, "maxNewContactsPerDay": null, "maxAutoReplies": 4 },
+  "sources": [],
+  "plan": {
+    "bubble": "I wrote six questions from what matters to you. Post one link and I will ask everyone the same things.",
+    "steps": [
+      { "id": "questions", "when": "Now", "title": "Write six questions" },
+      { "id": "link", "when": "When you share it", "title": "Post one link" },
+      {
+        "id": "compare",
+        "when": "As people answer",
+        "title": "Compare answers with your must-haves",
+        "branches": [
+          { "on": "yes", "then": "Add them to your shortlist, with what fits and what differs" },
+          { "on": "no", "then": "Say what doesn't match, without ranking anyone" },
+          { "on": "silence", "then": "Leave unfinished answers out" },
+          { "on": "surprise", "then": "Block anyone who asks for money or ID, and tell you" }
+        ]
+      },
+      { "id": "report", "when": "{wakeTime} your time", "title": "Tell you who fits, and leave the choice to you" }
+    ]
+  },
+  "firstMessage": null,
+  "result": null,
+  "mayNeed": [],
+  "whenAskedForDocument": null,
+  "link": {
+    "headline": "{firstName} is asleep. I'm {possessive} AI assistant.",
+    "intro": "{Subject}'s looking for two roommates for August. Six quick questions, no account needed.",
+    "questions": [
+      {
+        "id": "budget",
+        "topic": "budget",
+        "text": "What is the most you can pay each month for your share?",
+        "options": [
+          { "id": "1400", "label": "Up to $1,400" },
+          { "id": "1500", "label": "Up to $1,500" },
+          { "id": "1600", "label": "Up to $1,600" },
+          { "id": "1800", "label": "Up to $1,800" }
+        ]
+      },
+      {
+        "id": "smoking",
+        "topic": "smoking",
+        "text": "Do you smoke?",
+        "options": [
+          { "id": "no", "label": "No" },
+          { "id": "outside", "label": "Only outside" },
+          { "id": "yes", "label": "Yes" }
+        ]
+      },
+      {
+        "id": "quiet",
+        "topic": "quiet",
+        "text": "When is home usually quiet for you?",
+        "options": [
+          { "id": "before-10", "label": "Before 10 PM" },
+          { "id": "after-11", "label": "After 11 PM" },
+          { "id": "after-midnight", "label": "After midnight" },
+          { "id": "none", "label": "No fixed time" }
+        ]
+      },
+      {
+        "id": "move_in",
+        "topic": "move_in",
+        "text": "When do you want to move in?",
+        "options": [
+          { "id": "aug-10", "label": "August 10" },
+          { "id": "aug-12", "label": "August 12" },
+          { "id": "aug-15", "label": "August 15" },
+          { "id": "sep-1", "label": "September 1" }
+        ]
+      },
+      {
+        "id": "guests",
+        "topic": "guests",
+        "text": "How often do you have guests over?",
+        "options": [
+          { "id": "rarely", "label": "Rarely" },
+          { "id": "some-weekends", "label": "Some weekends" },
+          { "id": "most-weekends", "label": "Most weekends" }
+        ]
+      },
+      {
+        "id": "lease",
+        "topic": "lease",
+        "text": "How long do you want to stay?",
+        "options": [
+          { "id": "semester", "label": "One semester" },
+          { "id": "ten-months", "label": "The school year" },
+          { "id": "one-year", "label": "A one-year lease" }
+        ]
+      }
+    ],
+    "footer": "{firstName} sees your answers in the morning. Contact details are shared only if you both say yes. Never send money or ID here.",
+    "expiresAfterHours": 72,
+    "deleteAfterDays": 30
+  },
+  "noEmail": null
+}

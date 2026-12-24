@@ -42,6 +42,18 @@ export function containsValue(text: string, value: string): boolean {
   return false;
 }
 
+/**
+ * True when the text contains the phrase as whole words. A phrase ending in "*"
+ * matches any word that starts that way: "cancel*" matches "cancelled".
+ */
+export function hasPhrase(text: string, phrase: string): boolean {
+  const prefix = phrase.trim().endsWith('*');
+  const p = normalize(phrase.replace(/\*+\s*$/, ''));
+  if (!p) return false;
+  const n = ` ${normalize(text)} `;
+  return prefix ? n.includes(` ${p}`) : n.includes(` ${p} `);
+}
+
 // ---- Locked data: never leaves, whatever the limits say ----
 
 export type PatternHit = { id: string; label: string };

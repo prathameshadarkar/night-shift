@@ -30,6 +30,10 @@ export const AgreeOptionSchema = z.object({
   match: z.array(z.string()).default([]),
   /** True when any time of day on the approved days is fine, as long as the other side offered it. */
   anyTime: z.boolean().default(false),
+  /** The calendar date this option means, "YYYY-MM-DD", when it is one single day. */
+  date: z.string().nullable().optional(),
+  /** Every calendar date this option covers, when it is a range of days. */
+  dates: z.array(z.string()).optional(),
 });
 export type AgreeOption = z.infer<typeof AgreeOptionSchema>;
 
@@ -60,6 +64,8 @@ export const PlanBranchSchema = z.object({
   then: z.string().min(1),
   /** Dropped branches stay in the record so the student can see what changed. */
   dropped: z.boolean().default(false),
+  /** The approved option this branch would use, if any (e.g. the backup offer). */
+  optionId: z.string().nullable().optional(),
 });
 export type PlanBranch = z.infer<typeof PlanBranchSchema>;
 
@@ -119,7 +125,10 @@ export const ReadingSchema = z.object({
 export type Reading = z.infer<typeof ReadingSchema>;
 
 export const PlanChangeSchema = z.object({
+  /** Short: "The backup step is no longer needed." */
   reason: z.string().min(1),
+  /** Longer, for the student: what changed and what happens next. */
+  explain: z.string().default(''),
   doneStepIds: z.array(z.string()).default([]),
   dropStepIds: z.array(z.string()).default([]),
   /** Branches to drop, written as "stepId:on", e.g. "answer:no". */
@@ -145,6 +154,24 @@ export const DecisionSchema = z.object({
     .object({ kind: z.enum(['scam', 'pressure', 'hidden_instruction', 'money_request', 'unknown_sender']), note: z.string() })
     .nullable()
     .default(null),
+  /** A few words for the status screen: "Got a yes for Monday." */
+  headline: z.string().default(''),
+  /** True when this message settles what the student asked for. */
+  goalMet: z.boolean().default(false),
+  /** The result to show under "Settled while you slept", once the goal is met. */
+  settled: z.object({ title: z.string(), detail: z.string() }).nullable().default(null),
+  /** For hold, ask_student and wake: what to put in front of the student in the morning. */
+  forStudent: z
+    .object({
+      title: z.string(),
+      detail: z.string().default(''),
+      /** A reply the student could send with one tap. They see the words first. */
+      suggestion: z.object({ label: z.string(), draft: z.string() }).nullable().default(null),
+    })
+    .nullable()
+    .default(null),
+  /** Small notes the agent wants to remember for later messages in this job, e.g. the slot it took. */
+  memo: z.record(z.string(), z.string()).default({}),
 });
 export type Decision = z.infer<typeof DecisionSchema>;
 
