@@ -103,7 +103,7 @@ Not fixed, and you should know:
 - For every test that has ever been in git, I can show it was not weakened: points 1 to 6.
 - For about 15 messages and two conversations that a worker reworded or replaced *before* its work first reached git, I cannot show it either way: point 7. This is the one part of "no test was weakened" that is not proven.
 - **It needs you.** Either read what that worker reported (it is in this session's record, outside the project folder, which your rule tells me not to open), or accept those as unverified. The first decision in `MORNING-REPORT.md` gives the one command that prints it.
-- I looked everywhere inside the project for the earlier wording first: every committed version of the saved results, my scratch files, and git's unreferenced snapshots. None holds it.
+- I looked everywhere inside the project for the earlier wording first: every committed version of the saved results, my scratch files, and git's unreferenced snapshots. None holds it. I also asked the one parallel worker I can still reach what it remembered of that report, under the same folder rule. It no longer had it.
 
 Your rule is: never make a test pass by weakening, skipping or deleting it, or by special-casing its input. Saying "none was" is not enough, so near the end I went through it as an audit. Each point says how you can check it yourself.
 
