@@ -1,7 +1,19 @@
 // How the scripted stand-in tells a question from a statement when the question mark
 // is missing. The sentences here are fresh ones: none is taken from the test conversations.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { FOLLOW_UP_RE, POINT_BACK_RE, QUESTION_START_RE } from '@/adapters/model/lexicon';
+import { approveBrief, createJob } from '@/server/engine/handoff';
+import { runUntil } from '@/server/engine/queue';
+import { registerSimPerson } from '@/server/engine/sim';
+import { conversationForJob, getJob, listItems, listMessages } from '@/server/engine/store';
+import { REGISTRAR_GOAL, SIM_REGISTRAR } from '@/server/sim/asha';
+import { makeWorld, type World } from '../helpers/world';
+
+let world: World | null = null;
+afterEach(async () => {
+  await world?.db.close();
+  world = null;
+});
 
 describe('stand-in: a question with or without its question mark', () => {
   it('reads a sentence that opens with a question word as a question', () => {
@@ -15,6 +27,12 @@ describe('stand-in: a question with or without its question mark', () => {
 
   it('leaves short statements that open with a helping verb as statements', () => {
     for (const s of ['Will do.', 'Can confirm Monday works.', 'Do not reply to this email.', 'Have attached the form.', 'Did not receive the file.', 'Should work on our side.']) expect(QUESTION_START_RE.test(s), s).toBe(false);
+  });
+
+  it('leaves a wish or an instruction that opens with "have" or "do" as it is', () => {
+    for (const s of ['Have a safe flight.', 'Have the form ready by Monday.', 'Do the online check-in first.', 'Do a quick check of the address.']) expect(QUESTION_START_RE.test(s), s).toBe(false);
+    // With a pronoun after them they are questions.
+    for (const s of ['Have you sent the form', 'Do they need a deposit']) expect(QUESTION_START_RE.test(s), s).toBe(true);
   });
 
   it('leaves ordinary statements as statements', () => {
@@ -31,5 +49,26 @@ describe('stand-in: a question with or without its question mark', () => {
     // A long sentence is its own question, not a pointer back.
     expect(POINT_BACK_RE.test('Does that include the deposit and all the other fees you mentioned earlier today')).toBe(false);
     expect(POINT_BACK_RE.test('That suits us.')).toBe(false);
+  });
+});
+
+describe('stand-in: a friendly wish is not a question about her travel', () => {
+  it('"Have a safe flight." after a yes settles the job and asks her nothing', async () => {
+    world = await makeWorld();
+    const { db, ctx } = world;
+    await registerSimPerson(db, { ...SIM_REGISTRAR, lines: [{ delayMinutes: 30, text: 'Monday is fine. Have a safe flight.' }] });
+    const jobId = await createJob(ctx, { studentId: world.studentId, playbookId: 'university-office', goal: REGISTRAR_GOAL, answers: { backup: 'yes' } });
+    world.clock.advanceMinutes(1);
+    await approveBrief(ctx, jobId, { share: ['full_name', 'program', 'student_id'], agree: ['day', 'unofficial'], wake: ['place', 'before-wake'] });
+    await runUntil(ctx, new Date('2027-07-15T17:30:00Z'));
+
+    const job = await getJob(db, jobId);
+    expect(job.status).toBe('done');
+    expect(job.detail.settled?.title).toBe('Transcript deadline moved');
+    // Nothing was put in front of her: no question, no decision.
+    expect((await listItems(db, world.studentId)).filter((i) => i.job_id === jobId && i.status === 'open')).toEqual([]);
+    // And the agent did not start talking about flights.
+    const out = (await listMessages(db, (await conversationForJob(db, jobId)).id)).filter((m) => m.direction === 'out');
+    for (const m of out) expect(m.body.toLowerCase()).not.toContain('flight');
   });
 });

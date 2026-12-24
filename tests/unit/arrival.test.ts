@@ -268,6 +268,64 @@ describe('arrival: replanning when something changes', () => {
     expect(await pagePlan(w, token, isha.key)).toBe("Asha can leave bags at Isha's for the first night.");
   });
 
+  it('whenever the job needs her there is exactly one decision waiting, and none when it does not', async () => {
+    const { w, jobId, token } = await setUp();
+    const waiting = async () => (await listItems(w.db, w.studentId)).filter((i) => i.job_id === jobId && i.kind === 'decision' && (i.status === 'open' || i.status === 'later'));
+    const inStep = async (expected: 'needs_you' | 'running') => {
+      const job = await getJob(w.db, jobId);
+      const view = (await friendsResultView(w.db, jobId, w.clock.now()))!;
+      const items = await waiting();
+      expect(job.status).toBe(expected);
+      expect(items).toHaveLength(expected === 'needs_you' ? 1 : 0);
+      // What the decision says is what her own screen says first.
+      if (expected === 'needs_you') expect(view.needsYou).not.toBeNull();
+      return { job, view, items };
+    };
+
+    // Rohan said yes to both, then drops both at once. Two things are lost, and one decision says the first.
+    const rohan = await friend(w, token, 'Rohan', 'yes', 'yes');
+    await inStep('running');
+    await changeAnswers(w.ctx, rohan.id, { pickup: 'no', bags: 'no' });
+    let now = await inStep('needs_you');
+    expect(now.items[0].title).toBe("Rohan can't meet you at the airport any more, and nobody else has said yes.");
+
+    // Meera takes the pickup only. The bags are still lost, so it still needs her, and the decision now says that.
+    await friend(w, token, 'Meera', 'yes', 'no');
+    now = await inStep('needs_you');
+    expect(now.view.plan).toBe('Meera is meeting you at the airport on August 10.');
+    expect(now.items[0].title).not.toBe("Rohan can't meet you at the airport any more, and nobody else has said yes.");
+    expect(now.view.needsYou).toContain(now.items[0].title);
+
+    // Kabir takes the bags. Nothing is lost any more: no decision is left waiting.
+    await friend(w, token, 'Kabir', 'no', 'yes');
+    await inStep('running');
+    expect((await listItems(w.db, w.studentId)).filter((i) => i.job_id === jobId && i.status === 'open')).toEqual([]);
+  });
+
+  it('asking it to settle again when nobody says yes leaves it waiting for her, with a decision that says so', async () => {
+    const { w, jobId, token } = await setUp();
+    const friends = [];
+    for (const name of ['Rohan', 'Meera', 'Kabir', 'Tara']) friends.push(await friend(w, token, name, 'yes', 'no'));
+    // Three moves, then the fourth drop-out stops the agent. Nobody is left who says yes.
+    for (const f of friends) {
+      w.clock.advanceMinutes(10);
+      await changeAnswer(w.ctx, f.id, 'pickup', 'no');
+    }
+    const waiting = async () => (await listItems(w.db, w.studentId)).filter((i) => i.job_id === jobId && i.kind === 'decision' && i.status === 'open').map((i) => i.title);
+    expect((await getJob(w.db, jobId)).status).toBe('needs_you');
+    expect(await waiting()).toEqual(['The plan with your friends keeps changing.']);
+
+    await resumeSettling(w.ctx, jobId);
+    expect((await getJob(w.db, jobId)).status).toBe('needs_you');
+    expect(await waiting()).toEqual(['Tara is no longer in the plan.']);
+    expect((await friendsResultView(w.db, jobId, w.clock.now()))!.stopped).toBe(false);
+
+    // A friend says yes. It is settled and nothing waits for her.
+    await friend(w, token, 'Daniel', 'yes', 'no');
+    expect((await getJob(w.db, jobId)).status).toBe('running');
+    expect(await waiting()).toEqual([]);
+  });
+
   it('two answers changed together are one change to the plan, not two', async () => {
     const { w, jobId, token } = await setUp();
     const rohan = await friend(w, token, 'Rohan', 'yes', 'yes');

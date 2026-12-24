@@ -134,13 +134,18 @@ export const POINT_BACK_RE = /^(does|would|will|is|shall|should|can|could) (that
  * its subject ("Is Friday good", "Could I take your name"), is a question whether or not it
  * ends with a question mark. The subject has to be a pronoun, a word like "the" or "any", a
  * day, a month or a number, so that "Will do." and "Can confirm Monday." stay statements.
+ * After "have" and "do" only a pronoun counts: "Have a safe flight." and "Do the online
+ * check-in first." tell the reader to do something, they do not ask.
  */
+const PRONOUN_START = 'she|he|they|you|your|her|his|their|there|it|its|this|that|these|those|we|i|my|our|any|anyone|anybody|someone|somebody|everyone|everything';
 const SUBJECT_START =
-  'she|he|they|you|your|her|his|their|the|there|it|its|this|that|these|those|we|i|my|our|a|an|any|anyone|anybody|someone|somebody|everyone|everything|' +
+  `${PRONOUN_START}|the|a|an|` +
   'monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tomorrow|tonight|' +
   'january|february|march|april|may|june|july|august|september|october|november|december';
 export const QUESTION_START_RE = new RegExp(
-  `^(?:(?:what|which|when|where|who|whom|whose|how)\\b|(?:is|are|was|were|does|do|did|has|have|can|could|would|will|should|shall|may|might)\\s+(?:(?:${SUBJECT_START})\\b|\\d))`,
+  '^(?:(?:what|which|when|where|who|whom|whose|how)\\b' +
+    `|(?:is|are|was|were|does|did|has|can|could|would|will|should|shall|may|might)\\s+(?:(?:${SUBJECT_START})\\b|\\d)` +
+    `|(?:have|do)\\s+(?:${PRONOUN_START})\\b)`,
   'i',
 );
 

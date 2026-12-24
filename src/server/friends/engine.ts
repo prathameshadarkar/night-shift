@@ -363,7 +363,6 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
         }
       }
       memo.stopped = 'yes';
-      await addItem(db, { jobId, kind: 'decision', title: STOPPED_TITLE, detail: `${STOPPED_NOTE} ${Object.values(lostNow).join(' ')} Have a look at who said yes, then ask me to settle it again.`.replace(/\s+/g, ' '), at: now });
       await addLog(db, { jobId, at: now, step: 'hold', title: 'I stopped here.', note: `${STOPPED_NOTE} ${Object.values(lostNow).join(' ')} I saved this for you and did not wake you. You can ask me to settle it again.` });
     } else {
       const reason = [...moves, ...losses].join(' ');
@@ -374,7 +373,6 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
       await addLog(db, { jobId, at: now, step: 'replan', title: 'Updated the plan', note: reason, data: { version: changed.version, explain: reason, link: { kind: 'replanned' } } });
       memo.planChangedAt = formatTime(now, student.home_tz);
       if (losses.length > 0) {
-        await addItem(db, { jobId, kind: 'decision', title: losses[0], detail: 'There is nobody I may move to. Your link is still open, and I settle on the next friend who says yes.', at: now });
         await addLog(db, { jobId, at: now, step: 'hold', title: 'Nobody to move to', note: `${losses.join(' ')} I saved this for you and did not wake you. The link is still open, and I will settle on the next friend who says yes.` });
       }
     }
@@ -407,6 +405,17 @@ export async function refreshFriendsJob(ctx: Ctx, jobId: string): Promise<void> 
   for (const item of await db.query<{ id: string; title: string }>("SELECT id, title FROM items WHERE job_id = $1 AND kind = 'decision' AND status IN ('open', 'later')", [jobId])) {
     if (stillTrue.has(item.title)) continue;
     await db.query("UPDATE items SET status = 'done', resolution = $3, resolved_at = $2 WHERE id = $1", [item.id, ts(now), needsHer ? 'The plan changed again.' : 'A friend said yes.']);
+  }
+  // While it needs her there is always exactly one such decision waiting, so Tonight and the morning list never disagree.
+  if (needsHer) {
+    const waitingForHer = await db.one("SELECT id FROM items WHERE job_id = $1 AND kind = 'decision' AND status IN ('open', 'later') LIMIT 1", [jobId]);
+    if (!waitingForHer) {
+      const item =
+        memo.stopped === 'yes'
+          ? { title: STOPPED_TITLE, detail: [STOPPED_NOTE, ...lostTexts, 'Have a look at who said yes, then ask me to settle it again.'].join(' ') }
+          : { title: lostTexts[0], detail: 'There is nobody I may move to. Your link is still open, and I settle on the next friend who says yes.' };
+      await addItem(db, { jobId, kind: 'decision', ...item, at: now });
+    }
   }
 
   // Something she asked to be woken for arrived on the link. The morning list's buttons are built for email, so the

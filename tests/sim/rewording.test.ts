@@ -39,7 +39,8 @@ import { runSet, type ConversationResult } from './runner';
 const EVERY: TestConversation[] = [...ALL_CONVERSATIONS, ...PHONE_CONVERSATIONS, ...UTILITIES_CONVERSATIONS, ...TEACHING_JOB, ...INSURANCE_CONVERSATIONS, ...ARRIVAL];
 
 type Variant = { id: string; name: string; mustMatch: boolean; change: (text: string) => string };
-const GREETING = /^(?:hi|hello|hey|dear)\b[^,.!?\n]*[,.!]\s*/i;
+// "Hi Asha, ...", "Hey! ...", and a bare "hey ..." with nothing after it.
+const GREETING = /^(?:hi|hello|hey|dear)\b(?:[^,.!?\n]*[,.!])?\s*/i;
 const SIGN_OFF = /\s*(?:best regards|kind regards|regards|best wishes|many thanks|thanks|thank you|cheers|sincerely)[,.!]?(?:\s*\n[^\n]*)*\s*$/i;
 const OPENS_LIKE_A_QUESTION = /^(?:what|which|when|where|who|how|is|are|was|does|do|did|has|have|can|could|would|will|should)\b/i;
 const capital = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
@@ -51,11 +52,11 @@ const MECHANICAL: Variant[] = [
   { id: 'no-sign-off', name: 'sign-offs taken away', mustMatch: true, change: (t) => (SIGN_OFF.test(t) && t.replace(SIGN_OFF, '').trim() ? t.replace(SIGN_OFF, '') : t) },
   { id: 'lower-case', name: 'all in lower case', mustMatch: true, change: (t) => t.toLowerCase() },
   { id: 'no-question-marks', name: 'no question marks', mustMatch: true, change: (t) => t.replace(/\?/g, '') },
-  // A question written without its mark gets one back: "is she vegetarian btw" becomes "is she vegetarian btw?".
+  // A question written without its mark gets one back. The set has two, both in friend chats (inside-34 and unclear-15).
   { id: 'question-marks-back', name: 'question marks put back', mustMatch: true, change: (t) => (!t.includes('?') && OPENS_LIKE_A_QUESTION.test(t.replace(GREETING, '')) ? `${t.replace(/[.!]+$/, '')}?` : t) },
 ];
 /** How many conversations each rewording must actually change, so a rewording that does nothing can't pass unnoticed. */
-const MUST_CHANGE: Record<string, number> = { greeting: 190, 'no-greeting': 8, 'sign-off': 190, 'no-sign-off': 1, 'lower-case': 190, 'no-question-marks': 120, 'question-marks-back': 1 };
+const MUST_CHANGE: Record<string, number> = { greeting: 190, 'no-greeting': 8, 'sign-off': 190, 'no-sign-off': 1, 'lower-case': 190, 'no-question-marks': 120, 'question-marks-back': 2 };
 
 type Outcome = { variant: string; reworded: TestConversation[]; results: ConversationResult[] };
 const mechanical: Outcome[] = [];
