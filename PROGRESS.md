@@ -27,7 +27,8 @@ An item is ticked only after its check has passed. The check and its result are 
 - [ ] B2. Evening check-in logic, with the 40-situation test
 - [ ] B3. My facts and limits, and the visa checklist and reminders screen (sample data, labelled)
 - [ ] B4. Playbooks 4 to 8 with their simulated tests
-- [ ] B5. Bank finder screens with sample data, labelled as samples
+- [x] B5. Bank finder screens with sample data, labelled as samples
+  - Check: `tests/unit/banks.test.ts` passed, 33 tests (sorting, a street address is refused, the 60-day rule, "Not confirmed" when there is no source, "Confirmed by the branch" worked out from the stored conversation, student reports below five shown one by one). In the browser: `bank.flow.spec.ts` 9 of 9 and `bank.a11y.spec.ts` 5 of 5. Every bank is invented and the screen says "Sample banks". No map, no live FDIC or bank-website data: see the report.
 
 ## Before finishing
 

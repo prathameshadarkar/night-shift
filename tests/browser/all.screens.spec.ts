@@ -9,7 +9,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { advanceTo, MOMENTS, resetExample } from './helpers';
 
 const OUT = path.join(process.cwd(), 'report', 'screens');
-const DESIGN = path.join(process.cwd(), 'design', 'screens');
 const GOAL = 'Ask the registrar if I can submit my final transcript on Monday. My college releases it on Saturday.';
 
 type Shot = { file: string; design: string | null; title: string };
