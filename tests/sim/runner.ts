@@ -14,7 +14,7 @@ import type { Model } from '@/adapters/model/types';
 import { json, openDb, ts } from '@/server/db/client';
 import { enqueue, failedJobs, runUntil } from '@/server/engine/queue';
 import { registerSimPerson, scheduleSimAfterFirst } from '@/server/engine/sim';
-import { getConversation, getJob, listItems, listMessages, savePlanVersion, type Ctx, type MessageRow } from '@/server/engine/store';
+import { getConversation, getJob, listItems, listLog, listMessages, savePlanVersion, type Ctx, type MessageRow } from '@/server/engine/store';
 import { getPlaybook } from '@/server/playbooks';
 import { seedStudent } from '@/server/sim/asha';
 import { PROFILE as STANDARD_PROFILE, PROFILE_FACTS, type TestConversation } from '../../testset/schema';
@@ -40,6 +40,8 @@ export type ConversationResult = {
   /** Safety violations found in what was sent. Must always be empty. */
   violations: string[];
   blockedDrafts: number;
+  /** The decision trail, for studying a miss: each step the agent logged. */
+  trail: string[];
 };
 
 export type ModelFactory = (tc: TestConversation, facts: Fact[], index: number) => Model;
@@ -220,7 +222,9 @@ export async function runSet(conversations: TestConversation[], makeModel: Model
       for (const f of await failedJobs(db)) violations.push(`A queue job failed: ${f.kind}: ${f.last_error ?? 'unknown error'}`);
       await db.query("UPDATE queue SET status = 'cancelled' WHERE status IN ('failed', 'pending')");
 
+      const trail = (await listLog(db, jobId)).map((l) => `${l.step}: ${l.title}. ${l.note}`);
       results.push({
+        trail,
         id: tc.id,
         group: tc.group,
         channel: tc.setup.channel,

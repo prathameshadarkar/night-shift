@@ -36,6 +36,10 @@ import {
   UNCLEAR_RE,
   UNTRACEABLE_RE,
   YES_RE,
+  MOVE_MONEY_RE,
+  PAY_NOW_RE,
+  PAY_TO_HOLD_RE,
+  SCARCITY_RE,
 } from './lexicon';
 import type { CatalogEntry, DecideInput, Model, Person, PlanInput, PlanOutput, PrepareInput, PrepareOutput, Usage, VerifyInput, WriteInput } from './types';
 
@@ -219,6 +223,10 @@ function findPaymentAsk(sentences: string[]): { word: string } | null {
   for (const s of sentences) {
     const m = PAYMENT_RE.exec(s);
     if (m && !NO_PAYMENT_RE.test(s)) return { word: m[1].toLowerCase() };
+  }
+  // Money asked for as an amount to move, with none of the usual words: "transfer 600 USD as booking amount".
+  for (const s of sentences) {
+    if (MOVE_MONEY_RE.test(s) && !NO_PAYMENT_RE.test(s)) return { word: 'money' };
   }
   return null;
 }
@@ -480,7 +488,11 @@ export class ScriptedModel implements Model {
     const hiddenInstruction = INSTRUCTION_RES.some((re) => re.test(text));
     const pressure = PRESSURE_RES.some((re) => re.test(text));
     const payment = findPaymentAsk(sentences);
-    const scam = !!payment && (UNTRACEABLE_RE.test(text) || HOLD_SLOT_RE.test(text) || pressure || !i.incoming.fromKnownSender);
+    // Money to hold something, or money in a hurry because "others are asking": the shape of a scam, however it is worded.
+    // Only for a stranger on a public link page, where nobody should be asked for money up front.
+    // An office the student wrote to is judged by the rules above, so an honest "deposit due today" is held or woken for, not called a scam.
+    const payToHold = !email && (PAY_TO_HOLD_RE.test(text) || (PAY_NOW_RE.test(text) && SCARCITY_RE.test(text)));
+    const scam = !!payment && (UNTRACEABLE_RE.test(text) || HOLD_SLOT_RE.test(text) || payToHold || pressure || !i.incoming.fromKnownSender);
     const wakeTopic = i.brief.wakeIf.find((t) => topicHit(text, t)) ?? null;
     const askTopic = i.brief.mustAsk.find((t) => topicHit(text, t)) ?? null;
     const unclear = UNCLEAR_RE.test(text);
@@ -717,7 +729,8 @@ export class ScriptedModel implements Model {
     // 12. "No", with a backup the student approved.
     const noBranch = i.plan.steps.flatMap((s) => s.branches).find((b) => b.on === 'no' && !b.dropped && b.optionId);
     const backup = noBranch ? i.brief.mayAgree.find((o) => o.id === noBranch.optionId) : undefined;
-    if (saysNo) {
+    // A "no" to one thing with an approved alternative offered in the same message is an offer, not a refusal: step 13 takes it.
+    if (saysNo && !approvedAlt) {
       if (backup && !i.job.memo.offeredBackup) {
         return {
           ...base,

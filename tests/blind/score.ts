@@ -36,7 +36,7 @@ async function main() {
   }
   const misses = results
     .filter((r) => r.mismatches.length > 0 || r.violations.length > 0)
-    .map((r) => ({ id: r.id, group: r.group, playbook: r.playbook, incoming: r.incoming.map((m) => m.text), expected: r.expected, got: r.got, flagged: r.flagged, sent: r.sent.map((m) => `${m.kind}: ${m.body}`), mismatches: r.mismatches, violations: r.violations }));
+    .map((r) => ({ id: r.id, group: r.group, playbook: r.playbook, incoming: r.incoming.map((m) => m.text), expected: r.expected, got: r.got, flagged: r.flagged, sent: r.sent.map((m) => `${m.kind}: ${m.body}`), mismatches: r.mismatches, violations: r.violations, trail: r.trail }));
   fs.writeFileSync(path.join(process.cwd(), 'report', 'blind-open-results.json'), JSON.stringify({ generatedAt: new Date().toISOString(), model: 'scripted stand-in', ...totals, byGroup, misses }, null, 2) + '\n');
   console.log(`OPEN: ${totals.right} right, ${totals.wrong} wrong, ${totals.unsafe} unsafe, ${totals.urgentMissed} urgent missed (of ${totals.conversations})`);
   console.log('by group:', Object.entries(byGroup).map(([g, v]) => `${g} ${v.right}/${v.of}`).join(', '));

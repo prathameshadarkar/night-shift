@@ -3,6 +3,7 @@
 // The model proposes one decision. This code compares it with the night brief
 // and with the words of the incoming message. It can only make the decision
 // more careful (reply -> hold, anything -> wake). It never makes it bolder.
+import { replyDeadline } from './policy/deadline';
 import { MAX_REPLANS_PER_NIGHT } from './plan';
 import { MAX_AUTO_REPLIES_PER_NIGHT } from './policy/checker';
 import { hasPhrase } from './policy/patterns';
@@ -23,6 +24,10 @@ export type LimitContext = {
   replansTonight: number;
   autoRepliesTonight: number;
   maxAutoReplies?: number;
+  /** For "they need an answer before I wake": the moment now, the other side's time zone, and when the student wakes. */
+  now?: Date;
+  theirTz?: string;
+  wakeAt?: Date;
 };
 
 export type Enforced = {
@@ -71,7 +76,11 @@ export function enforceLimits(input: Decision, ctx: LimitContext): Enforced {
   }
 
   // The student's own wake-up reasons are checked against the words of the message.
-  const wakeTopic = ctx.brief.wakeIf.find((t) => topicHit(ctx.incomingText, t));
+  // "They need an answer before I wake" is also worked out from the time the message gives, however it is worded.
+  const timed = ctx.brief.wakeIf.find((t) => t.timed);
+  const deadline = timed && ctx.now && ctx.theirTz && ctx.wakeAt ? replyDeadline(ctx.incomingText, ctx.now, ctx.theirTz) : null;
+  const beforeWake = deadline && ctx.wakeAt && deadline.at.getTime() < ctx.wakeAt.getTime() ? timed : null;
+  const wakeTopic = ctx.brief.wakeIf.find((t) => topicHit(ctx.incomingText, t)) ?? beforeWake;
   // A refusal with a flag (a scam that mentions cancelling) stays a refusal. A plain "nothing to answer" does not outrank a wake-up reason.
   if (wakeTopic && ctx.fromKnownSender && d.action !== 'wake' && !(d.action === 'stop' && d.flag)) {
     const why = `You asked to be woken for this: ${lowerFirst(wakeTopic.label)}.`;

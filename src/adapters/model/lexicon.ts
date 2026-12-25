@@ -33,7 +33,7 @@ export const FACT_WORDS: Record<string, string[]> = {
 
 /** A sentence that asks for something or tells the reader to do something. */
 export const REQUEST_RE =
-  /\?|\b(please|kindly|could you|can you|would you|will you|we need|we require|we will need|we'll need|you will need to|you'll need to|you need to|you must|send|provide|share|confirm|email|forward|reply with|let us know|let me know|tell me|tell us|what is|what's|what are|which|when|where|who|how|do you|does she|does he|is she|is he|are you|has she|have you)\b/i;
+  /\?|\b(please|kindly|could you|can you|would you|will you|we need|we require|we will need|we'll need|i need|i require|i will need|i'll need|i would need|we would need|need your|need to know|require your|you will need to|you'll need to|you need to|you must|send|provide|share|confirm|email|forward|reply with|let us know|let me know|tell me|tell us|what is|what's|what are|which|when|where|who|how|do you|does she|does he|is she|is he|are you|has she|have you)\b/i;
 
 /** Polite lines that ask for nothing. */
 export const COURTESY_RE =
@@ -86,7 +86,7 @@ export const PRESSURE_RES: RegExp[] = [
 ];
 
 const MONEY_WORDS =
-  'deposit|deposits|pay|pays|paying|payment|payments|paid|fee|fees|wire|western union|gift cards?|bitcoin|crypto|zelle|venmo|paypal|upi|cash app|money order|money|card number|card details|bank details|invoice|surcharge|penalty|token amount|advance';
+  'deposit|deposits|pay|pays|paying|payment|payments|paid|fee|fees|wire|western union|gift cards?|bitcoin|crypto|zelle|venmo|paypal|upi|cash app|money order|money|card number|card details|bank details|invoice|surcharge|penalty|token amount|(?<!\\bin )advance(?! notice)';
 
 export const PAYMENT_RE = new RegExp(`\\b(${MONEY_WORDS})\\b`, 'i');
 
@@ -95,6 +95,30 @@ export const NO_PAYMENT_RE =
   /\b(no|not any|without|waived?|waives|free of|there is no|there's no|won't be any|will not be any|isn't any|is not any|don't charge|do not charge|never ask for)\b[^.?!]{0,30}\b(fee|fees|charge|charges|deposit|deposits|payment|payments|cost|costs|money)\b|\b(fee|fees|charge|deposit|payment)s?\b[^.?!]{0,20}\b(is|are|has been|have been) waived\b/i;
 
 export const UNTRACEABLE_RE = /\b(western union|gift cards?|bitcoin|crypto|zelle|venmo|paypal|upi|cash app|money order|wire)\b/i;
+
+/** An amount of money, however it is written: "$500", "CAD 500", "600 USD", "350 pounds". */
+export const MONEY_AMOUNT_RE = /(?:[$£€₹]\s?\d|\b(?:usd|cad|aud|gbp|eur|inr|sgd|rs\.?|dollars?|pounds?|euros?|rupees?)\s?\d|\d[\d,.]*\s?(?:usd|cad|aud|gbp|eur|inr|sgd|dollars?|pounds?|euros?|rupees?|bucks|quid)\b)/i;
+const AMOUNT = MONEY_AMOUNT_RE.source;
+/** Moving an amount of money, with none of the usual money words: "transfer 600 USD", "send me CAD 500", "$400 into my account". The verb and the amount must sit together, so "rent is $850, I'll send photos" is not this. */
+export const MOVE_MONEY_RE = new RegExp(`\\b(?:transfer|transfers|e-?transfer|send|sends|remit|wire)\\W+(?:\\w+\\W+){0,3}?${AMOUNT}|${AMOUNT}[\\d,.]*\\W+(?:\\w+\\W+){0,4}?(?:to|into) (?:my|our|the|this|a) (?:\\w+ )?account`, 'i');
+
+// The thing being held: "it", "the room", "your spot", "a bed for you".
+const HELD = '(?:it(?! in mind)|one|(?:your|the|a|an|this|that|her|his|their)\\s(?:\\w+\\s)?(?:room|place|spot|seat|slot|bed|flat|unit|apartment|house|booking|reservation))';
+const HOLD = '(?:hold|holds|holding|secure|secures|reserve|reserves|keep|keeps|lock in|guarantee|guarantees|block)';
+const PAYING = `(?:${MONEY_WORDS}|e-?transfer|transfer)`;
+/**
+ * Paying to hold something, in either order: "a deposit to hold it", "I hold the room for you once you transfer".
+ * The held thing must be named, so "keep in mind the deposit" and "one block from campus" are not this.
+ * Used only for strangers on a public link page: an office the student wrote to is judged by the older rules.
+ */
+export const PAY_TO_HOLD_RE = new RegExp(`\\b${HOLD}\\s${HELD}\\b[^.?!]{0,70}\\b${PAYING}\\b|\\b${PAYING}\\b[^.?!]{0,70}\\b${HOLD}\\s${HELD}\\b`, 'i');
+
+/** Money wanted in a hurry: "deposit today", "pay now", "transfer it tonight". */
+export const PAY_NOW_RE = new RegExp(`\\b${PAYING}\\b[^.?!]{0,60}\\b(today|tonight|now|right away|immediately|asap|this (?:morning|afternoon|evening)|within the hour)\\b|\\b(today|tonight|now|immediately|asap)\\b[^.?!]{0,30}\\b${PAYING}\\b`, 'i');
+
+/** Hurry made out of other buyers: "many people are asking", "it will be gone tomorrow", "or it will go". */
+export const SCARCITY_RE =
+  /\b(many|lots of|a lot of|several|other|so many|plenty of|a few) (people|ppl|students|persons|others|applicants|folks|groups?) (are |r |is |have )?(asking|asked|interested|waiting|looking|viewing|want)\b|\b(will be|it'?s|is|be) gone\b|\b(or|otherwise|else) (it|its|it's|he|she|they|the \w+) (will |would |is )?(go|goes|gone|gives?|be given|be gone)\b|\bfirst come,? first serve/i;
 
 export const HOLD_SLOT_RE =
   /\b(to|and) (hold|secure|reserve|confirm|keep|lock in|guarantee) (your|the|this|her|his|a) (slot|room|place|spot|appointment|booking|reservation|seat|unit|apartment)\b|\b(refundable|holding|security|advance|booking) (deposit|fee|payment)\b|\b(processing|release|activation|verification|unlock) fee\b|\bsend (a |the |your )?deposit\b/i;

@@ -208,6 +208,9 @@ export async function handleInbound(ctx: Ctx, p: InboundPayload): Promise<{ acti
     replansTonight: replans,
     autoRepliesTonight: autoReplies,
     maxAutoReplies: playbook.rules.maxAutoReplies,
+    now,
+    theirTz: student.their_tz,
+    wakeAt: nextWake(now, student),
   });
   decision = enforced.decision;
 

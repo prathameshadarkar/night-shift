@@ -141,7 +141,9 @@ export function composeReply(partsIn: unknown, ctx: PartsContext): Built {
           if (approvedAtATime || offeredAtATime) return { ok: false, problem: 'The reply agrees to a day without the time that goes with it.' };
         }
         if (time && !day && okDays.size > 0 && dayTokens(ctx.incoming).length > 0) return { ok: false, problem: 'The reply agrees to a time without the day that goes with it.' };
-        out.push(`${slotPhrase(days, times)} works for ${first}.`);
+        // When the student approved a dated day ("Monday, July 26") and that day is what is taken, say the date too: it leaves no doubt which Monday.
+        const dated = !time && day && !/\s+or\s+|\s+and\s+|[;/]/i.test(o.label) && dayTokens(o.label).includes(day) && dayTokens(o.label).length > 1 && timeTokens(o.label).length === 0;
+        out.push(`${dated ? o.label : slotPhrase(days, times)} works for ${first}.`);
         break;
       }
       case 'name': {

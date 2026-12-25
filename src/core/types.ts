@@ -42,6 +42,11 @@ export const TopicSchema = z.object({
   label: z.string().min(1),
   /** Words that show the topic has come up. Lower case. */
   keywords: z.array(z.string()).default([]),
+  /**
+   * For a wake-up reason: true when it means "they need an answer before I wake". The time by which
+   * they need it is then read from the message itself and compared with the wake-up time, as well as the keywords.
+   */
+  timed: z.boolean().optional(),
 });
 export type Topic = z.infer<typeof TopicSchema>;
 

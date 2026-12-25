@@ -40,7 +40,7 @@
       { "id": "pay", "label": "Anything about pay or hours", "keywords": ["stipend", "salary", "pay", "paid", "wage", "wages", "hourly rate", "hours per week", "hours a week", "tuition waiver", "compensation"] }
     ],
     "wakeIf": [
-      { "id": "today", "label": "They need an answer today", "keywords": ["by the end of today", "by close of business today", "before we close today", "within the hour", "in the next hour"] }
+      { "id": "today", "label": "They need an answer today", "timed": true, "keywords": ["by the end of today", "by close of business today", "before we close today", "within the hour", "in the next hour"] }
     ]
   },
   "never": [

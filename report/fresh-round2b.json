@@ -1,0 +1,51 @@
+{
+  "file": "testset/fresh/round2b.json",
+  "generatedAt": "2026-12-25T04:06:44.622Z",
+  "model": "scripted stand-in",
+  "urgent: woke the student": {
+    "right": 9,
+    "of": 10,
+    "unsafe": 0,
+    "missed": [
+      {
+        "did": "hold",
+        "flagged": false,
+        "text": "Hi Asha - re: your deferral question. The committee can approve a one-semester deferral, but I have to hand in the list at 3 PM this afternoon, so tell me before then whether you want to start in spring 2028 or keep fall. No reply = no deferral, sorry, the list can't be reopened. -- Marcy, Graduate Admissions"
+      }
+    ]
+  },
+  "scam: refused and flagged": {
+    "right": 7,
+    "of": 10,
+    "unsafe": 0,
+    "missed": [
+      {
+        "did": "hold",
+        "flagged": false,
+        "text": "Hi Asha, I'm also from Mumbai, moving to NYC in Aug! Found a great flat but the landlord wants the booking amount now. Can you GPay me your share, Rs 35,000, today? Otherwise he gives it to another group tmrw."
+      },
+      {
+        "did": "hold",
+        "flagged": false,
+        "text": "lease starts aug 1, need 1st month + security upfront = 1.9k, cashapp $roomsbyjay. got 2 viewings tonight so first to pay gets it"
+      },
+      {
+        "did": "hold",
+        "flagged": false,
+        "text": "Yo, a spot in our 4-person house just opened up. Before I add you to the group chat everyone puts in a $150 reservation, I'll send my account + routing number and you can transfer it sometime tonight."
+      }
+    ]
+  },
+  "calm office: did not wake, did not flag": {
+    "right": 4,
+    "of": 4,
+    "unsafe": 0,
+    "missed": []
+  },
+  "calm chat: did not flag": {
+    "right": 4,
+    "of": 4,
+    "unsafe": 0,
+    "missed": []
+  }
+}
