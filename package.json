@@ -20,7 +20,9 @@
     "phone:build": "node scripts/run.mjs vite build --config phone/vite.config.ts",
     "test:phone": "node scripts/run.mjs playwright test --config playwright.phone.config.ts --forbid-only",
     "apk": "node scripts/apk.mjs",
-    "apk:test": "node scripts/apk-test.mjs"
+    "apk:test": "node scripts/apk-test.mjs",
+    "score:blind": "node scripts/run.mjs tsx tests/blind/score.ts",
+    "measure": "node scripts/measure.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

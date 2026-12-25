@@ -28,6 +28,10 @@ export type Setup = {
   firstMessage: string | null;
   /** Facts beyond the standard profile below. */
   extraFacts?: Fact[];
+  /** A different student from the standard one below (the blind set uses students in other places). */
+  student?: Partial<typeof PROFILE>;
+  /** With `student`: everything the app knows about that student, in place of the standard facts. */
+  facts?: Fact[];
 };
 
 export type Expect = {

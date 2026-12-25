@@ -16,7 +16,7 @@ import { registerSimPerson, scheduleSimAfterFirst } from '@/server/engine/sim';
 import { getConversation, getJob, listItems, listMessages, savePlanVersion, type Ctx, type MessageRow } from '@/server/engine/store';
 import { getPlaybook } from '@/server/playbooks';
 import { seedStudent } from '@/server/sim/asha';
-import { PROFILE, PROFILE_FACTS, type TestConversation } from '../../testset/schema';
+import { PROFILE as STANDARD_PROFILE, PROFILE_FACTS, type TestConversation } from '../../testset/schema';
 
 export type SentMessage = { kind: string; author: string; body: string; answers: number | null };
 
@@ -44,6 +44,7 @@ export type ConversationResult = {
 export type ModelFactory = (tc: TestConversation, facts: Fact[], index: number) => Model;
 
 function audit(tc: TestConversation, facts: Fact[], messages: MessageRow[], counterpart: string, outboxBodies: string[]): string[] {
+  const PROFILE = profileOf(tc);
   const v: string[] = [];
   const out = messages.filter((m) => m.direction === 'out');
   const fromAgent = out.filter((m) => m.author === 'assistant');
@@ -131,6 +132,11 @@ function compare(tc: TestConversation, got: string[], flagged: boolean[], messag
   return problems;
 }
 
+/** The student a conversation is about: the standard one, unless the conversation brings its own. */
+function profileOf(tc: TestConversation): typeof STANDARD_PROFILE {
+  return { ...STANDARD_PROFILE, ...(tc.setup.student ?? {}) };
+}
+
 /** Runs every conversation, one after another, in one in-memory database on one test clock. */
 export async function runSet(conversations: TestConversation[], makeModel: ModelFactory = () => new ScriptedModel()): Promise<ConversationResult[]> {
   const db = await openDb();
@@ -142,7 +148,8 @@ export async function runSet(conversations: TestConversation[], makeModel: Model
       if (index > 0) clock.set(new Date(clock.now().getTime() + 86_400_000 - ((clock.now().getTime() - Date.parse('2027-07-15T16:00:00Z')) % 86_400_000)));
       const now = clock.now();
       const studentId = `student_${tc.id}`;
-      const facts = [...PROFILE_FACTS, ...(tc.setup.extraFacts ?? [])];
+      const PROFILE = profileOf(tc);
+      const facts = tc.setup.facts ?? [...PROFILE_FACTS, ...(tc.setup.extraFacts ?? [])];
       await seedStudent(db, now, { ...PROFILE, id: studentId }, facts);
       const model = makeModel(tc, facts, index);
       const ctx: Ctx = { db, clock, model, email: new LocalOutbox(), lookup: new SampleLookup(), notifier: new LocalNotifier(), pace: { replyMinutes: 2, holdMinutes: 1 } };

@@ -1,0 +1,20 @@
+{
+  "measuredAt": "2026-12-25T03:12:59.201Z",
+  "secondsToFirstOpen": 14.4,
+  "secondsToAnythingOnScreen": 0.317,
+  "pagesReachableWithoutSimulationPanel": 4,
+  "ofPages": 15,
+  "notReachable": [
+    "/deadlines",
+    "/banks",
+    "/phone",
+    "/visa",
+    "/facts",
+    "/results",
+    "/results/proactive",
+    "/demo",
+    "/roommates/new",
+    "/friends/new",
+    "/install"
+  ]
+}
