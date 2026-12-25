@@ -1,69 +1,69 @@
 {
   "app": "app.nightshift.simulation",
-  "startedAt": "2026-12-25T00:27:38.231Z",
+  "startedAt": "2026-12-25T04:38:11.971Z",
   "device": {
     "model": "sdk_gphone16k_arm64",
     "android": "17",
     "api": 37,
-    "webView": "com.google.android.webview 159.0.8154.107"
+    "webView": "com.google.android.webview 145.0.7632.218"
   },
   "steps": [
     {
       "name": "install the APK fresh",
       "ok": true,
-      "ms": 126,
+      "ms": 4029,
       "note": "no internet permission; version 1.0"
     },
     {
       "name": "first opening: the app builds the example evening by itself",
       "ok": true,
-      "ms": 9265,
+      "ms": 25331,
       "note": "served from https://localhost, inside the app"
     },
     {
       "name": "hand the registrar job to the agent",
       "ok": true,
-      "ms": 5463
+      "ms": 12055
     },
     {
       "name": "the night runs when she skips to morning, and the agent stops at the passport request",
       "ok": true,
-      "ms": 8036
+      "ms": 10145
     },
     {
       "name": "Android's Back button steps back through the screens",
       "ok": true,
-      "ms": 376,
-      "note": "/jobs/job_…/conversation -> /jobs/job_…/conversation?reply=1&item=item_tb77p69qvb7b3j&draft=1 -> /morning"
+      "ms": 430,
+      "note": "/jobs/job_…/conversation -> /jobs/job_…/conversation?reply=1&item=item_k9n56wt497h295&draft=1 -> /morning"
     },
     {
       "name": "closed and opened again, everything is still there",
       "ok": true,
-      "ms": 4879
+      "ms": 5008
     },
     {
       "name": "every other screen opens inside the app",
       "ok": true,
-      "ms": 11111,
+      "ms": 16229,
       "note": "Deadlines, Banks, Visa, My facts, Demo night, Test results, About this app"
     },
     {
       "name": "the app can reach nothing outside itself",
       "ok": true,
-      "ms": 9,
+      "ms": 44,
       "note": "fetch refused by the app; an outside image: refused"
     },
     {
       "name": "Start over wipes it and rebuilds the example evening",
       "ok": true,
-      "ms": 5485
+      "ms": 10219
     },
     {
       "name": "remove the app from the device",
       "ok": true,
-      "ms": 556
+      "ms": 774
     }
   ],
   "passed": true,
-  "seconds": 45
+  "seconds": 85
 }

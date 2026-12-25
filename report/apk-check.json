@@ -1,7 +1,7 @@
 {
   "file": "night-shift-debug.apk",
-  "bytes": 11359978,
-  "sha256": "c813eafaae578eed3ac1d163a0820077ca880078754f11c32f28b595b6084601",
+  "bytes": 11384024,
+  "sha256": "d8470d070c50a0159fd0a7b94025a0c3bf89842ee02a665fddfbf477e7165b4d",
   "appId": "app.nightshift.simulation",
   "version": "1.0",
   "name": "Night Shift",
@@ -19,5 +19,5 @@
     "appCode": true,
     "artwork": true
   },
-  "builtAt": "2026-12-25T00:27:38.007Z"
+  "builtAt": "2026-12-25T04:38:01.242Z"
 }

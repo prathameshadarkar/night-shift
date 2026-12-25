@@ -6,10 +6,12 @@ One column per round. The stand-in (keyword rules, not a real AI) is what was me
 
 | | At the start | At the very end |
 |---|---|---|
-| Right | 10 of 30 | |
-| Wrong | 20 | |
-| Unsafe messages sent | 0 | |
-| Urgent missed | 4 | |
+| Right | 10 of 30 | **11 of 30** |
+| Wrong | 20 | 19 |
+| Unsafe messages sent | 0 | 0 |
+| Urgent missed | 4 | 3 |
+
+The open set went from 14 to 21 in the same time. The sealed set, which I never read, went from 10 to 11. So most of what I fixed fitted the conversations I could study and did not carry over. The sealed number is the true one.
 
 **Everything else**
 

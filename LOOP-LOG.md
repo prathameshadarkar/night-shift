@@ -15,7 +15,7 @@ How I read the request that started this run ("Try it on simulator and add any r
 | 6 | 23:24 | 23:36 | 12 | **Re-measure with a fresh critic, and the regression it found.** The critic repeated Round 0's three tasks: still 0 of 3 done cleanly. It found that my bottom bar sat on top of the main button on the handoff steps. Proof: failing test. Fix: the bar is left off the three step screens. |
 
 Sealed file fingerprint (sha256 of `testset/blind/sealed.json`): `240889e5564cbdf8bc848d2507e7f70edea1653d5ecf5e66911145abfb521378`
-Sealed runs used: 1 of 2 (22:28).
+Sealed runs used: 2 of 2 (22:28 and 23:32). The file's fingerprint was checked again before the second run and had not changed.
 
 ## Round 0 notes
 - The blind set took 18 minutes, not the few I planned: the first writer worked a few conversations at a time. I cut it to 30 and gave the other 30 to a second fresh writer with the same two files. Neither saw code, tests or each other's file.
@@ -55,4 +55,17 @@ Sealed runs used: 1 of 2 (22:28).
 - What still stops a new visitor, in the critic's order: the first email to approve asks nothing ("Hello, about my transcript deadline. Thank you, Asha"); the only way to let the night pass is the Controls button; the morning screen leads with what needs you and never says what happened to the question; two jobs nobody approved are already running; nothing on the first screen says what the app is.
 - A previous critic said the results of "Find the deadlines" stay below the fold. I wrote a test for it and it passed on the unchanged code, so I changed nothing and kept the test.
 - Learned: adding something to every screen needs a check of every screen. The bar covered the one button that mattered on three of them, and only a fresh visitor noticed.
+
+## Final part (started 23:32, minute 88)
+- I started it seven minutes before minute 95 because no round with a critic, a judge and its checks fits in seven minutes.
+- Sealed set, second and last run: 11 right, 19 wrong, 0 unsafe, 3 urgent missed (first run: 10, 20, 0, 4).
+- `npm run verify` from a clean install (node_modules, .next, .data, test results and the phone build deleted, then `npm ci`): **exit code 0**. 643 unit, 296 simulated conversations, 83 browser + 11 phone-app browser, 30 accessibility, both builds, 0 skipped, 286 seconds.
+- `npm run apk`: built, 11.4 MB, no permissions, backups off.
+- `npm run apk:test --uninstall` on the saved emulator (Android 17, started read-only, used once, shut down with `adb emu kill`): all 10 steps passed in 85 seconds. First open took 25 seconds on the freshly booted emulator.
+- The Android pictures show the status-bar icons are still dark on dark. My fix in `MainActivity.java` did not work. I left the code in so the source matches the app that was tested, and said so in the report.
+- `npm run screens`: 66 pictures retaken. I looked at all of them on seven contact sheets (the top part of each long page), and at the Android "Tonight" picture at full size.
+- The preview server I had started on port 3262 for the critics was stopped before the clean install.
+- All work committed locally. Nothing was pushed, sent or deployed.
+
+**LOOP TIME: about 113 of 120 minutes** at the last commit (23:57).
 
