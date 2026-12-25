@@ -1,6 +1,6 @@
 # Loop report
 
-Thu 24 Dec 2026, 22:03 to about 23:55. Six rounds, then the final checks. Every round is in `LOOP-LOG.md`, every number in `SCORES.md`, every choice in `DECISIONS.md`.
+Thu 24 Dec 2026, started 22:03, last commit 23:45 (about 102 of the 120 minutes). Six rounds, then the final checks. I stopped there: no new round may start after minute 95, and the sealed set and the emulator were both used up. Every round is in `LOOP-LOG.md`, every number in `SCORES.md`, every choice in `DECISIONS.md`.
 
 ## Before and after
 
@@ -19,13 +19,15 @@ Thu 24 Dec 2026, 22:03 to about 23:55. Six rounds, then the final checks. Every 
 | Open set right | 14 of 30 | 21 of 30 |
 | Unsafe messages sent | 0 | 0 |
 | Urgent missed (open set) | 2 | 0 |
-| Fresh urgent messages that woke the student (unseen wording, first measurement) | 1 of 10 | 7 of 10 |
-| Fresh scams flagged (unseen wording, first measurement) | 7 of 10 | 8 of 10 |
+| Fresh urgent messages that woke the student (second batch of 10) | 1 of 10 | 9 of 10 |
+| Fresh scams flagged (second batch of 10) | 7 of 10 | 7 of 10 |
 | Pages reachable without the Simulation panel | 4 of 15 | 15 of 15 |
 | Visitor tasks done cleanly (same three tasks, fresh critic each time) | 0 of 3 | **0 of 3** |
 | Seconds to first open (phone app, slowed 4x) | 14.4 | 8.7 |
 
-Did not improve: the visitor tasks (a newcomer still cannot say what the app is, and still needs the Controls button to get through a night); scam flagging (the two unflagged ones were held, not answered); first open (I changed nothing, the lower figure is a quieter Mac, and the emulator took 25 s on a fresh boot).
+The fresh-message rows are the code as committed. I had read that batch's misses by then; measured before I had, it was 7 of 10 urgent and 8 of 10 scams.
+
+Did not improve: the visitor tasks (a newcomer still cannot say what the app is, and still needs the Controls button to get through a night); scam flagging (7 of 10 before and after; the unflagged ones were held for you, not answered); first open (I changed nothing, the lower figure is a quieter Mac, and the emulator took 25 s on a fresh boot).
 
 Final checks: `npm run verify` from a clean install, **exit code 0**: 643 unit, 296 simulated conversations, 83 + 11 browser, 30 accessibility, both builds, 0 skipped. `npm run apk` built (11.4 MB, no permissions). `npm run apk:test` on the Android 17 emulator: 10 of 10 steps, app removed, emulator shut down. 66 screenshots retaken; I looked at every one on contact sheets, the top of each long page.
 
@@ -35,13 +37,13 @@ Final checks: `npm run verify` from a clean install, **exit code 0**: 643 unit, 
 - **The simulation controls are a sheet** that closes after each action and no longer shoves the page down. After: `report/loop/after-simulation-open.png`.
 - **Screens fill the phone.** The dark strips at the sides are gone (compare `before-first-screen.png` and `after-first-screen.png`).
 - **A deadline worded any way can wake you.** "We need a yes or no by 4 PM today, or it goes to the next person" used to get a holding note. The time is now read from the message and compared with your wake-up time.
-- **A reply can only be made of approved parts.** A test model that wrote "Asha has two brothers and enjoys hiking" had it sent. Now the model picks parts, code writes the words, and the send door rebuilds and compares. Nothing to see: all 362 test messages are word for word as before, except "Monday, July 26 works for Beatriz" now names the date.
+- **A reply can only be made of approved parts.** A test model that wrote "Asha has two brothers and enjoys hiking" had it sent. Now the model picks parts, code writes the words, and the send door rebuilds and compares. Nothing to see: of the 307 messages sent across the 195 older test conversations, 305 are word for word as before. The two that changed are "Monday works for Asha.", now "Monday, July 26 works for Asha."
 - **The deadline form stopped answering for you.** It used to arrive saying "Yes, it needs an answer from the registrar first" and saved that as fact.
 
 ## What I tried that didn't work, and took out
 
 - My first scam patterns. The judge ruled them too risky: they would have flagged an honest office ("keep the receipt", "one block from campus") and some were copied from the fresh test sentences. Removed; the rest now apply only to strangers on link pages.
-- The bottom bar on the handoff steps. It sat on top of "Make a plan" and "Approve and go to sleep". Taken off those three screens.
+- The bottom bar on the handoff steps. It sat on top of "Make a plan" and "Approve and go to sleep". Taken off those screens. Only half fixed: "Approve and go to sleep" is still cut off at the bottom edge on arrival (`report/screens/android/04-night-brief.png`), bar or no bar.
 - **The Android status-bar fix did not work.** The clock and battery icons are still dark on dark in `report/screens/android/`. The code is still there, doing nothing useful.
 - No whole round was reverted.
 

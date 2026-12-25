@@ -67,8 +67,8 @@ test('on the steps of a handoff nothing sits on top of the way forward: the bott
   // nothing sits on top of the button that matters.
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Back' })).toBeVisible();
-  // The button is on screen on arrival. (Not always all of it: once the screen adds its "One thing I need first"
-  // question, the button's lower quarter can fall below a 915px-tall screen. That was so before the bar existed.)
+  // The button is on screen on arrival. Not always all of it: once the screen adds its "One thing I need first"
+  // question, the button's lower quarter can fall below a 915px-tall screen. That is still open; see LOOP-REPORT.md.
   await expect(page.getByRole('button', { name: 'Make a plan' })).toBeInViewport({ ratio: 0.5 });
   await page.getByRole('button', { name: 'Make a plan' }).click();
   await expect(page).toHaveURL(/\/plan$/);

@@ -9,10 +9,10 @@ How I read the request that started this run ("Try it on simulator and add any r
 | 0 | 22:03 | 22:30 | 27 | Baseline. Rule files committed, `npm run verify` exit 0. Blind set of 60 written by two fresh subagents from the brief alone, split 30/30. Open 14 of 30, sealed 10 of 30, 0 unsafe. First open 14.4 s, 4 of 15 pages reachable without the Simulation panel. |
 | 1 | 22:30 | 22:45 | 15 | **Replies built from parts** (starting list 1). Picked because safety beats usefulness. Proof it was broken: a test model's invented sentence ("has two brothers and enjoys hiking") was sent. Now stopped. Judge: better, with six gaps; five closed the same round. 635 unit, 296 simulated pass; no sent message changed. |
 | 2 | 22:45 | 23:08 | 23 | **Real warnings missed when reworded** (starting list 2). Proof: two blind urgent messages did not wake the student, two roommate scams were not flagged, a plain request got silence. Fix: the reply deadline is now read from the time in the message; scam shape for strangers on links; three misreadings fixed. Open set 14 to 21 of 30, urgent missed 2 to 0. Judge: first "too risky" (false alarms, fitted phrases), fixed; second "better" with five holes, closed. |
-| 3 | 23:08 | 23:13 | 5 (plus about 8 while Round 2's judge was reading) | **A real menu** (starting list 3). Proof: 4 of 15 pages reachable without the Simulation panel; before picture. Fix: bottom bar (Today, Tonight, Morning, More) and a More page. Now 15 of 15. Judge: better; labels and the "you are here" mark fixed. |
-| 4 | 23:13 | 23:22 | 9 | **Simulation sheet, and screens that fill the phone** (starting list 4 and 5). Proof: before pictures (panel pushes the page down 320px; dark strips at 412px). Fix: the controls are a sheet that closes after each action; screens fill up to 540px; Android status icons set light. Judge: better, but the sheet still covers about 45%. |
-| 5 | 23:16 | 23:26 | 10 | **The deadline form stopped pre-answering "it needs an answer from someone first"** (from two critics). Proof: failing test, `Expected "" Received "university-office"`. Fix: starts at "No", with one grey hint line. |
-| 6 | 23:24 | 23:36 | 12 | **Re-measure with a fresh critic, and the regression it found.** The critic repeated Round 0's three tasks: still 0 of 3 done cleanly. It found that my bottom bar sat on top of the main button on the handoff steps. Proof: failing test. Fix: the bar is left off the three step screens. |
+| 3 | 22:58 | 23:10 | 12, overlapping Round 2 (built while Round 2's judge was reading; committed 23:23) | **A real menu** (starting list 3). Proof: 4 of 15 pages reachable without the Simulation panel; before picture. Fix: bottom bar (Today, Tonight, Morning, More) and a More page. Now 15 of 15. Judge: better; labels and the "you are here" mark fixed. |
+| 4 | 23:09 | 23:23 | 14 | **Simulation sheet, and screens that fill the phone** (starting list 4 and 5). Proof: before pictures (panel pushes the page down 320px; dark strips at 412px). Fix: the controls are a sheet that closes after each action; screens fill up to 540px; Android status icons set light. Judge: better, but the sheet still covers about 45%. |
+| 5 | 23:15 | 23:23 | 8, overlapping Round 4 (built while Round 4's tests ran) | **The deadline form stopped pre-answering "it needs an answer from someone first"** (from two critics). Proof: failing test, `Expected "" Received "university-office"`. Fix: starts at "No", with one grey hint line. |
+| 6 | 23:23 | 23:32 | 9 | **Re-measure with a fresh critic, and the regression it found.** The critic repeated Round 0's three tasks: still 0 of 3 done cleanly. It found that my bottom bar sat on top of the main button on the handoff steps. Proof: failing test. Fix: the bar is left off the three step screens. |
 
 Sealed file fingerprint (sha256 of `testset/blind/sealed.json`): `240889e5564cbdf8bc848d2507e7f70edea1653d5ecf5e66911145abfb521378`
 Sealed runs used: 2 of 2 (22:28 and 23:32). The file's fingerprint was checked again before the second run and had not changed.
@@ -67,5 +67,9 @@ Sealed runs used: 2 of 2 (22:28 and 23:32). The file's fingerprint was checked a
 - The preview server I had started on port 3262 for the critics was stopped before the clean install.
 - All work committed locally. Nothing was pushed, sent or deployed.
 
-**LOOP TIME: about 113 of 120 minutes** at the last commit (23:57).
+- After the first report commit (23:42) a reviewer's check found four loose statements, which I corrected: the times in this log (several had been written before the rounds ended; they are now taken from the commit times), the fresh-message numbers in the report (now the code as committed), "all messages unchanged" (re-measured: 305 of 307 older messages are word for word the same, two gained the date), and the relaxed Round 6 test (listed in DECISIONS).
+
+Round times above are from the commit log. Rounds 3 to 5 overlapped, because each was built while the one before waited on its judge or its tests.
+
+**LOOP TIME: 102 of 120 minutes** at the last commit (23:45). I stopped there: no new round may start after minute 95, and the sealed set and the emulator had both been used.
 
