@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
 import { formatTime, formatWeekdayShort } from '@/core/time';
 import { app } from '@/server/app';
+import { BottomBar } from './BottomBar';
 import { SimBar } from './SimBar';
 
 export async function Screen({ tone, minHeight, name, children }: { tone: 'night' | 'day' | 'sky'; minHeight: number; name: string; children: ReactNode }) {
@@ -14,6 +15,7 @@ export async function Screen({ tone, minHeight, name, children }: { tone: 'night
       <SimBar when={when} standIn={a.standIn} />
       <main className={`screen tone-${tone}`} style={{ minHeight }} data-screen={name}>
         {children}
+        <BottomBar name={name} />
       </main>
     </div>
   );
