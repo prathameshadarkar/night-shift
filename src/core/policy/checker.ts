@@ -54,6 +54,7 @@ export type ViolationCode =
   | 'FIRST_MESSAGE_RULE'
   | 'NOT_APPROVED_BY_STUDENT'
   | 'NOT_A_HOLDING_NOTE'
+  | 'NOT_BUILT_FROM_PARTS'
   | 'EMPTY';
 
 export type Violation = { code: ViolationCode; detail: string };

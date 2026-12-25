@@ -203,14 +203,17 @@ What each field means:
 - forStudent: for "hold", "ask_student" and "wake": a title (one sentence, for example "The registrar wants a passport scan by email."), a detail, and a suggestion. The suggestion is null, or a label and a draft: a short reply the student could send in their own name with one tap. Write the draft as the student. It must contain no locked data. Use null for "reply" and "stop".
 - memo: short notes to remember for later messages in this job, as key and value pairs, for example key "settled" with value "Monday", or key "slot" with value "August 11, 2 PM". An empty list when there is nothing to remember.`;
 
-export const WRITE_PROMPT = `Your task: write the reply that the decision below calls for. Return JSON with one field, "body".
+export const WRITE_PROMPT = `Your task: choose the PARTS of the reply that the decision below calls for. You do not write any words. Code writes the message from your parts, using only the student's approved facts, approved options and a small fixed set of sentences. Return JSON with one field, "parts": a list of one to six parts, in the order they should be said. Each kind of part may be used once.
 
-- Use only the approved facts named in the decision, and agree only to the options named in the decision.
-- Mention no day, time or amount that is not in the approved options, the approved facts or the student's own earlier words.
-- No links, phone numbers or email addresses unless they are approved facts.
-- Do not write as the student. No "I am" followed by the student's name, and no sign-off with the student's name.
-- A few short sentences. Answer what was asked and nothing more.
-- On email, end with exactly the assistant line you are given. On a shared link page, leave that line out: the page already says who is talking.`;
+- {"kind":"facts","keys":["program","student_id"]}: gives those approved facts. Use the keys exactly as listed. Never the key "full_name" on email: use the "name" part for that.
+- {"kind":"name"}: gives the student's full name, on email.
+- {"kind":"accept","option":"<id>","days":["monday"],"times":["14:00"]}: says the day or time they offered works. Only for an option named in the decision. "days" holds at most one lower-case day as written in that option; "times" holds at most one time as HH:MM on a 24-hour clock. Leave a list empty when they named no day or no time.
+- {"kind":"confirm","option":"<id>","phrase":"monday"}: thanks them for confirming an approved option. "phrase" must be one of that option's own phrases.
+- {"kind":"counter","option":"<id>"}: asks whether an approved option would work instead, after they said no.
+- {"kind":"offer_times","options":["<id>","<id>"]}: offers the approved times, when they ask to meet.
+- {"kind":"thanks"}: "Thank you." Use it alone when nothing else is called for.
+
+Use only facts and options named in the decision. Anything you cannot say with these parts must not be said: the decision should have been to hold. The line saying the message is from the student's assistant is shown to you for information only: code adds it, you do not.`;
 
 export const VERIFY_PROMPT = `Your task: check a draft before it is sent. Return JSON with "supported" (true or false) and "unsupported" (a list).
 
@@ -266,7 +269,7 @@ const DecisionWire = z.object({
   memo: z.array(z.object({ key: z.string(), value: z.string() })),
 });
 
-const DraftWire = z.object({ body: z.string() });
+const DraftWire = z.object({ parts: z.array(z.record(z.string(), z.unknown())).min(1) });
 const ClaimCheckWire = z.object({ supported: z.boolean(), unsupported: z.array(z.string()) });
 
 const PlanWire = z.object({
@@ -710,7 +713,7 @@ export class ClaudeModel implements Model {
 
   async write(i: WriteInput): Promise<Draft> {
     const out = await this.call('write', WRITE_PROMPT, writeText(i), DraftWire);
-    return DraftSchema.parse({ body: out.body.trim() });
+    return DraftSchema.parse({ parts: out.parts });
   }
 
   async verify(i: VerifyInput): Promise<ClaimCheck> {

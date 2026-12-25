@@ -9,6 +9,7 @@ import { checkOutgoing, describeVerdict } from '@/core/policy/checker';
 import { answerByPhrase, holdingNote, linkHoldingNote } from '@/core/policy/holding';
 import { hasPhrase } from '@/core/policy/patterns';
 import { formatTime, nextOpen, zonedParts } from '@/core/time';
+import { composeReply, followUpText } from '@/core/policy/parts';
 import { ClaimCheckSchema, DecisionSchema, DraftSchema, type Action, type Decision, type LogStep, type MessageKind } from '@/core/types';
 import type { CatalogEntry, HistoryLine, Person, SharedFact } from '@/adapters/model/types';
 import { json, ts } from '../db/client';
@@ -259,10 +260,23 @@ export async function handleInbound(ctx: Ctx, p: InboundPayload): Promise<{ acti
     case 'reply': {
       // 4. WRITE. The model is given the approved facts and nothing else.
       let body: string | null = null;
+      let parts: unknown = null;
       let problem: string | null = null;
       try {
         const draft = DraftSchema.parse(await ctx.model.write({ decision, playbook, brief, facts: approved, student: person(student), channel: job.channel, history, incoming: { body: p.body } }));
-        body = draft.body;
+        // The model chose parts. Plain code writes the words, from approved facts, approved options and fixed sentences.
+        const built = composeReply(draft.parts, { brief, facts: approved, student: person(student), channel: job.channel, incoming: p.body, claimed: { factsUsed: decision.factsUsed, agreesTo: decision.agreesTo } });
+        if (built.ok) {
+          body = built.body;
+          parts = draft.parts;
+        } else {
+          // The model worded the reply itself, or chose a part the student did not approve. It is never sent.
+          // What it wrote is kept, with what the word rules say about it too, so the student can see what was stopped.
+          const own = (draft.body ?? '').trim();
+          const wordRules = own ? checkOutgoing(await buildCheck(db, now, { conversationId: conv.id, kind: 'reply', author: 'assistant', body: own, claimed: { factsUsed: decision.factsUsed, agreesTo: decision.agreesTo }, inReplyTo: msgId })).violations : [];
+          await db.query('INSERT INTO blocked_drafts (conversation_id, in_reply_to, body, violations, at) VALUES ($1, $2, $3, $4::jsonb, $5)', [conv.id, msgId, own || JSON.stringify(draft.parts ?? null), json([{ code: 'NOT_BUILT_FROM_PARTS', detail: built.problem }, ...wordRules]), ts(now)]);
+          problem = built.problem;
+        }
       } catch {
         problem = 'I could not write a reply.';
       }
@@ -278,7 +292,7 @@ export async function handleInbound(ctx: Ctx, p: InboundPayload): Promise<{ acti
         } catch {
           supported = false;
         }
-        const request = { conversationId: conv.id, kind: 'reply' as const, author: 'assistant' as const, body, claimed: { factsUsed: decision.factsUsed, agreesTo: decision.agreesTo }, inReplyTo: msgId };
+        const request = { conversationId: conv.id, kind: 'reply' as const, author: 'assistant' as const, body, parts, claimed: { factsUsed: decision.factsUsed, agreesTo: decision.agreesTo }, inReplyTo: msgId };
         const verdict = checkOutgoing(await buildCheck(db, now, request));
         if (!verdict.allowed) problem = describeVerdict(verdict);
         else if (!supported) problem = unsupported.length > 0 ? `The reply said something I could not back up: "${unsupported[0]}".` : 'The second check could not confirm the reply.';
@@ -291,7 +305,7 @@ export async function handleInbound(ctx: Ctx, p: InboundPayload): Promise<{ acti
         await enqueue(db, {
           kind: 'send',
           runAt: plusMinutes(now, ctx.pace.replyMinutes),
-          payload: { conversationId: conv.id, kind: 'reply', body, claimed: { factsUsed: decision.factsUsed, agreesTo: decision.agreesTo }, inReplyTo: msgId, key: `reply:${msgId}`, headline: decision.headline, goalMet: decision.goalMet, settled: decision.settled, memo },
+          payload: { conversationId: conv.id, kind: 'reply', body, parts, claimed: { factsUsed: decision.factsUsed, agreesTo: decision.agreesTo }, inReplyTo: msgId, key: `reply:${msgId}`, headline: decision.headline, goalMet: decision.goalMet, settled: decision.settled, memo },
           key: `send:reply:${msgId}`,
           now,
         });
@@ -368,6 +382,8 @@ export type SendPayload = {
   conversationId: string;
   kind: 'reply' | 'holding';
   body: string;
+  /** For a reply: the parts it was built from. The send door rebuilds it from these and compares. */
+  parts?: unknown;
   claimed?: { factsUsed: string[]; agreesTo: string[] };
   inReplyTo: string;
   key: string;
@@ -384,7 +400,7 @@ export async function handleSend(ctx: Ctx, p: SendPayload): Promise<void> {
   const now = ctx.clock.now();
   const email = job.channel === 'email';
   // 6. SEND. The stop switch, the nightly limit and the policy checker are all checked again at this moment.
-  const result = await sendMessage(ctx, { conversationId: conv.id, kind: p.kind, author: 'assistant', body: p.body, claimed: p.claimed, inReplyTo: p.inReplyTo, key: p.key });
+  const result = await sendMessage(ctx, { conversationId: conv.id, kind: p.kind, author: 'assistant', body: p.body, parts: p.parts, claimed: p.claimed, inReplyTo: p.inReplyTo, key: p.key });
   const log = (step: LogStep, title: string, note: string, data: Record<string, unknown> = {}) => addLog(ctx.db, { jobId: job.id, conversationId: conv.id, aboutMessageId: p.inReplyTo, at: now, step, title, note, data });
   if (result.duplicate) return;
   if (!result.sent) {
@@ -418,8 +434,7 @@ export async function handleFollowUp(ctx: Ctx, p: { jobId: string }): Promise<vo
   // A message from an unknown address does not count as an answer.
   if (messages.some((m) => m.direction === 'in' && m.status !== 'set_aside')) return;
   const student = await getStudent(ctx.db, job.student_id);
-  const be = student.subject_pronoun === 'they' ? 'are' : 'is';
-  const body = `A short follow-up on ${student.first_name}'s question below, in case it was missed. Sent by ${student.first_name}'s assistant while ${student.subject_pronoun} ${be} offline.`;
+  const body = followUpText(person(student));
   const now = ctx.clock.now();
   const result = await sendMessage(ctx, { conversationId: conv.id, kind: 'follow_up', author: 'assistant', body, claimed: { factsUsed: [], agreesTo: [] }, inReplyTo: null, key: `followup:${job.id}` });
   if (result.sent) {

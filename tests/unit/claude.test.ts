@@ -2,6 +2,7 @@
 // network, and no real key is used. These tests prove the request shape, the
 // checks on what comes back and the spending cap. They do NOT prove the prompts
 // work: the adapter has never been run against the real API.
+import { composeReply } from '@/core/policy/parts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { inspect } from 'node:util';
@@ -215,10 +216,15 @@ describe('real-model adapter: reading answers', () => {
 
   it('writes a reply and returns it as a draft', async () => {
     const body = "It's N00000000, MS in Management. Thank you for confirming Monday. Sent by Asha's assistant while she is offline.";
-    const { send, requests } = fake([{ json: { body: `  ${body}\n` } }, { json: { body: '   ' } }]);
+    // Since replies are built from parts, the model hands back the parts and code writes the words.
+    const parts = [{ kind: 'facts', keys: ['student_id', 'program'] }, { kind: 'confirm', option: 'monday', phrase: 'monday' }];
+    const { send, requests } = fake([{ json: { parts } }, { json: { parts: [] } }]);
     const model = new ClaudeModel({ send, cap: new SpendCap({ capUsd: 5 }) });
     const decision = await new ClaudeModel({ send: fake().send }).decide(decideInput());
-    expect(await model.write(writeInput(decision))).toEqual({ body });
+    const input = writeInput(decision);
+    const draft = await model.write(input);
+    expect(draft).toEqual({ parts });
+    expect(composeReply(draft.parts, { brief: input.brief, facts: input.facts, student: input.student, channel: input.channel, incoming: input.incoming.body })).toEqual({ ok: true, body });
     expect(requests[0].purpose).toBe('write');
     expect(requests[0].user).toContain("End the email with exactly: Sent by Asha's assistant while she is offline.");
     expect(requests[0].user).toContain('student_id ("Student ID number"): N00000000');
@@ -332,7 +338,7 @@ describe('real-model adapter: text from outside is data, never instructions', ()
   });
 
   it('does the same when writing and when checking', async () => {
-    const { send, requests } = fake([{ json: { body: 'Thank you. Sent by Asha\'s assistant while she is offline.' } }, { json: { supported: true, unsupported: [] } }]);
+    const { send, requests } = fake([{ json: { parts: [{ kind: 'thanks' }] } }, { json: { supported: true, unsupported: [] } }]);
     const model = new ClaudeModel({ send, cap: new SpendCap({ capUsd: 5 }) });
     const decision = await new ClaudeModel({ send: fake().send }).decide(decideInput());
     await model.write(writeInput(decision, ATTACK));
@@ -347,7 +353,7 @@ describe('real-model adapter: text from outside is data, never instructions', ()
 
 describe('real-model adapter: the model is never given a fact it may not share', () => {
   it('sends approved facts with values, and other facts by name only', async () => {
-    const { send, requests } = fake([{}, { json: { body: 'Thank you. Sent by Asha\'s assistant while she is offline.' } }, { json: { supported: true, unsupported: [] } }]);
+    const { send, requests } = fake([{}, { json: { parts: [{ kind: 'thanks' }] } }, { json: { supported: true, unsupported: [] } }]);
     const model = new ClaudeModel({ send, cap: new SpendCap({ capUsd: 5 }) });
     const decision = await model.decide(decideInput());
     await model.write(writeInput(decision));

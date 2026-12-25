@@ -7,6 +7,7 @@
 // What a visitor can never do: change the limits, see the student's private facts,
 // or see anything another visitor wrote. Every function here that takes a visitor
 // works on that one visitor's rows only.
+import { composeReply } from '@/core/policy/parts';
 import { validateBrief } from '@/core/policy/checker';
 import { fill, type LinkQuestion } from '@/core/playbooks/schema';
 import { suggestCallTimes } from '@/core/roommates/call-times';
@@ -496,8 +497,10 @@ export async function askOnLink(ctx: Ctx, visitorId: string, text: string): Prom
         [msgId, conv.id, conv.counterpart_address, conv.inbound_address, redactProtected(body), key, ts(now)],
       );
       await addLog(db, { jobId: link.job_id, conversationId: conv.id, aboutMessageId: msgId, at: now, step: 'read', title: 'Read the message', note: 'They mentioned something personal that I never keep or pass on. I left it out.' });
-      const fixed = `${student.first_name} doesn't choose roommates by who people are or where they come from, so I've left that part out and kept no note of it.`;
-      const sent = await sendMessage(inner, { conversationId: conv.id, kind: 'reply', author: 'assistant', body: fixed, claimed: { factsUsed: [], agreesTo: [] }, inReplyTo: msgId, key: `reply:${msgId}` });
+      const leftOut = [{ kind: 'left_out' as const }];
+      const built = composeReply(leftOut, { brief: { mayShare: [], mayAgree: [], mustAsk: [], wakeIf: [] }, facts: [], student: { firstName: student.first_name, subject: student.subject_pronoun, possessive: student.possessive_pronoun }, channel: 'link', incoming: '' });
+      const fixed = built.ok ? built.body : '';
+      const sent = await sendMessage(inner, { conversationId: conv.id, kind: 'reply', author: 'assistant', body: fixed, parts: leftOut, claimed: { factsUsed: [], agreesTo: [] }, inReplyTo: msgId, key: `reply:${msgId}` });
       if (sent.sent) await addLog(db, { jobId: link.job_id, conversationId: conv.id, aboutMessageId: msgId, at: now, step: 'send', title: `Sent it at ${formatTime(now, student.home_tz)}`, note: 'A fixed line. It shares nothing.' });
       await refreshLinkJob(inner, link.job_id);
       return { reply: sent.sent ? fixed : null, blocked: false };

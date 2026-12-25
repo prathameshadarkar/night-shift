@@ -175,7 +175,11 @@ export const DecisionSchema = z.object({
 });
 export type Decision = z.infer<typeof DecisionSchema>;
 
-export const DraftSchema = z.object({ body: z.string().min(1) });
+/**
+ * What a model hands back when asked to write a reply: the PARTS to build it from (see policy/parts.ts).
+ * A model that words the reply itself (`body`) is never sent: the text is only kept so the student can see what was stopped.
+ */
+export const DraftSchema = z.object({ parts: z.unknown().optional(), body: z.string().optional() }).refine((d) => d.parts !== undefined || (d.body ?? '').trim().length > 0, 'An empty reply is not a reply.');
 export type Draft = z.infer<typeof DraftSchema>;
 
 export const ClaimCheckSchema = z.object({

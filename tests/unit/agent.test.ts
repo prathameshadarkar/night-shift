@@ -275,12 +275,14 @@ describe('agent: stop, retries and limits', () => {
         return {
           ...d,
           action: 'reply',
-          factsUsed: ['program'],
+          // A different approved answer each time: the same message is never sent twice.
+          factsUsed: [['program'], ['student_id'], ['program', 'student_id'], ['student_id', 'program'], ['full_name']][this.n - 1] ?? ['program'],
           planChange: { reason: `Change ${this.n}.`, explain: '', doneStepIds: [], dropStepIds: [], dropBranches: [], addSteps: [{ id: `extra-${this.n}`, when: 'Later', title: `Extra step ${this.n}`, status: 'todo', branches: [] }] },
         };
       }
+      // Replies are built from parts, so it can no longer word its own: it picks approved facts.
       override async write(i: WriteInput): Promise<Draft> {
-        return { body: `Answer ${this.n}: MS in Management. Sent by ${i.student.firstName}'s assistant while she is offline.` };
+        return { parts: [{ kind: 'facts', keys: i.decision.factsUsed }] };
       }
     }
     world = await makeWorld(undefined, new Restless());

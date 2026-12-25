@@ -8,6 +8,7 @@ import { topicHit } from '@/core/limits';
 import { fill, type OptionTemplate } from '@/core/playbooks/schema';
 import { compact, dayTokens, moneyTokens, normalize, timeTokens } from '@/core/policy/patterns';
 import { addLocalDays, formatClock, isoDate, MONTH_NAMES, WEEKDAY_NAMES, zonedParts } from '@/core/time';
+import type { ReplyPart } from '@/core/policy/parts';
 import type { AgreeOption, Ask, ClaimCheck, Decision, Draft, NightBrief, PlanBranch, PlanStep } from '@/core/types';
 import {
   COMMIT_RE,
@@ -237,7 +238,7 @@ function findDeadlineSentence(sentences: string[]): string | null {
 }
 
 type Alt = { days: string[]; times: string[] };
-type OptionMatch = { option: AgreeOption; alt: Alt; phrase: string };
+type OptionMatch = { option: AgreeOption; alt: Alt; phrase: string; /** The option's own phrase that their sentence used. */ hit: string };
 
 function approvedSets(brief: NightBrief): { days: Map<string, AgreeOption>; times: Map<string, AgreeOption>; anyTime: boolean } {
   const days = new Map<string, AgreeOption>();
@@ -309,7 +310,7 @@ function findConfirmed(sentences: string[], brief: NightBrief): OptionMatch[] {
     if (s.includes('?') || !YES_RE.test(s)) continue;
     for (const o of brief.mayAgree) {
       const hit = [...o.match, o.label].find((p) => p.trim() && ` ${normalize(s)} `.includes(` ${normalize(p)} `));
-      if (hit && !out.some((x) => x.option.id === o.id)) out.push({ option: o, alt: { days: dayTokens(hit), times: [] }, phrase: dayTokens(hit)[0] ? dayWord(dayTokens(hit)[0]) : `the ${o.match[0] ?? lowerFirst(o.label)}` });
+      if (hit && !out.some((x) => x.option.id === o.id)) out.push({ option: o, alt: { days: dayTokens(hit), times: [] }, phrase: dayTokens(hit)[0] ? dayWord(dayTokens(hit)[0]) : `the ${o.match[0] ?? lowerFirst(o.label)}`, hit });
     }
   }
   return out;
@@ -806,11 +807,15 @@ export class ScriptedModel implements Model {
     return { ...base, action: 'stop', reason: 'There is nothing in it to answer.', headline: 'Nothing to answer.' };
   }
 
+  /**
+   * Chooses the PARTS of the reply. It writes no words: policy/parts.ts turns the parts into
+   * the message, from the student's approved facts and options and a small fixed set of sentences.
+   */
   async write(i: WriteInput): Promise<Draft> {
     const d = i.decision;
     const sentences = splitSentences(i.incoming.body);
-    const parts: string[] = [];
-    const used = d.factsUsed.map((k) => i.facts.find((f) => f.key === k)).filter((f): f is NonNullable<typeof f> => !!f);
+    const parts: ReplyPart[] = [];
+    const used = d.factsUsed.filter((k) => i.facts.some((f) => f.key === k));
 
     const agreed = i.brief.mayAgree.filter((o) => d.agreesTo.includes(o.id));
     const proposal = findProposals(sentences)
@@ -819,22 +824,20 @@ export class ScriptedModel implements Model {
     const confirmed = findConfirmed(sentences, i.brief);
 
     const offeringTimes = d.memo.offered === 'times' && agreed.length > 0;
-    if (offeringTimes) parts.push(`${i.student.firstName} can talk on ${agreed.map((o) => o.label).join(' or ')}.`);
-    else if (proposal) parts.push(`${altPhrase(proposal.alt)} works for ${i.student.firstName}.`);
+    if (offeringTimes) parts.push({ kind: 'offer_times', options: agreed.map((o) => o.id) });
+    else if (proposal?.option) parts.push({ kind: 'accept', option: proposal.option.id, days: proposal.alt.days.slice(0, 1), times: proposal.alt.times.slice(0, 1) });
     if (used.length > 0 && i.channel === 'email') {
       // A name is written out in full, so the line can't be read as the student speaking.
-      const name = used.find((f) => f.key === 'full_name');
-      const rest = used.filter((f) => f.key !== 'full_name');
-      if (name) parts.push(`${cap(i.student.possessive)} name is ${name.value}.`);
-      if (rest.length > 0) parts.push(`It's ${rest.map((f) => f.value).join(', ')}.`);
+      if (used.includes('full_name')) parts.push({ kind: 'name' });
+      const rest = used.filter((k) => k !== 'full_name');
+      if (rest.length > 0) parts.push({ kind: 'facts', keys: rest });
     } else if (used.length > 0) {
-      parts.push(used.map((f) => `${f.label}: ${f.value}.`).join(' '));
+      parts.push({ kind: 'facts', keys: used });
     }
-    if (!proposal && !offeringTimes && confirmed.length > 0) parts.push(`Thank you for confirming ${confirmed[0].phrase}.`);
-    if (!proposal && !offeringTimes && confirmed.length === 0 && agreed.length > 0 && d.reading.outcome === 'no') parts.push(`Would ${lowerFirst(agreed[0].label)} work instead?`);
-    if (parts.length === 0) parts.push('Thank you.');
-    if (i.channel === 'email') parts.push(disclosure(i.student));
-    return { body: parts.join(' ') };
+    if (!proposal && !offeringTimes && confirmed.length > 0) parts.push({ kind: 'confirm', option: confirmed[0].option.id, phrase: confirmed[0].hit });
+    if (!proposal && !offeringTimes && confirmed.length === 0 && agreed.length > 0 && d.reading.outcome === 'no') parts.push({ kind: 'counter', option: agreed[0].id });
+    if (parts.length === 0) parts.push({ kind: 'thanks' });
+    return { parts };
   }
 
   async verify(i: VerifyInput): Promise<ClaimCheck> {
