@@ -6,6 +6,7 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { declineText, type ProtectedCategory } from '@/core/roommates/protected';
 import { BackHeader, Screen } from '@/components/Screen';
+import { IS_PHONE_APP, PhoneLinkNote } from '@/components/PhoneApp';
 import { app } from '@/server/app';
 import { setupView } from '@/server/links/views';
 import { makeLinkAction, switchLinkAction } from './actions';
@@ -66,7 +67,9 @@ export default async function RoommatesNewPage({ searchParams }: { searchParams:
             <input id="link-url" data-testid="link-url" type="text" readOnly value={url} style={{ minHeight: 44, borderRadius: 12, border: '1.5px solid #6F8A8E', padding: '0 12px', fontSize: 15, color: '#0F2A30', background: '#EEF5F5', width: '100%', fontFamily: FONT }} />
           </div>
 
-          {x.state === 'open' ? (
+          {x.state === 'open' && IS_PHONE_APP ? (
+            <PhoneLinkNote token={x.token} />
+          ) : x.state === 'open' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <ShareButton text={x.shareText} url={url} whatsapp={whatsapp} />
               <a href={whatsapp} className="btn btn-ghost-night" rel="noopener noreferrer" target="_blank">

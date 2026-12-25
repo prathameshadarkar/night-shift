@@ -8,6 +8,7 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BackHeader, Screen } from '@/components/Screen';
+import { IS_PHONE_APP, PhoneLinkNote } from '@/components/PhoneApp';
 import { ShareButton } from '@/app/roommates/new/ShareButton';
 import styles from '@/app/roommates/new/new.module.css';
 import { app } from '@/server/app';
@@ -65,7 +66,9 @@ export default async function FriendsNewPage({ searchParams }: { searchParams: P
             <input id="link-url" data-testid="link-url" type="text" readOnly value={url} style={{ minHeight: 44, borderRadius: 12, border: '1.5px solid #6F8A8E', padding: '0 12px', fontSize: 15, color: '#0F2A30', background: '#EEF5F5', width: '100%', fontFamily: FONT }} />
           </div>
 
-          {x.state === 'open' ? (
+          {x.state === 'open' && IS_PHONE_APP ? (
+            <PhoneLinkNote token={x.token} />
+          ) : x.state === 'open' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <ShareButton text={x.shareText} url={url} whatsapp={whatsapp} />
               <a href={whatsapp} className="btn btn-ghost-night" rel="noopener noreferrer" target="_blank">

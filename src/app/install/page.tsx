@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { IS_PHONE_APP } from '@/components/PhoneApp';
 import { BackHeader, Screen } from '@/components/Screen';
 
 export const metadata: Metadata = { title: 'Put it on your phone' };
@@ -11,6 +12,7 @@ const muted = { margin: 0, fontSize: 15, lineHeight: 1.45, color: '#4C6569' } as
 // How to put Night Shift on a phone's home screen. There is no "Install" button here on
 // purpose: the phone's own browser does the installing, and a button of ours could only pretend to.
 export default async function InstallPage() {
+  if (IS_PHONE_APP) return <AboutThisApp />;
   return (
     <Screen tone="day" minHeight={760} name="install">
       <BackHeader href="/" title="Put it on your phone" />
@@ -67,3 +69,45 @@ export default async function InstallPage() {
     </Screen>
   );
 }
+
+// What this page says inside the Android app, where there is nothing left to install.
+function AboutThisApp() {
+  return (
+    <Screen tone="day" minHeight={760} name="about">
+      <BackHeader href="/" title="About this app" />
+      <div style={{ padding: '14px 16px 26px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.45, color: '#4C6569' }}>This is Night Shift running entirely on this phone. The assistant, its safety check and everything it remembers are inside the app.</p>
+
+        <div role="note" style={{ background: '#FFF6D6', borderRadius: 16, padding: '13px 15px', fontSize: 15, lineHeight: 1.45 }}>
+          <strong>It is a simulation.</strong> The people and their messages are invented, and a scripted stand-in plays the AI. No email or message is ever sent: this app does not go online at all.
+        </div>
+
+        <section aria-labelledby="works-heading" style={card}>
+          <h2 id="works-heading" style={h2}>
+            What it can do here
+          </h2>
+          <ul style={{ ...steps, listStyle: 'disc' }}>
+            <li>Every screen works, and the night plays out when you skip ahead in the Simulation controls.</li>
+            <li>What you do is kept on this phone and is still there when you open the app again.</li>
+            <li>
+              <strong>Start over</strong>, in the Simulation controls, wipes it and rebuilds the example evening.
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="cant-heading" style={card}>
+          <h2 id="cant-heading" style={h2}>
+            What it can&apos;t do without a server
+          </h2>
+          <ul style={{ ...steps, listStyle: 'disc' }}>
+            <li>Nothing can arrive overnight. A phone stops an app once it is closed, so time here only moves when you skip.</li>
+            <li>A friend can&apos;t open a link that lives on your phone.</li>
+            <li>It can&apos;t use a real AI model. That needs a key, and a key can&apos;t be kept safe inside an app.</li>
+            <li>It can&apos;t ring or buzz to wake you.</li>
+          </ul>
+        </section>
+      </div>
+    </Screen>
+  );
+}
+

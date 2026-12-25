@@ -36,6 +36,9 @@
     "tests/**/*.ts",
     "testset/**/*.ts",
     "scripts/**/*.ts",
+    "phone/src/**/*.ts",
+    "phone/src/**/*.tsx",
+    "phone/*.ts",
     "playbooks/**/*.json",
     "*.config.ts",
     "*.config.mts",
@@ -66,6 +69,8 @@
     "node_modules",
     "design",
     ".cache",
-    ".data"
+    ".data",
+    "phone/dist",
+    "android"
   ]
 }

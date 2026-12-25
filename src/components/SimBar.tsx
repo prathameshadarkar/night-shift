@@ -58,7 +58,7 @@ export function SimBar({ when, standIn }: { when: string; standIn: boolean }) {
           <Link href="/facts">My facts</Link>
           <Link href="/demo">Demo night</Link>
           <Link href="/results">Test results</Link>
-          <Link href="/install">Put it on your phone</Link>
+          <Link href="/install">{process.env.NIGHT_SHIFT_PHONE === '1' ? 'About this app' : 'Put it on your phone'}</Link>
         </nav>
       </div>
     </aside>

@@ -1,0 +1,8 @@
+{
+  "appId": "app.nightshift.simulation",
+  "appName": "Night Shift",
+  "webDir": "phone/dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

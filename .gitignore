@@ -14,3 +14,7 @@ playwright-report
 next-env.d.ts
 *.tsbuildinfo
 report/tmp
+
+# The phone app: built files, and anything the Android build writes
+phone/dist
+*.apk
