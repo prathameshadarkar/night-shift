@@ -1,0 +1,23 @@
+{
+  "file": "night-shift-debug.apk",
+  "bytes": 11359978,
+  "sha256": "c813eafaae578eed3ac1d163a0820077ca880078754f11c32f28b595b6084601",
+  "appId": "app.nightshift.simulation",
+  "version": "1.0",
+  "name": "Night Shift",
+  "minAndroid": 24,
+  "targetAndroid": 36,
+  "permissions": [],
+  "ownPermissions": [
+    "app.nightshift.simulation.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "backupAllowed": false,
+  "debugBuild": true,
+  "has": {
+    "startPage": true,
+    "database": true,
+    "appCode": true,
+    "artwork": true
+  },
+  "builtAt": "2026-12-25T00:27:38.007Z"
+}

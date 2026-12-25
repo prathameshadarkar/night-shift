@@ -1,0 +1,69 @@
+{
+  "app": "app.nightshift.simulation",
+  "startedAt": "2026-12-25T00:27:38.231Z",
+  "device": {
+    "model": "sdk_gphone16k_arm64",
+    "android": "17",
+    "api": 37,
+    "webView": "com.google.android.webview 159.0.8154.107"
+  },
+  "steps": [
+    {
+      "name": "install the APK fresh",
+      "ok": true,
+      "ms": 126,
+      "note": "no internet permission; version 1.0"
+    },
+    {
+      "name": "first opening: the app builds the example evening by itself",
+      "ok": true,
+      "ms": 9265,
+      "note": "served from https://localhost, inside the app"
+    },
+    {
+      "name": "hand the registrar job to the agent",
+      "ok": true,
+      "ms": 5463
+    },
+    {
+      "name": "the night runs when she skips to morning, and the agent stops at the passport request",
+      "ok": true,
+      "ms": 8036
+    },
+    {
+      "name": "Android's Back button steps back through the screens",
+      "ok": true,
+      "ms": 376,
+      "note": "/jobs/job_…/conversation -> /jobs/job_…/conversation?reply=1&item=item_tb77p69qvb7b3j&draft=1 -> /morning"
+    },
+    {
+      "name": "closed and opened again, everything is still there",
+      "ok": true,
+      "ms": 4879
+    },
+    {
+      "name": "every other screen opens inside the app",
+      "ok": true,
+      "ms": 11111,
+      "note": "Deadlines, Banks, Visa, My facts, Demo night, Test results, About this app"
+    },
+    {
+      "name": "the app can reach nothing outside itself",
+      "ok": true,
+      "ms": 9,
+      "note": "fetch refused by the app; an outside image: refused"
+    },
+    {
+      "name": "Start over wipes it and rebuilds the example evening",
+      "ok": true,
+      "ms": 5485
+    },
+    {
+      "name": "remove the app from the device",
+      "ok": true,
+      "ms": 556
+    }
+  ],
+  "passed": true,
+  "seconds": 45
+}

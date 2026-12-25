@@ -18,7 +18,9 @@
     "verify": "node scripts/verify.mjs",
     "icons": "node scripts/make-icons.mjs",
     "phone:build": "node scripts/run.mjs vite build --config phone/vite.config.ts",
-    "test:phone": "node scripts/run.mjs playwright test --config playwright.phone.config.ts --forbid-only"
+    "test:phone": "node scripts/run.mjs playwright test --config playwright.phone.config.ts --forbid-only",
+    "apk": "node scripts/apk.mjs",
+    "apk:test": "node scripts/apk-test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

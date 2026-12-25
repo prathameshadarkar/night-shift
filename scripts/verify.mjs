@@ -67,6 +67,7 @@ const unitJson = path.join(tmpDir, 'unit.json');
 const simJson = path.join(tmpDir, 'sim.json');
 const flowJson = path.join(tmpDir, 'flow.json');
 const a11yJson = path.join(tmpDir, 'a11y.json');
+const phoneJson = path.join(tmpDir, 'phone.json');
 
 const steps = [
   { name: '1/7 Type check', run: () => run('tsc', ['--noEmit']) },
@@ -88,10 +89,13 @@ const steps = [
     run: async () => {
       const installed = await run('playwright', ['install', 'chromium', 'webkit']);
       if (installed !== 0) return installed;
-      return run('playwright', ['test', '--project=flow', '--project=android', '--project=ios', '--forbid-only'], { PLAYWRIGHT_JSON_OUTPUT_NAME: flowJson });
+      const web = await run('playwright', ['test', '--project=flow', '--project=android', '--project=ios', '--forbid-only'], { PLAYWRIGHT_JSON_OUTPUT_NAME: flowJson });
+      if (web !== 0) return web;
+      // The phone app: the build that runs with no server, used by touch on the Android profile.
+      return run('playwright', ['test', '--config', 'playwright.phone.config.ts', '--project=android', '--forbid-only'], { PLAYWRIGHT_JSON_OUTPUT_NAME: phoneJson });
     },
-    after: () => playwrightProblem(flowJson),
-    summary: () => count(flowJson, 'playwright'),
+    after: () => playwrightProblem(flowJson) ?? playwrightProblem(phoneJson),
+    summary: () => `${count(flowJson, 'playwright')}; phone app: ${count(phoneJson, 'playwright')}`,
   },
   {
     name: '6/7 Accessibility checks on every screen',
@@ -99,7 +103,15 @@ const steps = [
     after: () => playwrightProblem(a11yJson),
     summary: () => count(a11yJson, 'playwright'),
   },
-  { name: '7/7 Production build', run: () => run('next', ['build']) },
+  {
+    name: '7/7 Production build',
+    run: async () => {
+      const web = await run('next', ['build']);
+      if (web !== 0) return web;
+      // And the phone app's files, the ones the Android app is made from.
+      return run('vite', ['build', '--config', 'phone/vite.config.ts']);
+    },
+  },
 ];
 
 const started = Date.now();
@@ -108,7 +120,7 @@ const lines = [];
 let exitCode = 0;
 
 for (const step of steps) {
-  for (const f of [unitJson, simJson, flowJson, a11yJson]) {
+  for (const f of [unitJson, simJson, flowJson, a11yJson, phoneJson]) {
     // A stale result file from an earlier run must never be mistaken for this run's result.
     if (step.name.startsWith('1/7') && fs.existsSync(f)) fs.rmSync(f);
   }

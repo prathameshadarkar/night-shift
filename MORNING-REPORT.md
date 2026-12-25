@@ -47,6 +47,24 @@ You asked for it to be installable on Android and iOS. It is built as a home-scr
 
 ![Put it on your phone](report/screens/16-install.png)
 
+## The Android app (added the next day)
+
+You asked for an APK and an IPA, and chose: everything runs on the phone with no server, Android only for now.
+
+**The APK exists and runs on Android.** `night-shift-debug.apk` is in this folder (11.4 MB). To rebuild it: `npm run apk`.
+
+To put it on an Android phone: copy the file to the phone and open it (Android will ask you to allow installing from that source), or with the phone plugged in and USB debugging on, `adb install night-shift-debug.apk`.
+
+- **It is the simulation, and can't be more without a server.** The same invented people, the scripted stand-in, and time that moves when you skip ahead. Nothing can arrive overnight, a friend can't open a link that lives on your phone, and it can't use a real AI model. The app's "About this app" screen says so.
+- **Everything is inside the app.** Every screen, the agent, the safety checker and the database. It asks for no permissions, not even internet, so on the phone "nothing is sent" is enforced by Android itself.
+- **It keeps what you do** when the app is closed and opened again. Start over wipes it.
+- **Tested on Android 17 in your saved emulator:** 10 of 10 steps, including the whole night, Android's Back button, closing and reopening, and trying (and failing) to reach the internet. Screenshots are in `report/screens/android/`.
+- **Not tested on a physical phone.** First opening took about 10 seconds on the emulator while it builds the example evening.
+- **It is a debug build with a made-up app id** (`app.nightshift.simulation`). Fine for trying it. Google Play needs your own signing key, your own app id and a Play developer account.
+- **No IPA.** You chose to skip iOS for now, and this Mac has no Xcode. An IPA also needs an Apple Developer account to sign it.
+
+![The app on Android](report/screens/android/05-tonight.png)
+
 ## What doesn't
 
 - **The AI is a stand-in.** Keyword rules and templates. It reads the sentences it was built for and about two in three fresh ones: of 24 test conversations I reworded by hand, 15 ended as expected.
@@ -150,4 +168,5 @@ All are in `testset/conversations/`. Each line: what they write, then what the a
 6. **Test the friend link in five real chats,** one of them a student group. This is the biggest unknown in the brief.
 7. **Check the visa links by hand** and read the State Department's terms on automated reading.
 8. **Put it on two real phones,** once it has a sign-in and an https address (that is hosting, which needs your account and your say-so). On an Android phone in Chrome and an iPhone in Safari, check: it offers to install; the icon and name look right on the home screen; it opens full screen; nothing sits under the notch or home bar; tapping a field doesn't zoom the page; the whole night can be done by touch; and leaving the app and coming back keeps your place.
-9. **Then:** playbooks 4 to 8 in demo night, the other sides of utilities, a way to wake the student (on a phone that means push notifications, which need the sign-in and hosting too).
+9. **For the Android app:** try `night-shift-debug.apk` on a real phone. For Google Play: choose the app id, make a signing key and a Play developer account, and I build a release. For an IPA: install Xcode and join the Apple Developer Program, and I add the iOS project.
+10. **Then:** playbooks 4 to 8 in demo night, the other sides of utilities, a way to wake the student (on a phone that means push notifications, which need the sign-in and hosting too).

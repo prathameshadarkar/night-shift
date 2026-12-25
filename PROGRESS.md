@@ -42,6 +42,14 @@ An item is ticked only after its check has passed. The check and its result are 
   - Check: `tests/unit/install.test.ts` passed, 4 tests (manifest, start address, each icon file is the size it claims). In the browser, the phone tests ran twice, on an Android profile (Chrome's engine, a Pixel's screen and touch) and an iPhone profile (Safari's engine, an iPhone's): 15 passed. They cover the head tags a phone reads, the manifest and icons as served, Chrome's own install check (its only complaint is the test's private window), the whole night done by touch, every screen fitting the phone, form fields large enough that an iPhone won't zoom, and a way back on every screen with no browser bars. `install.a11y.spec.ts` passed.
   - Not done, and it can't be from here: **no real phone was tested, and a phone can't install it yet.** A phone installs only from an https address, and the app runs on one computer with no sign-in. See the report.
 
+- [x] C2. An Android app (APK) that runs everything on the phone
+  - You chose: everything on the phone with no server, Android only, iOS skipped for now.
+  - Check: `npm run apk` builds `night-shift-debug.apk` (11.4 MB) and then opens it with Android's own tools: the right app id and name, no permissions asked for (not even internet), backups off, and the start page, the database, the app code and the artwork all inside (`report/apk-check.json`).
+  - Check: `npm run apk:test` ran it on Android 17 in your saved emulator: 10 of 10 steps passed in 45 seconds (`report/apk-run.json`, screenshots in `report/screens/android/`). It installed fresh, built the example evening by itself, ran the whole night, stopped at the passport request, went back with Android's Back button, kept everything after being closed and opened, opened every other screen, could reach nothing outside itself, and started over.
+  - Check, inside `npm run verify`: 15 unit tests for the building blocks (hashing checked against Node's own) and 11 browser tests on the built files with nothing behind them, on the Android profile. The same 11 also pass on the iPhone profile (`npm run test:phone`).
+  - Not done: no IPA (your choice; this Mac has no Xcode). Not run on a physical phone. It is a debug build, signed with a throwaway key: fine for copying to a phone, not for Google Play.
+  - What it can't be, with no server: anything but the simulation. See the report.
+
 ## Before finishing
 
 - [x] `npm run verify` from a clean install, output saved in `report/verify-output.txt`

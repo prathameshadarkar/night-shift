@@ -44,4 +44,32 @@ for (const icon of ICONS) {
   await page.close();
   console.log('wrote', path.join('public', 'icons', icon.file), `${icon.size}x${icon.size}`);
 }
+
+// ---- The Android app: its launcher icon and the screen shown for a moment while it opens ----
+const res = path.join(root, 'android', 'app', 'src', 'main', 'res');
+if (fs.existsSync(res)) {
+  const NIGHT = '#0F2A30';
+  const shot = async (file, width, height, html, transparent = false) => {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    await page.setContent(`<!doctype html><html><body style="margin:0;width:${width}px;height:${height}px;overflow:hidden;background:${transparent ? 'transparent' : 'none'}">${html}</body></html>`);
+    await page.waitForTimeout(60);
+    await page.screenshot({ path: path.join(res, file), clip: { x: 0, y: 0, width, height }, omitBackground: transparent });
+    await page.close();
+    console.log('wrote', path.join('android/app/src/main/res', file), `${width}x${height}`);
+  };
+  const drawing = (height) => art.replace('<svg ', `<svg style="height:${height}px;width:auto;display:block" `);
+  const centred = (w, h, inner, background) => `<div style="width:${w}px;height:${h}px;background:${background};display:flex;align-items:center;justify-content:center">${inner}</div>`;
+  // Launcher icons: a square one, a round one, and the drawing alone for phones that cut their own shape.
+  for (const [density, size] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi', 144], ['xxxhdpi', 192]]) {
+    await shot(`mipmap-${density}/ic_launcher.png`, size, size, centred(size, size, drawing(Math.round(size * 0.78)), SKY));
+    await shot(`mipmap-${density}/ic_launcher_round.png`, size, size, `<div style="width:${size}px;height:${size}px;border-radius:50%;overflow:hidden">${centred(size, size, drawing(Math.round(size * 0.66)), SKY)}</div>`, true);
+    const fg = Math.round(size * 2.25); // 108dp of the 48dp icon
+    await shot(`mipmap-${density}/ic_launcher_foreground.png`, fg, fg, centred(fg, fg, drawing(Math.round(fg * 0.46)), 'transparent'), true);
+  }
+  fs.writeFileSync(path.join(res, 'values', 'ic_launcher_background.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${SKY}</color>\n</resources>\n`);
+  // The opening screen: the night colour with the character in the middle, at every size the template asks for.
+  const splashes = [['drawable', 480, 320], ['drawable-land-mdpi', 480, 320], ['drawable-land-hdpi', 800, 480], ['drawable-land-xhdpi', 1280, 720], ['drawable-land-xxhdpi', 1600, 960], ['drawable-land-xxxhdpi', 1920, 1280], ['drawable-port-mdpi', 320, 480], ['drawable-port-hdpi', 480, 800], ['drawable-port-xhdpi', 720, 1280], ['drawable-port-xxhdpi', 960, 1600], ['drawable-port-xxxhdpi', 1280, 1920]];
+  for (const [dir, w, h] of splashes) await shot(`${dir}/splash.png`, w, h, centred(w, h, drawing(Math.round(Math.min(w, h) * 0.3)), NIGHT));
+}
+
 await browser.close();
