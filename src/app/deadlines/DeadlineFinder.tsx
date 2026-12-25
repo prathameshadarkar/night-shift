@@ -26,7 +26,9 @@ function FoundCard({ found, email, student, zones, offices, office, thisYear, no
   const [answers, setAnswers] = useState<Answers>({});
   const [asked, setAsked] = useState<Need[]>([]);
   const [title, setTitle] = useState(found.title);
-  const [playbookId, setPlaybookId] = useState<string>(office ?? '');
+  // Whether she is waiting on someone is hers to say. The email is only a hint about who that would be.
+  const [playbookId, setPlaybookId] = useState<string>('');
+  const hinted = offices.find((o) => o.id === office) ?? null;
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [busy, start] = useTransition();
@@ -298,6 +300,11 @@ function FoundCard({ found, email, student, zones, offices, office, thisYear, no
         {advice ? (
           <p data-advice style={{ fontSize: 15, lineHeight: 1.42 }}>
             {advice.line}
+          </p>
+        ) : null}
+        {!playbookId && hinted ? (
+          <p data-office-hint style={{ fontSize: 15, lineHeight: 1.42, color: '#4C6569' }}>
+            This email reads like it is from the {hinted.who}. Pick them above only if you are waiting on their answer before you can do this.
           </p>
         ) : null}
       </div>

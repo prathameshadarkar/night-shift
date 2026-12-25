@@ -53,7 +53,12 @@ test('paste an email, confirm the date with a year and a zone, see both zones, a
   await expect(save).toBeDisabled();
   await card.getByRole('button', { name: 'New York time' }).click();
   await expect(card.locator('[data-both]')).toContainText('Friday 5 PM New York = Saturday 2:30 AM Mumbai');
-  // Working backwards: the housing office has to answer first.
+  // The email does not say she is waiting on anyone, so the form does not say so either. It only points out who the email reads like.
+  await expect(card.getByLabel('Does it need an answer from someone first?')).toHaveValue('');
+  await expect(card.locator('[data-advice]')).toHaveCount(0);
+  await expect(card.locator('[data-office-hint]')).toHaveText('This email reads like it is from the registrar. Pick them above only if you are waiting on their answer before you can do this.');
+  // Working backwards, once she says so: the housing office has to answer first.
+  await card.getByLabel('Does it need an answer from someone first?').selectOption('university-office');
   await expect(card.getByLabel('Does it need an answer from someone first?')).toHaveValue('university-office');
   await expect(card.locator('[data-advice]')).toHaveText('This needs an answer from the registrar first. They have about 6 working days to reply, not counting weekends.');
   await expect(card.getByLabel('Short name')).toHaveValue('Housing deposit');
@@ -155,4 +160,25 @@ test('in "Small things" the reminder moves with the deadline', async ({ page }) 
   await expect(waiver.getByText('Date changed. I moved the reminder with it.')).toBeVisible();
   await expect(waiver.locator('[data-reminder]')).toContainText('Monday 9 AM, August 23, your time.');
   await expect(waiver.getByText('Move the reminder too?')).toHaveCount(0);
+});
+
+test('a deadline saved without saying she is waiting on anyone makes no such claim', async ({ page }) => {
+  await page.goto('/deadlines');
+  await page.getByLabel('Paste the email').fill(HOUSING);
+  await page.getByRole('button', { name: 'Find the deadlines' }).click();
+  const card = page.locator('[data-found]');
+  await expect(card).toHaveCount(1);
+  await card.getByRole('button', { name: '2027', exact: true }).click();
+  await card.getByRole('button', { name: 'New York time' }).click();
+  // She leaves the question exactly as it arrived.
+  await expect(card.getByLabel('Does it need an answer from someone first?')).toHaveValue('');
+  await card.getByRole('button', { name: 'Save this deadline' }).click();
+  await expect(page.getByText('Saved: Housing deposit.')).toBeVisible();
+
+  // The saved card gives the date in both zones and nothing about waiting on an office, and offers no hand-off.
+  const saved = page.locator('[data-deadline="Housing deposit"]');
+  await expect(saved.locator('[data-both]')).toHaveText('Friday 5 PM New York = Saturday 2:30 AM Mumbai');
+  await expect(saved.locator('[data-advice]')).toHaveCount(0);
+  await expect(saved).not.toContainText('needs an answer');
+  await expect(saved.getByRole('link', { name: 'Hand this off' })).toHaveCount(0);
 });
