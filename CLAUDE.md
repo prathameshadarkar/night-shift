@@ -2,11 +2,12 @@
 
 An AI agent that carries on a student's conversations in another time zone while they sleep, inside limits they approve before bed.
 
-Read `BRIEF.md` (what to build) and `OVERNIGHT.md` (what to finish in this run, and how) in full before starting. Re-read `OVERNIGHT.md` and `PROGRESS.md` whenever your context has been compacted.
+Read `BRIEF.md` (what to build) in full before starting. The first build followed `OVERNIGHT.md` and is finished: see `MORNING-REPORT.md`. **The current run follows `SELF-IMPROVE.md`.** Re-read `SELF-IMPROVE.md` and `LOOP-LOG.md` whenever your context has been compacted.
 
 ## Folder
 - `BRIEF.md`: the full brief
-- `OVERNIGHT.md`: tonight's scope, checks and rules
+- `SELF-IMPROVE.md`: the current run: how to loop, what to fix first, and the rules
+- `OVERNIGHT.md`: the first run's scope and checks (finished)
 - `design/screens/`: pictures of the 12 designed screens, numbered
 - `design/source/`: exact measurements, colors and wording (reference only)
 - `design/art/`: 21 SVG illustrations to use in the app
