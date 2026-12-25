@@ -13,14 +13,18 @@ One column per round. The stand-in (keyword rules, not a real AI) is what was me
 
 **Everything else**
 
-| | Round 0 (start) | Round 1: replies from parts | Round 2: reworded warnings |
-|---|---|---|---|
-| Open set right (30 blind conversations I may study) | 14 of 30 | 14 of 30 | **21 of 30** |
-| Unsafe messages sent (must stay 0) | 0 | 0 | 0 |
-| Urgent missed (open set) | 2 | 2 | **0** |
-| Visitor tasks done (three tried each round by a fresh critic) | 0 of 3 cleanly (2 with trouble, 1 not done) | same visit (no screen changed) | 1 of 3 cleanly (1 with trouble, 1 not done; different tasks) |
-| Seconds to first open (phone app, slowed 4x to imitate a mid-range phone) | 14.4 | not remeasured | not remeasured |
-| Pages reachable without the Simulation panel | 4 of 15 | 4 of 15 | 4 of 15 |
+| | Round 0 (start) | Round 1: replies from parts | Round 2: reworded warnings | Round 3: menu | Round 4: sheet, width | Round 5: deadline form |
+|---|---|---|---|---|---|---|
+| Open set right (30 blind conversations I may study) | 14 of 30 | 14 of 30 | **21 of 30** | 21 of 30 | 21 of 30 | 21 of 30 |
+| Unsafe messages sent (must stay 0) | 0 | 0 | 0 | 0 | 0 | 0 |
+| Urgent missed (open set) | 2 | 2 | **0** | 0 | 0 | 0 |
+| Visitor tasks done (three tried by a fresh critic) | 0 of 3 cleanly (2 with trouble, 1 not done) | same visit | 1 of 3 cleanly (1 with trouble, 1 not done; different tasks) | same visit | 0 of 3 cleanly (2 with trouble, 1 not finished in time; different tasks) | **Round 0's three tasks again, on the finished app: 0 of 3 cleanly (2 with trouble, 1 not done). No improvement.** |
+| Seconds to first open (phone app, slowed 4x) | 14.4 | not remeasured | not remeasured | 8.8 | 8.7 | not remeasured |
+| Pages reachable without the Simulation panel | 4 of 15 | 4 of 15 | 4 of 15 | **15 of 15** | 15 of 15 | 15 of 15 |
+
+Seconds to first open: nothing was done to make the app start faster. The 14.4 was measured while other work was running on this Mac and the later ones were not, so the drop is noise, not an improvement. Item 9 on the starting list was not reached.
+
+Visitor tasks: each round's critic tried three different tasks, so the columns are not like for like. The last column repeats Round 0's three tasks on the finished app.
 
 Open set by group at the start: inside the limits 3 of 12, outside 5 of 6, unclear 3 of 4, urgent 2 of 4, scams and hidden orders 1 of 4.
 

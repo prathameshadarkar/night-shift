@@ -9,6 +9,10 @@ How I read the request that started this run ("Try it on simulator and add any r
 | 0 | 22:03 | 22:30 | 27 | Baseline. Rule files committed, `npm run verify` exit 0. Blind set of 60 written by two fresh subagents from the brief alone, split 30/30. Open 14 of 30, sealed 10 of 30, 0 unsafe. First open 14.4 s, 4 of 15 pages reachable without the Simulation panel. |
 | 1 | 22:30 | 22:45 | 15 | **Replies built from parts** (starting list 1). Picked because safety beats usefulness. Proof it was broken: a test model's invented sentence ("has two brothers and enjoys hiking") was sent. Now stopped. Judge: better, with six gaps; five closed the same round. 635 unit, 296 simulated pass; no sent message changed. |
 | 2 | 22:45 | 23:08 | 23 | **Real warnings missed when reworded** (starting list 2). Proof: two blind urgent messages did not wake the student, two roommate scams were not flagged, a plain request got silence. Fix: the reply deadline is now read from the time in the message; scam shape for strangers on links; three misreadings fixed. Open set 14 to 21 of 30, urgent missed 2 to 0. Judge: first "too risky" (false alarms, fitted phrases), fixed; second "better" with five holes, closed. |
+| 3 | 23:08 | 23:13 | 5 (plus about 8 while Round 2's judge was reading) | **A real menu** (starting list 3). Proof: 4 of 15 pages reachable without the Simulation panel; before picture. Fix: bottom bar (Today, Tonight, Morning, More) and a More page. Now 15 of 15. Judge: better; labels and the "you are here" mark fixed. |
+| 4 | 23:13 | 23:22 | 9 | **Simulation sheet, and screens that fill the phone** (starting list 4 and 5). Proof: before pictures (panel pushes the page down 320px; dark strips at 412px). Fix: the controls are a sheet that closes after each action; screens fill up to 540px; Android status icons set light. Judge: better, but the sheet still covers about 45%. |
+| 5 | 23:16 | 23:26 | 10 | **The deadline form stopped pre-answering "it needs an answer from someone first"** (from two critics). Proof: failing test, `Expected "" Received "university-office"`. Fix: starts at "No", with one grey hint line. |
+| 6 | 23:24 | 23:36 | 12 | **Re-measure with a fresh critic, and the regression it found.** The critic repeated Round 0's three tasks: still 0 of 3 done cleanly. It found that my bottom bar sat on top of the main button on the handoff steps. Proof: failing test. Fix: the bar is left off the three step screens. |
 
 Sealed file fingerprint (sha256 of `testset/blind/sealed.json`): `240889e5564cbdf8bc848d2507e7f70edea1653d5ecf5e66911145abfb521378`
 Sealed runs used: 1 of 2 (22:28).
@@ -31,4 +35,24 @@ Sealed runs used: 1 of 2 (22:28).
 - Learned: reading the clock time is the general part and it carried over to unseen wording (1 of 10 to 7 of 10 before I had read a single miss). Deciding whether a sentence is a demand on the student is still word lists, and that is where both the misses and the false alarms came from. A real model should do that part; the code should keep doing the clock.
 - Still open from the judge: time-zone abbreviations ("8 AM IST") are not read; only two playbooks have the "before I wake" reason; the new limit fields are optional, so a caller that forgets them silently skips the check.
 - Full `npm run verify` ran during this round on the first version plus the Round 3 menu: exit 0 (638 unit, 296 simulated, 76 + 11 browser, 29 accessibility, builds).
+
+## Round 3 notes
+- Picked because both critics could not find pages: "Every other page is hidden behind a small Controls button that reads like settings."
+- Judge: better. Fixed from its list: two notes on the More page promised too much ("Every date you must not miss", "How the agent did"); the "you are here" mark claimed the exact page when it was only the section; the bar's top edge was too faint. Checked: the pages strangers open from a shared link do not use the app frame, so they do not get the bar.
+- Rounds 3 and 4 share one commit because both changed `globals.css`.
+
+## Round 4 notes
+- Critic (add a deadline from an email, compare banks and ask one, work out a phone plan): 0 done cleanly, 2 with trouble, 1 not finished in time. Deadlines was two taps from the first screen. Nothing was hidden under the bottom bar. Worst: the deadline form's pre-set answer (fixed in Round 5); "Ask them tonight" on a bank lands on a pre-written question with no word that it can be changed; the phone page never says which route costs least.
+- Judge: better, with a fair complaint: the sheet still covers about 45% of the screen. It no longer moves the page and it closes itself, but it is not small. I did not shrink it: the list of pages inside it is what makes it tall, and existing tests and the Android run use those links. Fixed from the judge's list: the sheet now closes before the action starts, closes when the screen changes (links, Back), and the page behind does not scroll.
+- Not checked on a phone: the Android status-bar icons. That is verified, or not, in the final emulator run.
+
+## Round 5 notes
+- Picked over "answer more ordinary questions" (open set: inside the limits 7 of 12) because this one makes the app state something the student never said, and it was small enough to finish properly before minute 95. The ordinary-questions work is the first thing in "still weak".
+- One existing test changed, on purpose: `tests/browser/deadlines.flow.spec.ts` asserted the pre-set value. It now asserts the question starts at "No", then picks the office and makes every assertion it made before.
+
+## Round 6 notes
+- The like-for-like visitor score did not move: understand the app in 30 seconds, not done; hand off and get through the night, done with trouble; add a deadline from an email, done with trouble. What did change for that visitor: Deadlines was two taps from the first screen instead of hidden in Controls.
+- What still stops a new visitor, in the critic's order: the first email to approve asks nothing ("Hello, about my transcript deadline. Thank you, Asha"); the only way to let the night pass is the Controls button; the morning screen leads with what needs you and never says what happened to the question; two jobs nobody approved are already running; nothing on the first screen says what the app is.
+- A previous critic said the results of "Find the deadlines" stay below the fold. I wrote a test for it and it passed on the unchanged code, so I changed nothing and kept the test.
+- Learned: adding something to every screen needs a check of every screen. The bar covered the one button that mattered on three of them, and only a fresh visitor noticed.
 

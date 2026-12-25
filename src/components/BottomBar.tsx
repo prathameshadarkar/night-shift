@@ -25,7 +25,11 @@ const ICONS = {
   ),
 };
 
+/** Steps of a handoff: one way forward, and a Back arrow. The bar would only sit on top of the button that matters. */
+const STEPS = ['handoff', 'plan', 'brief', 'call'];
+
 export function BottomBar({ name }: { name: string }) {
+  if (STEPS.includes(name)) return null;
   const here = name === 'check-in' ? 'today' : TONIGHT.includes(name) ? 'tonight' : name === 'morning' ? 'morning' : 'more';
   const places = [
     { id: 'today', href: '/check-in', label: 'Today' },

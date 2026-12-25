@@ -182,3 +182,13 @@ test('a deadline saved without saying she is waiting on anyone makes no such cla
   await expect(saved).not.toContainText('needs an answer');
   await expect(saved.getByRole('link', { name: 'Hand this off' })).toHaveCount(0);
 });
+
+test('on a phone, what was found is brought into view after "Find the deadlines"', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto('/deadlines');
+  await page.getByLabel('Paste the email').fill(HOUSING);
+  await page.getByRole('button', { name: 'Find the deadlines' }).click();
+  // The line that says what was found, and the first question, are on screen without scrolling by hand.
+  await expect(page.locator('[data-found-count]')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-found]').getByText('The email does not say the year. Which year?')).toBeInViewport({ ratio: 1 });
+});
