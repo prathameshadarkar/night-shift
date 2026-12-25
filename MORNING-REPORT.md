@@ -85,15 +85,15 @@ To put it on an Android phone: copy the file to the phone and open it (Android w
 Final `npm run verify`, from a clean install (`report/verify-output.txt`):
 
 ```
-ok    1/7 Type check  [3.2s]
-ok    2/7 Lint  [3.6s]
-ok    3/7 Unit tests (603 passed, 0 failed, 0 skipped)  [35.3s]
-ok    4/7 Simulated conversations (296 passed, 0 failed, 0 skipped)  [45.9s]
-ok    5/7 Browser tests (76 passed, 0 failed, 0 skipped, 0 flaky)  [71.3s]
-ok    6/7 Accessibility checks on every screen (29 passed, 0 failed, 0 skipped, 0 flaky)  [42.5s]
-ok    7/7 Production build  [5.5s]
+ok    1/7 Type check  [3.4s]
+ok    2/7 Lint  [3.5s]
+ok    3/7 Unit tests (618 passed, 0 failed, 0 skipped)  [32.9s]
+ok    4/7 Simulated conversations (296 passed, 0 failed, 0 skipped)  [46.2s]
+ok    5/7 Browser tests (76 passed, 0 failed, 0 skipped, 0 flaky; phone app: 11 passed, 0 failed, 0 skipped, 0 flaky)  [138.5s]
+ok    6/7 Accessibility checks on every screen (29 passed, 0 failed, 0 skipped, 0 flaky)  [42.2s]
+ok    7/7 Production build  [6.8s]
 
-Total time: 207s
+Total time: 274s
 verify exit code: 0
 ```
 
